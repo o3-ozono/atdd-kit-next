@@ -20,7 +20,8 @@
 - Write files that Claude reads (skills, rules, docs, commands, agents, and this file) in English only. Do not add `*.ja.md` translations of them.
 - Keep files that people read first (`README.md`, `DEVELOPMENT.md`) in English (`.md`) and Japanese (`.ja.md`). Edit the Japanese file first, then update the English file to match.
 - Write commit messages, code comments, and script output in English.
-- Write issues and pull requests in Japanese.
+- Write issues and pull requests in Japanese, in the plain style (da/dearu, not desu/masu).
+- Start an issue or a pull request from its template in `.github/`. Format the title as `<type>: <description>`, with the types of commit messages.
 
 ## English style
 
