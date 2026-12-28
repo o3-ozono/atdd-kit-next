@@ -113,12 +113,12 @@ Facts from the e2e documentation that bear on the choice:
 - Methods are worth keeping for the steps that every test repeats and that need to be exact. A saved session replaces signing in within each test ([page objects][e2epo]).
 - `e2e mcp` gives a coding agent a live session on the app and returns, after each action, a test line that repeats the action. The server needs no model ([coding agents][e2eagents]).
 
-[mavin]: https://alistairmavin.com/ears/
-[ipa]: https://www.ipa.go.jp/archive/files/000004521.pdf
-[jstqb]: https://www.jstqb.jp/wordpress/wp-content/uploads/2026/02/CORE-FOUNDATION-FL%E3%82%B7%E3%83%A9%E3%83%90%E3%82%B9CTFL.pdf
-[tsukada]: https://monoist.itmedia.co.jp/mn/articles/1207/11/news001.html
-[e2e]: https://github.com/e2e-inc/e2e
-[e2econcepts]: https://github.com/e2e-inc/e2e/blob/main/docs/core-concepts.mdx
-[e2epo]: https://github.com/e2e-inc/e2e/blob/main/docs/page-object-model.mdx
-[e2ecache]: https://github.com/e2e-inc/e2e/blob/main/docs/cache.mdx
-[e2eagents]: https://github.com/e2e-inc/e2e/blob/main/docs/coding-agents.mdx
+[mavin]: https://alistairmavin.com/ears/ "Alistair Mavin, EARS: Easy Approach to Requirements Syntax"
+[ipa]: https://www.ipa.go.jp/archive/files/000004521.pdf "IPA Software Engineering Center, 「機能要件の合意形成ガイド (ver.1.0) 分冊3 画面編」, 2010-03-31"
+[jstqb]: https://www.jstqb.jp/wordpress/wp-content/uploads/2026/02/CORE-FOUNDATION-FL%E3%82%B7%E3%83%A9%E3%83%90%E3%82%B9CTFL.pdf "JSTQB, Foundation Level syllabus, Version 2023V4.0.J02"
+[tsukada]: https://monoist.itmedia.co.jp/mn/articles/1207/11/news001.html "塚田 雄一, 「状態遷移表を使用した要求分析モデル」, MONOist, 2012-07-11"
+[e2e]: https://github.com/e2e-inc/e2e "The e2e framework"
+[e2econcepts]: https://github.com/e2e-inc/e2e/blob/main/docs/core-concepts.mdx "The e2e framework, core concepts"
+[e2epo]: https://github.com/e2e-inc/e2e/blob/main/docs/page-object-model.mdx "The e2e framework, page objects"
+[e2ecache]: https://github.com/e2e-inc/e2e/blob/main/docs/cache.mdx "The e2e framework, the cache"
+[e2eagents]: https://github.com/e2e-inc/e2e/blob/main/docs/coding-agents.mdx "The e2e framework, coding agents"

@@ -349,8 +349,8 @@ A wrong translation would hide a changed AC, so a sentence without a current tra
 A list of ACs followed by a list of BCs does not show which ACs a BC covers, and a reader can take a BC for a part of one AC.
 
 Source: External parts.
-Laura Bucchieri describes a script that derives an HTML dashboard from the Markdown specs, so that it "never drifts out of sync" with the repository. Thariq Shihipar, on the Claude Code team, finds a Markdown file of more than a hundred lines difficult to read, and prefers HTML as an output format.
-[Cucumber][cucumberbdd] names documentation that is "automatically checked against the system's behaviour", and Concordion shows the result of each example inside the text of the specification. This project does not put the results on the page: the tests and CI show them.
+Laura Bucchieri ("Tired of Reviewing Markdown? Make Yourself an HTML Spec Dashboard", Atomic Object, 2026-06-29) describes a script that derives an HTML dashboard from the Markdown specs, so that it "never drifts out of sync" with the repository. Thariq Shihipar, on the Claude Code team, finds a Markdown file of more than a hundred lines difficult to read, and prefers HTML as an output format ("Using Claude Code: The unreasonable effectiveness of HTML", Claude blog, 2026-05-20).
+[Cucumber][cucumberbdd] names documentation that is "automatically checked against the system's behaviour", and Concordion (the start page of concordion.org) shows the result of each example inside the text of the specification. This project does not put the results on the page: the tests and CI show them.
 The single purpose of the page, the marks of the task, the translations, the writing check, and the figure are original.
 
 ## Step 3: Write the tests first, then implement
@@ -560,38 +560,38 @@ He writes that a failed build of the mainline "needs to be fixed right away", an
 He also describes a second build with slower tests that runs after the first build.
 [Vocke 2018][vocke] writes that the stages of a pipeline are "not driven by the types of tests but rather by their speed and scope".
 
-[talk]: https://speakerdeck.com/o3/2026-devsumi-ozono
-[column]: https://levtech.jp/media/detail_980/
-[h08]: https://curiousduck.io/assets/pdfs/atddexample.pdf
-[h24]: https://curiousduck.io/posts/collections/2024-06-27-atdd/
-[baker]: https://arxiv.org/abs/2503.11926
-[card]: https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf
-[mavin]: https://alistairmavin.com/ears/
-[earspaper]: https://doi.org/10.1109/RE.2009.9
-[kiroreq]: https://kiro.dev/docs/specs/feature-specs/requirements-first/
-[kiro]: https://kiro.dev/docs/specs/
-[kirobug]: https://kiro.dev/docs/specs/bugfix-specs/
-[atlassian]: https://www.atlassian.com/agile/product-management/requirements
-[meyer]: https://se.inf.ethz.ch/~meyer/publications/computer/contract.pdf
-[hughes]: https://publications.lib.chalmers.se/records/fulltext/232550/local_232550.pdf
-[hughes20]: https://doi.org/10.1007/978-3-030-47147-7_4
-[pbtpractice]: https://doi.org/10.1145/3597503.3639581
-[multidomain]: https://arxiv.org/abs/2610.34487
-[codefirst]: https://arxiv.org/abs/2607.05139
-[specdriven]: https://arxiv.org/abs/2611.15920
-[hypothesis]: https://hypothesis.readthedocs.io/en/latest/stateful.html
-[hypapi]: https://hypothesis.readthedocs.io/en/latest/reference/api.html
-[hypreplay]: https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html
-[fastcheck]: https://fast-check.dev/docs/advanced/model-based-testing/
-[fcprops]: https://fast-check.dev/docs/core-blocks/properties/
-[exmap]: https://cucumber.io/blog/bdd/example-mapping-introduction/
-[cucumberbdd]: https://cucumber.io/docs/bdd/
-[pyramid]: https://martinfowler.com/bliki/TestPyramid.html
-[subcutaneous]: https://martinfowler.com/bliki/SubcutaneousTest.html
-[vocke]: https://martinfowler.com/articles/practical-test-pyramid.html
-[mutation]: https://testing.googleblog.com/2021/04/mutation-testing.html
-[broadstack]: https://martinfowler.com/bliki/BroadStackTest.html
-[wacker]: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html
-[bestpractices]: https://code.claude.com/docs/en/best-practices
-[harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
-[ci]: https://martinfowler.com/articles/continuousIntegration.html
+[talk]: https://speakerdeck.com/o3/2026-devsumi-ozono "「なぜ「テストが通った」は AI 時代に信用できなくなったのか 〜受け入れテスト駆動開発(ATDD)にたどり着くまで〜」, slides of a talk at Developers Summit 2026 FUKUOKA, 2026-09-11"
+[column]: https://levtech.jp/media/detail_980/ "「AI時代もUnit Testは必要なのか？ E2E Testとの使い分けと新しいテスト設計」, Levtech LAB, 2026-12-09"
+[h08]: https://curiousduck.io/assets/pdfs/atddexample.pdf "Elisabeth Hendrickson, Driving Development with Tests: ATDD and TDD, 2008"
+[h24]: https://curiousduck.io/posts/collections/2024-06-27-atdd/ "Elisabeth Hendrickson, Acceptance Test Driven Development (ATDD) Revisited, 2024-06-27"
+[baker]: https://arxiv.org/abs/2503.11926 "Bowen Baker et al., Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation, arXiv:2503.11926"
+[card]: https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf "Anthropic, Claude 3.7 Sonnet System Card"
+[mavin]: https://alistairmavin.com/ears/ "Alistair Mavin, EARS: Easy Approach to Requirements Syntax"
+[earspaper]: https://doi.org/10.1109/RE.2009.9 "Mavin et al., Easy Approach to Requirements Syntax (EARS), RE 2009"
+[kiroreq]: https://kiro.dev/docs/specs/feature-specs/requirements-first/ "Kiro documentation, requirements"
+[kiro]: https://kiro.dev/docs/specs/ "Kiro documentation, specs"
+[kirobug]: https://kiro.dev/docs/specs/bugfix-specs/ "Kiro documentation, Bugfix Specs"
+[atlassian]: https://www.atlassian.com/agile/product-management/requirements "Atlassian, What is a Product Requirements Document (PRD)?"
+[meyer]: https://se.inf.ethz.ch/~meyer/publications/computer/contract.pdf "Bertrand Meyer, Applying 'Design by Contract', IEEE Computer, October 1992"
+[hughes]: https://publications.lib.chalmers.se/records/fulltext/232550/local_232550.pdf "John Hughes, Experiences with QuickCheck: Testing the Hard Stuff and Staying Sane"
+[hughes20]: https://doi.org/10.1007/978-3-030-47147-7_4 "John Hughes, How to Specify It! A Guide to Writing Properties of Pure Functions, LNCS 12053"
+[pbtpractice]: https://doi.org/10.1145/3597503.3639581 "Harrison Goldstein et al., Property-Based Testing in Practice, ICSE 2024"
+[multidomain]: https://arxiv.org/abs/2610.34487 "Naziri et al., A Multi-Domain Study on the Effectiveness of LLMs at Writing Property-Based Tests, arXiv:2610.34487"
+[codefirst]: https://arxiv.org/abs/2607.05139 "Konstantinou et al., On the risk of coding before testing, arXiv:2607.05139"
+[specdriven]: https://arxiv.org/abs/2611.15920 "Shukla et al., Spec-Driven PBT, arXiv:2611.15920"
+[hypothesis]: https://hypothesis.readthedocs.io/en/latest/stateful.html "Hypothesis documentation, Stateful tests"
+[hypapi]: https://hypothesis.readthedocs.io/en/latest/reference/api.html "Hypothesis documentation, API reference"
+[hypreplay]: https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html "Hypothesis documentation, replaying failures"
+[fastcheck]: https://fast-check.dev/docs/advanced/model-based-testing/ "fast-check documentation, Model based testing"
+[fcprops]: https://fast-check.dev/docs/core-blocks/properties/ "fast-check documentation, properties"
+[exmap]: https://cucumber.io/blog/bdd/example-mapping-introduction/ "Matt Wynne, Introducing Example Mapping, 2015-12-08"
+[cucumberbdd]: https://cucumber.io/docs/bdd/ "Cucumber documentation, Behaviour-Driven Development"
+[pyramid]: https://martinfowler.com/bliki/TestPyramid.html "Martin Fowler, Test Pyramid, 2012-05-01"
+[subcutaneous]: https://martinfowler.com/bliki/SubcutaneousTest.html "Martin Fowler, Subcutaneous Test, 2011-02-14"
+[vocke]: https://martinfowler.com/articles/practical-test-pyramid.html "Ham Vocke, The Practical Test Pyramid, 2018-02-26"
+[mutation]: https://testing.googleblog.com/2021/04/mutation-testing.html "Goran Petrovic, Mutation Testing, Google Testing Blog, April 2021"
+[broadstack]: https://martinfowler.com/bliki/BroadStackTest.html "Martin Fowler, Broad Stack Test, 2013-04-22"
+[wacker]: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html "Mike Wacker, Just Say No to More End-to-End Tests, Google Testing Blog, 2015-04-22"
+[bestpractices]: https://code.claude.com/docs/en/best-practices "Claude Code documentation, best practices"
+[harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents "Justin Young, Effective harnesses for long-running agents, Anthropic, 2025-11-26"
+[ci]: https://martinfowler.com/articles/continuousIntegration.html "Martin Fowler, Continuous Integration, 2024-01-18"

@@ -79,9 +79,9 @@ Deleting the Design Doc is original. Outside sources differ on this point: [Ubl 
 
 Source: Original.
 
-[ubl]: https://www.industrialempathy.com/posts/design-docs-at-google/
-[costa]: https://www.lucasfcosta.com/blog/design-docs
-[rustrfc]: https://rust-lang.github.io/rfcs/
-[nygard]: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions
-[fowleradr]: https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
-[gitlab]: https://handbook.gitlab.com/handbook/engineering/architecture/workflow
+[ubl]: https://www.industrialempathy.com/posts/design-docs-at-google/ "Malte Ubl, Design Docs at Google, 2020-07-06"
+[costa]: https://www.lucasfcosta.com/blog/design-docs "Lucas Fernandes da Costa, Design docs considered harmful, 2026-02-17"
+[rustrfc]: https://rust-lang.github.io/rfcs/ "The Rust RFC Book, Introduction"
+[nygard]: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions "Michael Nygard, Documenting Architecture Decisions, 2011-11-15"
+[fowleradr]: https://martinfowler.com/bliki/ArchitectureDecisionRecord.html "Martin Fowler, Architecture Decision Record"
+[gitlab]: https://handbook.gitlab.com/handbook/engineering/architecture/workflow "GitLab handbook, Architecture Design Workflow"

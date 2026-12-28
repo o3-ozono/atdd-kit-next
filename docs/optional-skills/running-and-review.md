@@ -33,7 +33,7 @@ Whether the skill that `/verify` writes is then run before each commit has not b
 External for looking for holes after implementation: [Hendrickson 2008][h08] writes that manual exploratory testing "is essential to reveal holes in the acceptance criteria and discover risks that no one has thought about yet".
 Not calling these skills from the atdd skill, and having no human verification steps, are original.
 
-[h08]: https://curiousduck.io/assets/pdfs/atddexample.pdf
-[ccskills]: https://code.claude.com/docs/en/skills
-[ccreview]: https://code.claude.com/docs/en/code-review-local.md
-[ccsubagents]: https://code.claude.com/docs/en/sub-agents
+[h08]: https://curiousduck.io/assets/pdfs/atddexample.pdf "Elisabeth Hendrickson, Driving Development with Tests: ATDD and TDD, 2008"
+[ccskills]: https://code.claude.com/docs/en/skills "Claude Code documentation, skills"
+[ccreview]: https://code.claude.com/docs/en/code-review-local.md "Claude Code documentation, code review"
+[ccsubagents]: https://code.claude.com/docs/en/sub-agents "Claude Code documentation, subagents"
