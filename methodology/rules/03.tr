@@ -90,9 +90,9 @@ u303 添衛理 | 手で書いたページがファイルと一致しなくなる
 u304 添衛理 | 変更された AC を見つける必要があることを例で示す | AC が 30 件ある仕様ファイルでタスクが 2 件を変更するとき、読み手はその 2 件を見つける必要がある。
 u305 添衛理 | 訳の無い文を原文のまま表示する理由を示す | 誤った訳は変更された AC を隠してしまうので、現在の文面に対応する訳が無い文は原文のまま表示する。
 u306 添衛理 | 一覧を並べるだけでは AC と BC の関係が分からないことを示す | AC の一覧のあとに BC の一覧を並べるだけでは、BC がどの AC を対象とするかが分からず、読み手は BC を 1 つの AC の一部だと受け取ることがある。
-u308 補衛根 | 仕様から HTML を生成するスクリプトの例を示す | Laura Bucchieri は Markdown の仕様から HTML のダッシュボードを生成するスクリプトを説明しており、そのダッシュボードはリポジトリと "never drifts out of sync"（ずれることが無い）という。
-+ 添衛根 | 長い Markdown が読みにくいという意見を示す | Claude Code チームの Thariq Shihipar は、100 行を超える Markdown ファイルは読みにくいと述べ、出力の形式として HTML を好んでいる。
-u309 添衛根 | 結果をドキュメントに表示する外部の例を示す | [Cucumber][cucumberbdd] は "automatically checked against the system's behaviour"（システムの動作と自動で照合される）ドキュメントを挙げており、Concordion は例ごとの結果を仕様の文章の中に表示する。
+u308 補衛根 | 仕様から HTML を生成するスクリプトの例を示す | Laura Bucchieri（"Tired of Reviewing Markdown? Make Yourself an HTML Spec Dashboard"、Atomic Object、2026-06-29）は Markdown の仕様から HTML のダッシュボードを生成するスクリプトを説明しており、そのダッシュボードはリポジトリと "never drifts out of sync"（ずれることが無い）という。
++ 添衛根 | 長い Markdown が読みにくいという意見を示す | Claude Code チームの Thariq Shihipar は、100 行を超える Markdown ファイルは読みにくいと述べ、出力の形式として HTML を好んでいる（"Using Claude Code: The unreasonable effectiveness of HTML"、Claude blog、2026-05-20）。
+u309 添衛根 | 結果をドキュメントに表示する外部の例を示す | [Cucumber][cucumberbdd] は "automatically checked against the system's behaviour"（システムの動作と自動で照合される）ドキュメントを挙げており、Concordion（concordion.org のトップページ）は例ごとの結果を仕様の文章の中に表示する。
 + 対衛解 | このプロジェクトが結果をページに載せないことを伝える | このプロジェクトは結果をページに載せない。
 + 補衛解 | 結果を示すのがテストと CI であることを伝える | 結果はテストと CI が示す。
 u310 添衛解 | 独自の部分を示す | ページの目的を 1 つにすること、タスクの印、訳、文章の検査、図は独自である。
