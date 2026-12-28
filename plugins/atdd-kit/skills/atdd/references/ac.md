@@ -30,7 +30,7 @@ A fixed pattern puts the condition, the actor, and the response into every AC.
 
 ## Rules for ACs
 
-- Give each AC an ID. When the request names an issue, put the number of the issue in front and count from 1 for that issue: `12-AC-1`, `12-AC-2`, and so on for issue 12. When the task adds ACs to more than one spec file, continue the count across the files. An ID then stays unique when later tasks add ACs.
+- Give each AC an ID. When the request names an issue, put the number of the issue after the letters and count from 1 for that issue: `AC-12-1`, `AC-12-2`, and so on for issue 12. When the task adds ACs to more than one spec file, continue the count across the files. An ID then stays unique when later tasks add ACs.
 - Without an issue, continue the numbers of the spec file: `AC-1`, `AC-2`, and so on.
 - Keep the ID of an AC that stands in the spec file, also when you rewrite its sentence and also when its ID has no issue number. The tests and the records name an AC by its ID, so a changed ID points them at nothing.
 - Write the keywords WHEN, WHILE, IF, THEN, WHERE, and SHALL in English capitals, whatever the language of the sentence. Every AC needs SHALL. `check.sh` looks for it.
@@ -74,7 +74,7 @@ For each operation that the ACs touch, write three kinds of terms.
 - For a new feature, write the BC.
 - For a behavior change, write only the terms that change.
 - For a bug fix, write a BC only when the bug broke an invariant.
-- Give each BC an ID in the same way as an AC: `12-BC-1` when the request names issue 12, and `BC-1` without an issue.
+- Give each BC an ID in the same way as an AC: `BC-12-1` when the request names issue 12, and `BC-1` without an issue.
 
 ```text
 BC-1 add an item to the cart

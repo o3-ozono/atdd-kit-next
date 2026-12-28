@@ -27,8 +27,8 @@ Usage:
 reset starts a new task: it removes the records of the earlier task. For a spec
 file it also writes down which ACs stood before the task.
 
-<ID> is an AC or BC of the spec file, such as AC-1, or 12-AC-1 with the number
-of an issue in front.
+<ID> is an AC or BC of the spec file, such as AC-1, or AC-12-1 with the number
+of an issue.
 held records a test that passes before the implementation. It takes only an ID
 that stood before the task with another text. A new AC or BC needs red.
 guard-<n> is a guard of the spec file, with the number that check.sh shows.
@@ -92,7 +92,7 @@ case "$kind" in
         "change guard-"[1-9]*)
           case "${id#guard-}" in *[!0-9]*) die "bad guard '$id'. Use the number that check.sh shows, such as guard-1." ;; esac
           ;;
-        *) die "bad ID '$id'. Use an ID such as AC-1 or BC-1, or one with the number of an issue in front, such as 12-AC-1." ;;
+        *) die "bad ID '$id'. Use an ID such as AC-1 or BC-1, or one that carries the number of an issue, such as AC-12-1 or BC-12-1." ;;
       esac
     fi
     ;;
@@ -190,9 +190,8 @@ fi
 # An ID can be held only when it stood before the task with another text.
 if [ "$kind" = "held" ]; then
   [ -f "$(base_file_for "$key")" ] || write_base "$key" || die "cannot write to $RUN_DIR"
-  # The kind of an ID is AC or BC. The number of an issue in front is no part of it.
-  what="${id%-*}"
-  what="${what##*-}"
+  # The kind of an ID is AC or BC. The number of an issue is no part of it.
+  what="${id%%-*}"
   now="$(spec_texts "$spec" | awk -F '\t' -v k="$id" '$1 == k { print; exit }')"
   if grep -Fxq -e "$now" "$(base_file_for "$key")"; then
     echo "record.sh: $id stands with the same text as before this task, so it needs no record. check.sh shows it as earlier. Nothing was recorded." >&2

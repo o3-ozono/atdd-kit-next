@@ -97,7 +97,7 @@ The task type decides how much to write.
 Do the parts in this order.
 
 1. Read the points in the first row from the request. An AC that is written without the purpose can be satisfied by an implementation that misses the purpose.
-2. Write the ACs and the BCs. First read `${CLAUDE_SKILL_DIR}/references/ac.md`. It gives the EARS patterns, the BC terms, the ACs for failures, and the questions that find gaps. When the request names an issue, such as `#12`, each ID that you add carries the number of the issue in front, such as `12-AC-1`, and the IDs that stand in the spec file stay as they are. The rules for ACs in `ac.md` say how.
+2. Write the ACs and the BCs. First read `${CLAUDE_SKILL_DIR}/references/ac.md`. It gives the EARS patterns, the BC terms, the ACs for failures, and the questions that find gaps. When the request names an issue, such as `#12`, each ID that you add carries the number of the issue after its letters, such as `AC-12-1`, and the IDs that stand in the spec file stay as they are. The rules for ACs in `ac.md` say how.
 3. Assign each AC to a test layer. First read `${CLAUDE_SKILL_DIR}/references/layers.md`. It also says what to do when the project has no way to verify an AC: no GUI test tool, no test runner, no PBT library, or an AC that no test can decide.
 4. Have one reader without context read the ACs and the BCs once, and rewrite each sentence that has more than one meaning. The section "One reading without context" of `ac.md` gives the prompt.
 5. Show the ACs to the user, as described below. Do this before the tool call that writes the spec file, so that the text is in your reply and the file follows it.
@@ -140,7 +140,7 @@ Behavior that the fix must not change:
 ```
 
 Leave out a part that is empty.
-Write each ID as it will stand in the spec file, such as `12-AC-1` when the request names issue 12.
+Write each ID as it will stand in the spec file, such as `AC-12-1` when the request names issue 12.
 
 ## Step 3: Write the tests first, then implement
 
@@ -152,7 +152,7 @@ For a bug fix, do [Guard the behavior next to a bug](#guard-the-behavior-next-to
 
 Follow the double loop for each AC.
 
-1. Write the acceptance test of the AC. Write the ID as it stands in the spec file, such as `AC-1` or `12-AC-1`, in the name of the test or in a comment next to it. `record.sh` refuses a test file that does not hold the ID. The ID counts only as a whole, so a file that holds `12-AC-1` does not hold `AC-1`.
+1. Write the acceptance test of the AC. Write the ID as it stands in the spec file, such as `AC-1` or `AC-12-1`, in the name of the test or in a comment next to it. `record.sh` refuses a test file that does not hold the ID. The ID counts only as a whole, so a file that holds `AC-12-1` does not hold `AC-12`.
 2. Record red.
 
    ```bash

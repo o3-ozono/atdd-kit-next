@@ -22,7 +22,7 @@
 - An AC without a test has a line `Not verified: <reason>` and a line `Steps: <steps>`, each on one line.
 - `check.sh` prints one line for each AC and each BC with its ID and its state, such as `earlier`. Its spec file is `specs/completion-check/spec.md`.
 
-- An ID can carry an issue number in front, such as `12-AC-1`. `specs/completion-check/spec.md` gives the two forms of an ID.
+- An ID can carry an issue number, such as `AC-12-1`. `specs/completion-check/spec.md` gives the two forms of an ID.
 
 ## Acceptance criteria
 
@@ -202,7 +202,7 @@ WHEN `record.sh` has recorded, for the spec file, a test that failed before the 
 Layer: E2E Test (command)
 
 ### AC-39
-WHEN the spec file holds ACs and BCs whose IDs have an issue number in front, `page.py` SHALL show each of them with its whole ID, and SHALL read such IDs in the lines `ACs in range:` and `ACs out of range:` of a BC in the same way as IDs without an issue number.
+WHEN the spec file holds ACs and BCs whose IDs carry an issue number, such as `AC-12-1`, `page.py` SHALL show each of them with its whole ID, and SHALL put an AC that a line `ACs in range:` or `ACs out of range:` of a BC names by such an ID into the same frame as an AC that the line names by an ID without an issue number.
 
 Layer: E2E Test (command)
 

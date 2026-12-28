@@ -18,10 +18,12 @@ refused() {
   assert_eq "$1: red records" 0 "$(records_of red "$2")"
 }
 
-refused no-number AC-1 12-AC-1
-refused shorter-number 2-AC-1 12-AC-1
-refused longer-number 12-AC-1 2-AC-1
-refused longer-id 12-AC-1 12-AC-11
-refused inside-a-word 12-AC-1 x12-AC-1
+refused no-issue-number AC-12 AC-12-1
+refused longer-number AC-12-1 AC-12-10
+refused longer-issue-number AC-1-2 AC-12-2
+refused shorter-id AC-12-1 AC-12
+refused other-issue AC-12-1 AC-2-1
+refused inside-a-word AC-12-1 xAC-12-1
+refused after-a-hyphen AC-12-1 B-AC-12-1
 
 finish

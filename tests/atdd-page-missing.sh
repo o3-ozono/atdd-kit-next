@@ -10,40 +10,40 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 for value in local artifact; do
   new_cart "missing-$value"
   page_setting "spec_language: en" "spec_page: $value"
-  add_id 6-AC-1 1
-  add_id 6-BC-1 2
+  add_id AC-6-1 1
+  add_id BC-6-1 2
   reset_records
-  add_id_test 6-AC-1 1 tests/one.test.sh
-  add_id_test 6-BC-1 2 tests/two.test.sh
-  red_id 6-AC-1 tests/one.test.sh
+  add_id_test AC-6-1 1 tests/one.test.sh
+  add_id_test BC-6-1 2 tests/two.test.sh
+  red_id AC-6-1 tests/one.test.sh
   [ "$red_code" -ne 0 ] && pass || fail "$value: record.sh recorded an AC without a page"
   assert_contains "$value: the message" "$red_out" "no page"
   assert_contains "$value: nothing recorded" "$red_out" "Nothing was recorded"
-  assert_eq "$value: records of the AC" 0 "$(records_of red 6-AC-1)"
-  red_id 6-BC-1 tests/two.test.sh
+  assert_eq "$value: records of the AC" 0 "$(records_of red AC-6-1)"
+  red_id BC-6-1 tests/two.test.sh
   [ "$red_code" -ne 0 ] && pass || fail "$value: record.sh recorded a BC without a page"
-  assert_eq "$value: records of the BC" 0 "$(records_of red 6-BC-1)"
+  assert_eq "$value: records of the BC" 0 "$(records_of red BC-6-1)"
 
   # The printed command line builds a page, and the record then succeeds.
   line="$(printf '%s\n' "$red_out" | grep 'page\.py' | head -n 1)"
   [ -n "$line" ] && pass || fail "$value: the output has no command line with page.py"
   sh -c "$line" >/dev/null 2>&1
   assert_eq "$value: the command line ran" 0 "$?"
-  red_id 6-AC-1 tests/one.test.sh
+  red_id AC-6-1 tests/one.test.sh
   assert_eq "$value: exit code after the page was built" 0 "$red_code"
-  assert_eq "$value: records after the page was built" 1 "$(records_of red 6-AC-1)"
+  assert_eq "$value: records after the page was built" 1 "$(records_of red AC-6-1)"
 done
 
 # The value can stand in quotes and before a comment.
 for line in 'spec_page: "local"' "spec_page: 'artifact'" 'spec_page: local  # a file only' 'spec_page:   artifact'; do
   new_cart "form"
   page_setting "$line"
-  add_id 6-AC-1 1
+  add_id AC-6-1 1
   reset_records
-  add_id_test 6-AC-1 1 tests/one.test.sh
-  red_id 6-AC-1 tests/one.test.sh
+  add_id_test AC-6-1 1 tests/one.test.sh
+  red_id AC-6-1 tests/one.test.sh
   [ "$red_code" -ne 0 ] && pass || fail "form: record.sh recorded without a page under the setting '$line'"
-  assert_eq "form: records under the setting '$line'" 0 "$(records_of red 6-AC-1)"
+  assert_eq "form: records under the setting '$line'" 0 "$(records_of red AC-6-1)"
   cd "$work" && rm -rf "$proj"
 done
 
@@ -71,13 +71,13 @@ assert_eq "change: records" 0 "$(records_of change AC-1)"
 # With the Python command that the variable names, record.sh looks for the page.
 new_cart named-python
 page_setting "spec_language: en" "spec_page: local"
-add_id 6-AC-1 1
+add_id AC-6-1 1
 reset_records
-add_id_test 6-AC-1 1 tests/one.test.sh
+add_id_test AC-6-1 1 tests/one.test.sh
 export ATDD_KIT_PYTHON=python3
-red_id 6-AC-1 tests/one.test.sh
+red_id AC-6-1 tests/one.test.sh
 unset ATDD_KIT_PYTHON
 [ "$red_code" -ne 0 ] && pass || fail "named-python: record.sh recorded without a page"
-assert_eq "named-python: records" 0 "$(records_of red 6-AC-1)"
+assert_eq "named-python: records" 0 "$(records_of red AC-6-1)"
 
 finish

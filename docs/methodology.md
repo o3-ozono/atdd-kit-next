@@ -162,7 +162,7 @@ Patterns can be combined: While `<state>`, when `<trigger>`, the `<system>` shal
 
 Rules:
 
-- Give each AC an ID, such as `AC-1`. When the request names an issue, put the number of the issue in front and count from 1 for that issue, such as `12-AC-1`. Give a BC its ID in the same way, such as `12-BC-1`.
+- Give each AC an ID, such as `AC-1`. When the request names an issue, put the number of the issue after the letters and count from 1 for that issue, such as `AC-12-1`. Give a BC its ID in the same way, such as `BC-12-1`.
 - Never change an ID after it is given, also when a later task rewrites the sentence.
 - If a file in the project defines the names of screens or states, read it and use those names in the ACs. Work without such a file when there is none.
 - Split an AC that does not fit in one EARS sentence.
@@ -558,7 +558,7 @@ Source: Original, except the rows covered by the sections above.
 |---|---|
 | Unit | One file for each feature. Keep the file after the task ends, and rewrite it at the next change. |
 | Place | `specs/<feature>/spec.md`. The `spec_dir` setting changes the folder. |
-| AC IDs | Each AC and each BC starts with a heading that begins with its ID, such as `### AC-1`, or `### 12-AC-1` with the number of the issue that introduced it. Each test names the ID of the AC that it verifies. The completion check reads this mapping, and takes the whole ID as one name: `12-AC-1`, `2-AC-1`, and `AC-1` are three IDs. |
+| AC IDs | Each AC and each BC starts with a heading that begins with its ID, such as `### AC-1`, or `### AC-12-1` with the number of the issue that introduced it. Each test names the ID of the AC that it verifies. The completion check reads this mapping, and takes the whole ID as one name: `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four IDs. |
 | Assumptions | The points that the request does not state and that the agent decided itself are listed at the top of the file. |
 | Layer | An AC that a test verifies carries a `Layer:` line with the name of the test layer. The line says so when the GUI is not verified. |
 | Not verified | An AC that no test verifies carries a `Not verified:` line with the reason and a `Steps:` line with the steps for a person to verify it. The agent writes these lines only after the user agreed to leave the AC without a test. |
@@ -760,6 +760,7 @@ The fifth task, on the same day, limited the page to one purpose: comparing the 
 The sixth task, on 2026-12-28, added `record.sh held` and the state held for an AC whose text changed and whose test passes before the implementation.
 The seventh task, on the same day, let an ID carry the number of its issue in front. Its own ACs have no number, because they were recorded before the scripts could read one.
 The eighth task, on the same day, made `record.sh` refuse a record of an AC or a BC without a current page. Four of its six ACs passed before the implementation, because they described what `record.sh` did already. Three of them stayed in the terms of the BC, whose test was red, and all four were recorded as guards.
+A later task, on the same day, moved the number of the issue behind the letters of the ID, as in `AC-12-1`, so that every ID starts with its kind. The IDs that had the number in front were rewritten in the same task, and the scripts no longer read a name such as `12-AC-1` as an ID.
 
 Since that day, tests run the skill with `claude -p` on a sample project and judge the files and the order of the texts and the tool calls in the transcript. They cover the reader, the page before the first test, the writing check, the question about the place of the page, the guard for a bug fix, the range lines of a BC, and the question before an AC stays without a test.
 In the runs of these tests with the Sonnet model, the agent wrote the place of the page to the user right after `page.py` and before the first test. The instruction that brought this names the next output: after the page is built, the next output is the line with the place, and no tool call comes before it. Earlier wordings that only gave the order did not.
