@@ -1,5 +1,7 @@
 # Terms
 
+[日本語](terms.ja.md)
+
 This file belongs to the [methodology](README.md).
 
 | Term | Meaning |
