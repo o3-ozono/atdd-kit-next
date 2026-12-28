@@ -37,7 +37,7 @@ AC を書く言語のようにプロジェクトごとに決まることは、�
 
 ## 仕組み
 
-スキルが従う決まりは、理由と出典を付けて `docs/methodology.md` に書いてある。要求の聞き取りや E2E Test の作成のように、atdd スキルの前後で使う任意のスキルの決まりは `docs/optional-skills.md` にある。任意のスキルはまだ実装していない。
+スキルが従う決まりは、理由と出典を付けて [`docs/methodology/`](docs/methodology/README.md) に書いてある。要求の聞き取りや E2E Test の作成のように、atdd スキルの前後で使う任意のスキルの決まりは [`docs/optional-skills/`](docs/optional-skills/README.md) にある。任意のスキルはまだ実装していない。
 
 ## ライセンス
 

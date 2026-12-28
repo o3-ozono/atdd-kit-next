@@ -1,0 +1,99 @@
+# Requirements
+
+This file belongs to the [optional skills](README.md).
+
+## When to write a PRD
+
+Write a PRD only when the answer to all three questions is yes.
+
+| Question | A request that answers no |
+|---|---|
+| Is the request a new feature, or a change to two or more existing behaviors? | A change to one behavior, a bug fix, a behavior-preserving change. |
+| Can the request be stated as a problem of the people who use the system? | Internal cleanup, wiring into an existing mechanism, a dependency update. |
+| Is the problem, the goal, or a non-goal missing from the request? | A request that already states all three. |
+
+When the answer to any question is no, write no PRD and no lighter substitute.
+Pass the request to the atdd skill as it is.
+If one point cannot be read from the request, ask that point only and attach the answer to the request.
+
+Why: A PRD for a small fix, for a clear request, or for work that is hard to state as a requirement repeats the request and adds nothing.
+
+Source: Original.
+
+## What a PRD contains
+
+| Item | Content |
+|---|---|
+| Problem | Whose problem it is and what the problem is. |
+| Goal | The state that shows the problem is solved, written so that it can be observed from outside. |
+| Non-goals | What could be a goal and is left out on purpose, with the reason. |
+| What must not happen | Outcomes that would make the result unacceptable even if the goal is reached. |
+| Open points | Questions that are not answered yet. |
+
+Rules:
+
+- Do not write a list of features. The conditions to verify belong to the ACs.
+- Do not write user stories as a separate artifact. Who needs what goes into the problem and the goal.
+
+Why: A document between the PRD and the ACs states the same content a third time.
+
+Source: External parts.
+[Spolsky 2000][spolsky] asks a spec to have a nongoals section for the things the team is not going to do.
+[Shape Up][shapeup] (chapter 6) lists five ingredients of a pitch. Two of them are the problem and the no-gos.
+[Eisele 2026][eisele] prefers to specify, for an agent, "what must be true, what must not happen, what evidence is required, and which decisions still need a human".
+[Google re:Work][rework] writes that key results "should describe outcomes, not activities".
+[Ubl 2020][ubl] defines non-goals as "things that could reasonably be goals, but are explicitly chosen not to be goals".
+The author's [Talk][talk] (slide 17) says a PRD states why the feature is needed, which user need it answers, and what counts as achieving it.
+The set of five items and leaving out user stories are original.
+
+## Interview rules
+
+- Ask one question in each turn.
+- Draw the essence of the product out of the user: what the problem is, what to achieve, what to build. Do not present a finished list of candidates for the user to pick from. Offering options is fine for methods, such as how to measure.
+- Use the user's own words. Keep internal IDs and framework terms out of the questions.
+- When the problem, the goal, or a non-goal changes during the interview, record the change, the reason, and the date in the PRD.
+- When an answer stays vague, dig once. If it stays vague, stop writing the PRD and suggest a spike.
+- When the user says the feature is for everyone, ask once who needs it most.
+
+Why: A list of candidates from the agent fills the PRD with general answers that are not the user's.
+
+Source: Original.
+
+## Where a PRD lives
+
+- Put the PRD in the folder of its feature, in a file separate from the spec file.
+- Keep the PRD after the task ends. Rewrite it when the next PRD for that feature is written.
+
+Why: The PRD and the spec file of a feature are read together, and both describe the current state.
+
+Source: Original.
+Outside views differ on the lifetime. [Eisele 2026][eisele] argues that a design document should shrink once the code exists, down to the rationale, the non-goals, and the constraints. This project keeps the PRD whole, because no step after the atdd skill owns the shrinking.
+
+## Spike
+
+- When the interview cannot settle what to build, try it with code that will be thrown away.
+- Do not keep the code. Write what was learned into the PRD.
+
+Why: Some questions are answered faster by trying than by discussing.
+
+Source: External for doing a spike before the document. [Costa 2026][costa] writes "Spike first, document after."
+Throwing the code away is original.
+
+## Splitting a large request
+
+- List the tasks in the order to do them. Each task must fit in one run of the atdd skill.
+- If the request meets the three questions for a PRD, write one PRD for the whole request and put the list in it.
+- If it does not, write no PRD. Put the list alone in one file. A large internal cleanup is an example.
+- Do not build a story map.
+
+Why: The unit that the atdd skill takes is a task, so the split is made in tasks and not in user stories.
+
+Source: Original.
+
+[talk]: https://speakerdeck.com/o3/2026-devsumi-ozono
+[spolsky]: https://www.joelonsoftware.com/2000/10/03/painless-functional-specifications-part-2-whats-a-spec/
+[shapeup]: https://basecamp.com/shapeup/1.5-chapter-06
+[eisele]: https://www.oreilly.com/radar/the-right-amount-of-spec-for-agentic-development/
+[rework]: https://rework.withgoogle.com/intl/en/guides/set-goals-with-okrs
+[ubl]: https://www.industrialempathy.com/posts/design-docs-at-google/
+[costa]: https://www.lucasfcosta.com/blog/design-docs

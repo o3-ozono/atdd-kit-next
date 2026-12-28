@@ -1,0 +1,23 @@
+# Terms
+
+This file belongs to the [methodology](README.md).
+
+| Term | Meaning |
+|---|---|
+| Task | One unit of work that the atdd skill takes from a request to a report. |
+| User | The person who asked for the task. |
+| AC | Acceptance criterion. One condition that the finished task must satisfy, written as one sentence. |
+| EARS | Easy Approach to Requirements Syntax. A set of sentence patterns for requirements. |
+| BC | Behavior Contract. The preconditions and postconditions of an operation, and the invariants of the object that the operation works on. |
+| PBT | Property-based testing. A test generates many inputs that satisfy a condition and checks that a property holds for every input. |
+| Property | One statement about the result or the state that must hold for every input that satisfies the precondition. |
+| Seed | The number that fixes the random choices of a PBT run. The same seed gives the same inputs. |
+| Spec file | The file that holds the ACs and BCs of one feature. |
+| Page | The HTML page that a script builds from a spec file, for reading. |
+| Acceptance test | The test of one AC. It is the outer test of the double loop, and it can belong to any test layer. |
+| Test layer | How much of the application a test runs. The layers are Unit Test, Integration Test, and E2E Test, from low to high. |
+| Unit Test | A test that calls one function or module directly. The inner test of the double loop is a Unit Test. |
+| Integration Test | A test that runs several parts of the application together, such as a request handler and its database, without starting the whole application. |
+| E2E Test | A test that starts the whole application and uses it as its user or caller does: through the GUI, an HTTP request, or a command. E2E stands for end-to-end. |
+| Red | The state in which a test fails before the implementation exists, for the reason the test was written to detect. |
+| Report | The message that ends the atdd skill. It gives the result for each AC. |

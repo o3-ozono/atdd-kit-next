@@ -1,0 +1,173 @@
+# Reference
+
+This file belongs to the [methodology](README.md).
+It describes the spec file, the completion check, and the project settings.
+
+## The spec file
+
+| Item | Rule |
+|---|---|
+| Unit | One file for each feature. Keep the file after the task ends, and rewrite it at the next change. |
+| Place | `specs/<feature>/spec.md`. The `spec_dir` setting changes the folder. |
+| AC IDs | Each AC and each BC starts with a heading that begins with its ID, such as `### AC-1`, or `### AC-12-1` with the number of the issue that introduced it. Each test names the ID of the AC that it verifies. The completion check reads this mapping, and takes the whole ID as one name: `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four IDs. |
+| Assumptions | The points that the request does not state and that the agent decided itself are listed at the top of the file. |
+| Layer | An AC that a test verifies carries a `Layer:` line with the name of the test layer. The line says so when the GUI is not verified. |
+| Not verified | An AC that no test verifies carries a `Not verified:` line with the reason and a `Steps:` line with the steps for a person to verify it. The agent writes these lines only after the user agreed to leave the AC without a test. |
+| BC check | A BC carries a `Check:` line: `PBT`, or `examples` in the two cases in [Check each BC with PBT](rules.md#check-each-bc-with-pbt). |
+| BC range | A BC carries a line `ACs in range:`, and a line `ACs out of range:` when an AC describes a call that does not satisfy the preconditions. The lines are not a part of the terms, so a change to them needs no new red. |
+| Language | Each project sets the language of the sentences. |
+| Fixed parts | The headings, the IDs, the EARS keywords (WHEN, WHILE, IF, THEN, WHERE, SHALL), and the labels (`Layer:`, `Not verified:`, `Steps:`, `Check:`, `Precondition:`, `Postcondition:`, `Invariant:`, `ACs in range:`, `ACs out of range:`) stay in English, because the completion check and readers use them as markers. |
+| No setting | Follow the language of the existing spec files. If there are none, ask once and save the answer. |
+
+The file has this form.
+
+```markdown
+# <feature>
+
+## Assumptions
+
+- <a point that the request does not state>
+
+## Acceptance criteria
+
+### AC-1
+WHEN <trigger>, the system SHALL <response>.
+
+Layer: <layer>
+
+### AC-2
+The system SHALL <response>.
+
+Not verified: <reason>
+Steps: <steps for a person to verify it>
+
+## Behavior contracts
+
+### BC-1 <operation>
+- Precondition: <term>
+- Postcondition: <term>
+- Invariant: <term>
+
+Check: PBT
+ACs in range: <IDs>
+ACs out of range: <IDs>
+```
+
+Why: The atdd skill accepts requests in any form, so it cannot key the files to an issue number.
+A file for each feature always shows the current ACs of that feature.
+
+Source: Original.
+[Kiro][kiro] is a nearby practice: each of its specs has its own set of files.
+
+## The completion check
+
+Two scripts that ship with the atdd skill decide the completion conditions.
+They keep their records in `.atdd-kit/run/`, which is not committed.
+
+| Script | What it does |
+|---|---|
+| `record.sh reset` | Starts a task. Removes the records of the earlier task and writes down which ACs and BCs stood before this one, with their text. The sources are the last commit and the records of the earlier task. |
+| `record.sh red` | Runs the command that runs the test of one AC. Records the AC, the command, and a hash and a copy of each test file, only when the command fails. Refuses a test file that does not hold the ID of the AC as a whole. |
+| `record.sh red`, `held`, `broken`, `change` for an AC or a BC | While `spec_page` is `artifact` or `local`, refuse the record when the page of the spec file is missing or older than the spec file, and print the command that builds it. `page.py` writes the hash of the spec file into the page for this. Where Python 3 is missing, the record goes on. |
+| `record.sh change` | Records a test again after a change that the user allowed, when the implementation exists and the test can no longer fail. Takes the ID of an AC, a BC, or a guard. |
+| `record.sh broken` | Runs the command that runs the test of one AC against code that the agent broke on purpose. Records the run only when the command fails. A command that could not run, with exit code 126 or 127, is not recorded. |
+| `record.sh held` | Runs the command that runs the test of one AC whose text changed in the task. Records the test only when the command passes, the AC stood before the task with another text, `record.sh broken` recorded a run with the same command and the same test files, and the implementation is not in place: a test that was red in the task still fails, or none was recorded. |
+| `record.sh guard` | Runs the guarding tests before the change and records them only when they pass. Takes a spec file for a bug fix, and a name for a behavior-preserving change. For a spec file it refuses when every test that was red passes already, because the fix is then in place. |
+| `check.sh` | Reads the spec file and the records, runs the recorded commands and the command for all tests, and prints one state for each ID and one result: complete or not complete. |
+
+`check.sh` gives each AC one of these states.
+
+![What each state needs from the earlier task, before the implementation, and now](figures/check-states.svg)
+
+| State | Condition |
+|---|---|
+| verified | A red record exists, the recorded command passes now, and each test file has the hash that was recorded. A file that only got more lines also counts, when its state now was recorded with another ID. |
+| earlier | No red record exists in this task, the AC stood with the same text before this task, and the command for all tests passes. |
+| held | No red record exists in this task, a held record exists, the recorded command passes now, and each test file has the hash that was recorded. |
+| not-verified | The AC carries a `Not verified:` line and a `Steps:` line. |
+| FAIL | Anything else: no record, a failing test, a test file that changed after it was recorded, an AC without a sentence that holds SHALL, or an ID that is used twice. |
+
+`check.sh` lists each guard of a spec file as `guard-1`, `guard-2`, and so on. A guard is verified or FAIL, by the same conditions on the command and the test files.
+
+Rules:
+
+- Record red before implementing. An AC whose implementation already exists cannot be recorded as red.
+- An AC whose text changed in the task belongs to this task, and needs a red record. When its test passes before the implementation, it needs a held record in its place.
+- An AC in the state held is not reported as verified, because its test did not fail against the code of the project. The report says that `record.sh broken` recorded its failing run against code broken on purpose.
+- An AC in the state earlier is not reported as verified, because this task did not see its test fail.
+- After a change to a test that the user allowed, record the test again. The check shows that the test was recorded more than once, and the report lists it.
+- A BC is listed by the check. A BC without a record does not fail the check, because the completion conditions are about ACs. The report lists it as not checked.
+- A spec file without any AC fails the check.
+
+The check has these limits.
+
+| Limit | What covers it |
+|---|---|
+| The script cannot tell whether a test failed for the reason it was written to detect. | The agent reads the output of the failing test before it implements. |
+| The script cannot tell whether a test really verifies its AC. It only finds the ID in the test file. | The user reads the ACs and the report. |
+| The script cannot tell whether a guarding test detects anything, or whether the agent saw it fail. | The agent breaks the code on purpose and sees each added test fail, and the report says so. |
+| The script cannot tell why the test of a held AC failed in the run that `record.sh broken` recorded. | `record.sh held` records the AC only when the same command passes with the same test files after that run, so the code changed in between. |
+| The script cannot tell whether the fix could break a behavior that no guard names. | The report lists the guarded behavior, and the command for all tests must pass. |
+| An added line can switch off a recorded test in the same file. | The check names the file that got more lines. It does not read the lines. |
+| For an AC in the state earlier, the script does not know which test verifies it, or whether that test was edited in this task. | The command for all tests must pass, and the diff shows an edited test. |
+| An AC that was committed without red before the task started counts as earlier. | The check of the task that wrote the AC. |
+| The script cannot tell whether the user saw the page, or whether the agent said where it is. It only finds a page that was built from the spec file as it stands. | The agent tells the user the place of the page before the first test, and a test with `claude -p` checks that order. |
+| The records are plain files that the agent can write. | The check finds a test that drifted after red. It does not stop an agent that rewrites the records. |
+
+Why: The check compares the test files with the hashes that were recorded at red, so a test that was edited during implementation does not pass unnoticed.
+The spec file outlives the task, and the records do not. An AC that an earlier task implemented cannot be red again, so the check needs another condition for it.
+An AC whose text changed can hold before the implementation, so red cannot be the only record for a test of the task.
+A run that the agent starts itself can end without running the test, and that looks like a failure. So the script runs the test against the broken code, and a held record needs that run.
+Test rewriting is the problem that this method starts from. See [Why ATDD](rules.md#why-atdd).
+The page is where the user compares the ACs with the request before the first test. A record that is taken without a current page skips that comparison, so `record.sh` refuses it while the settings ask for a page.
+Stating the limits keeps the result from being read as more than it is.
+
+Source: Original.
+
+## Project settings
+
+The atdd skill reads these items from `.atdd-kit/config.yml` in the project root and saves the answers to its one-time questions there.
+The settings are shared by the team, so the project commits the file.
+
+| Key | Content |
+|---|---|
+| `spec_language` | The language of the AC and BC sentences, such as `en` or `ja`. The optional skills use the same setting for a PRD, a Design Doc, and an ADR. |
+| `spec_dir` | The folder of the spec files. The default is `specs`. |
+| `e2e_skill` | The name of the skill that the atdd skill calls to write E2E Tests through the GUI. |
+| `gui_test: none` | Saved when the project declines to set up a way to test through the GUI. |
+| `test_runner: none` | Saved when the project declines to add a test runner. |
+| `pbt_library: none` | Saved when the project declines to add a PBT library. |
+| `spec_page` | Where the page goes: `artifact` for a private web page, `local` for a file only, `none` for no page. |
+| `writing_check` | The name of a skill or a command that checks the text of the page. |
+
+Rules:
+
+- Do not write the name of a specific skill for E2E Tests in the atdd skill. Read the name from the settings.
+- If the settings name no skill, write the test the way the project already writes its tests.
+- Name in the same way any other skill that the atdd skill calls in the middle of its steps. The writing check is the second one.
+- Name only a skill that Claude can call. A skill with `disable-model-invocation: true` starts only when the user types its name.
+- If the call fails, stop and tell the user. Do not fall back to another way of writing the test.
+- Pass the path of the spec file and the IDs of the ACs to the skill for E2E Tests. The skill writes the tests only and gives back the test files and the command that runs them. The atdd skill records red itself.
+
+Why: The atdd skill stays independent of any one test tool, and a project changes the tool by changing one setting.
+A plugin skill cannot be replaced by a project skill of the same name. Plugin skills are namespaced, so both are loaded ([Claude Code skills][ccskills]).
+A call that fails means that the settings are wrong. A fallback would hide that, so the atdd skill stops.
+The file is outside `.claude/` because Claude Code asks before a write to that folder in the `default` and `acceptEdits` modes, and an allow rule in the settings does not remove the prompt ([Claude Code permission modes][ccperm]). Saving an answer would stop the task for a prompt.
+The options of the plugin cannot hold the settings either: Claude Code ignores the `pluginConfigs` entries of project and local settings ([Claude Code settings reference][ccsettings]).
+The skill for E2E Tests gives back the test instead of recording it, so that one script holds every record.
+
+Source: Original.
+Tried on 2026-12-25 with Claude Code 2.1.358 and a test plugin, one run for each of five cases.
+
+| Setting | Result |
+|---|---|
+| The name of a project skill | The skill in the plugin called it and passed the arguments. |
+| The name of a skill in another plugin, written as `plugin:skill` | The same. |
+| No settings file | The skill in the plugin took the other branch. |
+| The name of a skill with `disable-model-invocation: true` | The call returned an error. |
+| A name that no skill has | The call returned an error. |
+
+[kiro]: https://kiro.dev/docs/specs/
+[ccskills]: https://code.claude.com/docs/en/skills
+[ccperm]: https://code.claude.com/docs/en/permission-modes
+[ccsettings]: https://code.claude.com/docs/en/settings-reference
