@@ -495,6 +495,19 @@ Tried on 2026-12-26 with fast-check 5.0.1 on one function that reserves stock, w
 | A test without `await` before `fc.assert` | Every property passed for every wrong implementation. |
 | The seed and the number of inputs in the test configuration | An environment variable switched between the kept run and the search. In Hypothesis 6.179.0 a settings profile did the same. |
 
+Tried on 2026-12-28 with Hypothesis 6.141.1 and the Sonnet model. The atdd skill ran with `claude -p` on a request for one method that takes units from a stock. The request gives a result and a condition that always holds. Three runs used the older, shorter rules of the skill, and five runs used the rules above.
+
+| Point | Older rules | Rules above |
+|---|---|---|
+| An empty implementation before red for the BC | 0 of 3 runs. Red was recorded while the method did not exist. | 5 of 5 runs |
+| An explicit example | 0 of 3 runs | 5 of 5 runs. The runs that were read added the same boundary values to every property with a helper. |
+| A fixed seed in the test configuration | 0 of 3 runs | 5 of 5 runs, with a settings profile |
+| The search before the completion check | 0 of 3 runs | 5 of 5 runs |
+| The search in the report | 0 of 3 runs | 5 of 5 runs |
+| One property for each line of the BC with a postcondition or an invariant | 2 of the 2 runs that were counted | 3 of the 3 runs that were counted |
+
+`tests/skill-pbt.sh` repeats this run and checks the first five points.
+
 ### Step 4: Check the completion conditions and report
 
 Completion conditions:
@@ -513,15 +526,17 @@ Rules:
 - Report the test result for each AC.
 - List separately, with reasons, the ACs and BCs that tests did not verify. Include each BC that was not checked with PBT, with the case, and each AC whose GUI layer was not verified. For a behavior-preserving change, list the code that no test guards.
 - For a bug fix, list the guarded behavior, and say which tests were added and seen failing.
+- For a BC that was checked with PBT, give the search: the number of inputs, and whether it found a failure.
 - Repeat the assumptions in the report.
 - End the atdd skill with the report. Completion is decided by the test result of each AC, not by running the app and not by review comments.
 
 Why: A check that returns pass or fail lets the agent find and fix its own gaps before it reports.
 A report that mixes verified and unverified items reads as if everything was verified.
+The search runs once and leaves no test and no record, so the report is the only place that shows that it ran.
 
 Source: Author's material for treating the passing acceptance test as the end of the loop ([Talk][talk] slide 12) and for matching one acceptance test to one AC ([Talk][talk] slide 13, which calls it the standard practice).
 External for giving the agent a check to run: [Claude Code best practices][bestpractices] recommend giving Claude something that returns pass or fail, such as a test.
-The separate list of unverified ACs and BCs is original.
+The separate list of unverified ACs and BCs and the line about the search are original.
 
 ### What each task type requires
 
@@ -824,7 +839,8 @@ Source: Original.
 | A page for a PRD, a Design Doc, a state table, and a screen map | Decided with the skills that write them. The script takes a spec file only. |
 | Whether finding gaps while writing finds as many as a separate review | Not checked. |
 | Whether naming a skill in the settings works inside the atdd skill itself | Tried with a test plugin only. See [Project settings](#project-settings). No skill for E2E Tests exists yet. |
-| The PBT rules in the atdd skill | The skill has the older, shorter rules. Update its instructions and try them in a run. |
+| The parts of the PBT rules that no test checks | `tests/skill-pbt.sh` checks the empty implementation, an explicit example, the fixed seed, the search, and its line in the report. It does not check the number of properties, which values the explicit examples hold, the break on purpose for a property that passes against the empty implementation, or the table for failures. |
+| A `Postcondition:` line that holds several conditions | The spec file does not ask for one condition in each line. With the older rules, one run wrote one property for a line with three conditions. Not decided. |
 | PBT with sequences of operations | Not tried. |
 | Who chooses the test runner or the PBT library after the project agrees to add one | The atdd skill names one candidate in its question. Not decided further. |
 
