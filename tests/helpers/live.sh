@@ -5,8 +5,8 @@
 # in tests/.live-cache/ and reuses it while the plugin, the test file, the
 # helpers, and the model are unchanged. Set ATDD_TEST_FRESH=1 to run again.
 # Without the `claude` command the test prints SKIP and passes.
-# A run leaves the files of its session where Claude Code keeps sessions. The
-# tests do not remove them, because that folder is outside the project.
+# A run leaves the files of its session where Claude Code keeps sessions. A test
+# removes the files of the sessions whose IDs it got when it exits.
 #
 #   ATDD_TEST_CLAUDE_BIN  the command to run (default: claude)
 #   ATDD_TEST_MODEL       the model (default: sonnet)
@@ -32,7 +32,23 @@ fail() {
 }
 
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+live_sessions=""
+
+# forget_sessions: remove the files of the sessions whose IDs the runs gave, and
+# the folder of a project that holds no file after that.
+forget_sessions() {
+  for live_id in $live_sessions; do
+    for live_dir in "$HOME"/.claude/projects/*/; do
+      [ -e "$live_dir$live_id" ] || [ -e "$live_dir$live_id.jsonl" ] || continue
+      rm -rf "$live_dir$live_id" "$live_dir$live_id.jsonl"
+      # Folders alone are left, such as an empty memory folder: remove them too.
+      if [ -z "$(find "$live_dir" ! -type d -print -quit)" ]; then
+        find "$live_dir" -depth -type d -exec rmdir {} \; 2>/dev/null
+      fi
+    done
+  done
+}
+trap 'forget_sessions; rm -rf "$work"' EXIT
 
 live_key() {
   {
@@ -121,6 +137,11 @@ run_claude() {
   kill "$live_dog" 2>/dev/null
   wait "$live_dog" 2>/dev/null
   live_session="$(python3 "$transcript_py" session "$transcript" 2>/dev/null)"
+  # The ID is the name of a file. Text with another character names no session.
+  case "$live_session" in
+    '' | *[!A-Za-z0-9_-]*) ;;
+    *) live_sessions="$live_sessions $live_session" ;;
+  esac
   if report="$(python3 "$transcript_py" result "$transcript" 2>/dev/null)"; then
     live_ran=1
     python3 "$transcript_py" events "$transcript" > "$work/events"
