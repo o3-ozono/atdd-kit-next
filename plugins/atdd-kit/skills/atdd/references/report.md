@@ -18,7 +18,7 @@ Use these parts in this order. Leave out a part that has nothing to say, except 
    - each AC whose GUI layer was not verified, with the note that the wiring from the UI components and any logic in the UI layer are outside the check
    - each BC that is `no-record` or `not-verified`
    - the IDs that are `earlier`, in one line, with the note that this task did not see them red and that they count because all tests pass
-   - each ID that is `held`, with the note that its test passed before the implementation and that you saw it fail against code that you broke on purpose
+   - each ID that is `held`, with the note that its test passed before the implementation and that `record.sh broken` recorded its failing run against code that you broke on purpose
    - each BC that was checked with examples and not with PBT
    - that nobody read the ACs without context, or that the text of the page was not checked, when a step of the procedure could not run
 5. Tests that changed after they were recorded. Each ID that `check.sh` marks with "red recorded N times", "changed after red", or "changed after it was recorded", the reason, and what the user answered.

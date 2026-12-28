@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # BC-2 of specs/completion-check/spec.md, checked with examples: an AC or a BC
 # that was recorded as held is shown as held while its test passes, in any order
-# with the red records of the task. A new AC and an AC without a record are never held.
+# with the red records of the task. A new AC and an AC without a held record are
+# never held, and record.sh held never records an AC without a run that
+# record.sh broken recorded with the same command and the same test files.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -37,6 +39,10 @@ printf '# BC-1 the total is the sum\n[ -f impl-1 ] || exit 1\n' > tests/bc.test.
 commit_all "first task"
 sed 's/the total is the sum\.$/the total is the sum with tax./' "$spec" > spec.new && mv spec.new "$spec"
 reset_records
+mv impl-1 impl-1.off
+bash "$record" broken "$spec" BC-1 tests/bc.test.sh -- 'sh tests/bc.test.sh' >/dev/null 2>&1
+assert_eq "bc: exit code of record.sh broken" 0 "$?"
+mv impl-1.off impl-1
 bash "$record" held "$spec" BC-1 tests/bc.test.sh -- 'sh tests/bc.test.sh' >/dev/null 2>&1
 assert_eq "bc: exit code" 0 "$?"
 run_check "$spec" --all 'sh all.sh'
@@ -50,7 +56,21 @@ touch impl-3
 held 3 tests/three.test.sh
 run_check "$spec" --all 'sh all.sh'
 assert_eq "invariant: state of the new AC" "FAIL" "$(state_of AC-3)"
-# Invariant: an AC without a record is never held.
-assert_eq "invariant: state of the reworded AC without a record" "FAIL" "$(state_of AC-1)"
+# Invariant: an AC without a held record is never held.
+assert_eq "invariant: state of the reworded AC without a held record" "FAIL" "$(state_of AC-1)"
+
+# Invariant: record.sh held never records an AC without a run that record.sh
+# broken recorded with the same command and the same test files.
+new_reworded_unseen unseen
+held 1 tests/one.test.sh
+assert_eq "unseen: held records of the AC" 0 "$(held_records 1)"
+run_check "$spec" --all 'sh all.sh'
+assert_eq "unseen: state" "FAIL" "$(state_of AC-1)"
+new_reworded changed
+printf '# one more line\n' >> tests/one.test.sh
+held 1 tests/one.test.sh
+assert_eq "changed: held records of the AC" 0 "$(held_records 1)"
+run_check "$spec" --all 'sh all.sh'
+assert_eq "changed: state" "FAIL" "$(state_of AC-1)"
 
 finish

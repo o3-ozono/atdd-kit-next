@@ -15,8 +15,11 @@
 - An AC whose implementation existed before its test gets its red record from a run against code that is broken on purpose.
 - An AC whose test passes before the implementation is recorded as `held`, and `check.sh` shows it with that state. This is possible only when the AC stood before the task and the task changed its text. A new AC always needs red, because nothing else shows that its test can fail.
 - A record with `record.sh held` counts as made before the implementation when a test that was recorded as red in the task still fails at that time, or when no test was recorded as red yet.
-- The scripts do not check that the test of a held AC was seen failing. The procedure asks the agent to break the code on purpose, and the report states that the agent saw the test fail against the broken code.
-- A BC can be recorded as `held` under the same conditions as an AC.
+- `record.sh broken` records a run of a test that fails against code that the agent broke on purpose. The scripts cannot tell why the test fails. `record.sh held` takes the recorded run as the sign that the test can fail: the same command passes later with the same test files, so the code changed in between.
+- A command passes when it exits with 0. A command could not run when it exits with 126 or 127. A command fails when it exits with any other code.
+- Two calls of `record.sh` have the same command when the command is the same string in both. They have the same test files when they name the same paths and each file has the same content in both calls. The order of the paths does not count.
+- `record.sh held` looks for the run that `record.sh broken` recorded after the conditions of AC-15 to AC-18. When one of those conditions refuses the record, `record.sh held` prints the message of that condition.
+- A BC can be recorded as `held` under the same conditions as an AC, and `record.sh broken` takes the ID of a BC in the same way.
 - An ID can carry the number of the issue that introduced it, between its letters and its own number: `AC-12-1` is the first AC of issue 12, and `BC-12-1` its first BC. The form without an issue number, such as `AC-1`, stays valid, for a task without an issue and for the IDs that stand already.
 - An ID does not change after it is given. A later task that changes the text of an AC keeps the ID, and an ID without an issue number gets none later.
 - `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four different IDs.
@@ -25,7 +28,7 @@
 - A test file holds an ID when the ID stands in it as a whole: no letter, digit, or hyphen stands right before it, and neither a digit nor a hyphen with a digit stands right after it.
 - The settings are the file `.atdd-kit/config.yml` in the project root. They ask for a page when they hold `spec_page: local` or `spec_page: artifact`. Any other value, a file without `spec_page`, and a missing file ask for no page.
 - The page of a spec file is the HTML file that `page.py` writes for it under `.atdd-kit/page/`. `page.py` writes the hash of the spec file into the page. The page is current while the spec file still has that hash. Any change to the spec file, also to a line such as `Layer:`, makes the page older than the spec file.
-- `record.sh` looks for the page only when it records a test for an AC or a BC, with `red`, `held`, or `change`.
+- `record.sh` looks for the page only when it records a test for an AC or a BC, with `red`, `held`, `broken`, or `change`.
 - `record.sh` does not check whether the user saw the page, nor in which language it was built.
 - The usual conditions of `record.sh` are the ones that apply while the settings ask for no page. For example, `record.sh red` records only a test that fails.
 - Python 3 is missing when the command `python3` is not found. The environment variable `ATDD_KIT_PYTHON` names another command to look for instead.
@@ -89,7 +92,7 @@ IF the atdd skill can write no test that decides an AC, THEN the skill SHALL ask
 Layer: E2E Test (claude -p)
 
 ### AC-12
-WHEN an AC stood before the task, the task changed its text, and the command of its test passes before the implementation, `record.sh held` SHALL record the test of that AC.
+WHEN an AC stood before the task, the task changed its text, `record.sh broken` recorded a run for that AC with the same command and the same test files, and the command passes before the implementation, `record.sh held` SHALL record the test of that AC.
 
 Layer: E2E Test (command)
 
@@ -129,7 +132,7 @@ WHEN a change to the test of an AC with a `held` record that the user approved w
 Layer: E2E Test (command)
 
 ### AC-20
-WHEN the atdd skill changes the text of an AC that stood before the task and the test of that AC passes before the implementation, the skill SHALL see the test fail against code that is broken on purpose, record the AC with `record.sh held`, and name the AC as `held` in the report.
+WHEN the atdd skill changes the text of an AC that stood before the task and the acceptance test of that AC passes before the implementation, the skill SHALL break the code on purpose, record the failing run of the test with `record.sh broken`, restore the code, record the AC with `record.sh held`, and name the AC as `held` in the report.
 
 Layer: E2E Test (claude -p)
 
@@ -178,6 +181,26 @@ IF the ID that `record.sh held` gets carries an issue number and did not stand b
 
 Layer: E2E Test (command)
 
+### AC-21-1
+WHEN the command that `record.sh broken` gets fails, `record.sh broken` SHALL record the run for the ID and print a message that contains the text `record.sh held`.
+
+Layer: E2E Test (command)
+
+### AC-21-2
+IF the command that `record.sh broken` gets passes, THEN `record.sh broken` SHALL record nothing and say that the test does not fail against the broken code.
+
+Layer: E2E Test (command)
+
+### AC-21-3
+IF the command that `record.sh broken` gets could not run, THEN `record.sh broken` SHALL record nothing and say that the command could not run.
+
+Layer: E2E Test (command)
+
+### AC-21-4
+IF an AC stood before the task, the task changed its text, the command of its test passes before the implementation, and `record.sh broken` recorded no run for that AC with the same command and the same test files, THEN `record.sh held` SHALL record nothing and print a message that contains the text `record.sh broken`.
+
+Layer: E2E Test (command)
+
 ## Behavior contracts
 
 ### BC-1 record a guard for a spec file
@@ -190,13 +213,13 @@ ACs in range: AC-4, AC-5, AC-7
 ACs out of range: AC-6
 
 ### BC-2 record an AC as held
-- Precondition: the AC stood before the task with another text, the command of its test passes, and a test that was recorded as red in the task still fails or none was recorded.
-- Postcondition: `check.sh` shows the AC as `held` while its test passes and its test files are unchanged.
-- Invariant: an AC that is new in the task is never `held`, and an AC without a record is never `held`.
+- Precondition: the AC stood before the task with another text, `record.sh broken` recorded a run for the AC with the same command and the same test files, the command passes, and a test that was recorded as red in the task still fails or none was recorded.
+- Postcondition: `check.sh` shows the AC as `held` while its test passes and its test files are unchanged since `record.sh held` recorded them.
+- Invariant: an AC that is new in the task is never `held`, an AC without a `held` record is never `held`, and `record.sh held` never records an AC for which `record.sh broken` recorded no run with the same command and the same test files.
 
 Check: examples
 ACs in range: AC-12, AC-13, AC-14, AC-19
-ACs out of range: AC-15, AC-16, AC-17, AC-18
+ACs out of range: AC-15, AC-16, AC-17, AC-18, AC-21-4
 
 ### BC-3 read an ID
 - Precondition: the ID is `AC-<n>` or `BC-<n>`, or `AC-<issue>-<n>` or `BC-<issue>-<n>`, where `<n>` and `<issue>` are each one or more digits.

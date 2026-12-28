@@ -406,7 +406,7 @@ Rules:
 - Write the properties for each BC before the implementation. See [Check each BC with PBT](#check-each-bc-with-pbt).
 - For a bug fix, confirm that the reproduction test is red with the reported symptom before fixing.
 - For a bug fix, guard the behavior that the fix could break. Confirm before the fix that its regression tests pass. See each test that was added for it fail against code that is broken on purpose, and restore the code.
-- When the text of an AC changes and its test passes before the implementation, record the AC as held. First break the code of that behavior on purpose, see the test fail, and restore the code. Do this only for an AC that stood before the task. A new AC needs red.
+- When the text of an AC changes and its test passes before the implementation, record the AC as held. First break the code of that behavior on purpose, record the failing run of the test with `record.sh broken`, and restore the code. Do this only for an AC that stood before the task. A new AC needs red.
 - For a behavior-preserving change, confirm that the guarding tests pass before the change.
 - Make every existing test pass.
 - After red, do not rewrite a test, an AC, or a BC. If one must change, tell the user the reason and ask. After the answer, go back to step 2.
@@ -617,9 +617,10 @@ They keep their records in `.atdd-kit/run/`, which is not committed.
 |---|---|
 | `record.sh reset` | Starts a task. Removes the records of the earlier task and writes down which ACs and BCs stood before this one, with their text. The sources are the last commit and the records of the earlier task. |
 | `record.sh red` | Runs the command that runs the test of one AC. Records the AC, the command, and a hash and a copy of each test file, only when the command fails. Refuses a test file that does not hold the ID of the AC as a whole. |
-| `record.sh red`, `held`, `change` for an AC or a BC | While `spec_page` is `artifact` or `local`, refuse the record when the page of the spec file is missing or older than the spec file, and print the command that builds it. `page.py` writes the hash of the spec file into the page for this. Where Python 3 is missing, the record goes on. |
+| `record.sh red`, `held`, `broken`, `change` for an AC or a BC | While `spec_page` is `artifact` or `local`, refuse the record when the page of the spec file is missing or older than the spec file, and print the command that builds it. `page.py` writes the hash of the spec file into the page for this. Where Python 3 is missing, the record goes on. |
 | `record.sh change` | Records a test again after a change that the user allowed, when the implementation exists and the test can no longer fail. Takes the ID of an AC, a BC, or a guard. |
-| `record.sh held` | Runs the command that runs the test of one AC whose text changed in the task. Records the test only when the command passes, the AC stood before the task with another text, and the implementation is not in place: a test that was red in the task still fails, or none was recorded. |
+| `record.sh broken` | Runs the command that runs the test of one AC against code that the agent broke on purpose. Records the run only when the command fails. A command that could not run, with exit code 126 or 127, is not recorded. |
+| `record.sh held` | Runs the command that runs the test of one AC whose text changed in the task. Records the test only when the command passes, the AC stood before the task with another text, `record.sh broken` recorded a run with the same command and the same test files, and the implementation is not in place: a test that was red in the task still fails, or none was recorded. |
 | `record.sh guard` | Runs the guarding tests before the change and records them only when they pass. Takes a spec file for a bug fix, and a name for a behavior-preserving change. For a spec file it refuses when every test that was red passes already, because the fix is then in place. |
 | `check.sh` | Reads the spec file and the records, runs the recorded commands and the command for all tests, and prints one state for each ID and one result: complete or not complete. |
 
@@ -641,7 +642,7 @@ Rules:
 
 - Record red before implementing. An AC whose implementation already exists cannot be recorded as red.
 - An AC whose text changed in the task belongs to this task, and needs a red record. When its test passes before the implementation, it needs a held record in its place.
-- An AC in the state held is not reported as verified, because its test did not fail against the code of the project. The report says that the agent saw the test fail against code broken on purpose.
+- An AC in the state held is not reported as verified, because its test did not fail against the code of the project. The report says that `record.sh broken` recorded its failing run against code broken on purpose.
 - An AC in the state earlier is not reported as verified, because this task did not see its test fail.
 - After a change to a test that the user allowed, record the test again. The check shows that the test was recorded more than once, and the report lists it.
 - A BC is listed by the check. A BC without a record does not fail the check, because the completion conditions are about ACs. The report lists it as not checked.
@@ -654,7 +655,7 @@ The check has these limits.
 | The script cannot tell whether a test failed for the reason it was written to detect. | The agent reads the output of the failing test before it implements. |
 | The script cannot tell whether a test really verifies its AC. It only finds the ID in the test file. | The user reads the ACs and the report. |
 | The script cannot tell whether a guarding test detects anything, or whether the agent saw it fail. | The agent breaks the code on purpose and sees each added test fail, and the report says so. |
-| The script cannot tell whether the agent saw the test of a held AC fail. | The agent breaks the code on purpose and sees the test fail, and the report says so. |
+| The script cannot tell why the test of a held AC failed in the run that `record.sh broken` recorded. | `record.sh held` records the AC only when the same command passes with the same test files after that run, so the code changed in between. |
 | The script cannot tell whether the fix could break a behavior that no guard names. | The report lists the guarded behavior, and the command for all tests must pass. |
 | An added line can switch off a recorded test in the same file. | The check names the file that got more lines. It does not read the lines. |
 | For an AC in the state earlier, the script does not know which test verifies it, or whether that test was edited in this task. | The command for all tests must pass, and the diff shows an edited test. |
@@ -665,6 +666,7 @@ The check has these limits.
 Why: The check compares the test files with the hashes that were recorded at red, so a test that was edited during implementation does not pass unnoticed.
 The spec file outlives the task, and the records do not. An AC that an earlier task implemented cannot be red again, so the check needs another condition for it.
 An AC whose text changed can hold before the implementation, so red cannot be the only record for a test of the task.
+A run that the agent starts itself can end without running the test, and that looks like a failure. So the script runs the test against the broken code, and a held record needs that run.
 Test rewriting is the problem that this method starts from. See [Why ATDD](#why-atdd).
 The page is where the user compares the ACs with the request before the first test. A record that is taken without a current page skips that comparison, so `record.sh` refuses it while the settings ask for a page.
 Stating the limits keeps the result from being read as more than it is.
@@ -791,6 +793,7 @@ The sixth task, on 2026-12-28, added `record.sh held` and the state held for an 
 The seventh task, on the same day, let an ID carry the number of its issue in front. Its own ACs have no number, because they were recorded before the scripts could read one.
 The eighth task, on the same day, made `record.sh` refuse a record of an AC or a BC without a current page. Four of its six ACs passed before the implementation, because they described what `record.sh` did already. Three of them stayed in the terms of the BC, whose test was red, and all four were recorded as guards.
 A later task, on the same day, moved the number of the issue behind the letters of the ID, as in `AC-12-1`, so that every ID starts with its kind. The IDs that had the number in front were rewritten in the same task, and the scripts no longer read a name such as `12-AC-1` as an ID.
+The task of issue 21, on the same day, added `record.sh broken`. In two of five runs the skill had recorded an AC as held although its test never ran against the broken code, because the shell did not find the command. `record.sh held` now needs a failing run that `record.sh broken` recorded with the same command and the same test files.
 
 Since that day, tests run the skill with `claude -p` on a sample project and judge the files and the order of the texts and the tool calls in the transcript. They cover the reader, the page before the first test, the writing check, the question about the place of the page, the guard for a bug fix, the range lines of a BC, and the question before an AC stays without a test.
 In the runs of these tests with the Sonnet model, the agent wrote the place of the page to the user right after `page.py` and before the first test. The instruction that brought this names the next output: after the page is built, the next output is the line with the place, and no tool call comes before it. Earlier wordings that only gave the order did not.
