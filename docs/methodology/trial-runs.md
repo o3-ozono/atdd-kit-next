@@ -1,5 +1,7 @@
 # Trial runs of the atdd skill
 
+[日本語](trial-runs.ja.md)
+
 This file belongs to the [methodology](README.md).
 
 Tried on 2026-12-25 with Claude Code 2.1.358 and the Sonnet model, without a person in the session (`claude -p`), with the plugin loaded from its folder.
