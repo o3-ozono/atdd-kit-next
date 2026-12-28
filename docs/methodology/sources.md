@@ -1,5 +1,7 @@
 # Sources
 
+[日本語](sources.ja.md)
+
 This file belongs to the [methodology](README.md).
 
 "Opened" means that the page or the file was opened and the cited statement was found in it.
