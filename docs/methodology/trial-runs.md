@@ -1,0 +1,59 @@
+# Trial runs of the atdd skill
+
+This file belongs to the [methodology](README.md).
+
+Tried on 2026-12-25 with Claude Code 2.1.358 and the Sonnet model, without a person in the session (`claude -p`), with the plugin loaded from its folder.
+Each task was one small change to a sample project without a GUI.
+
+| Case | Runs | Result |
+|---|---|---|
+| New feature in a command-line program (Node.js, the built-in test runner), with settings | 3 | Each run wrote the spec file with 3 to 5 ACs and one BC, recorded red for each before implementing, and ended with a complete check. The report listed each AC, the BC that was checked with examples instead of PBT, and the assumptions. |
+| Bug fix (Python, unittest), with the spec language set to Japanese | 1 | One AC from the steps to reproduce, written in Japanese with the EARS keywords in English. `record.sh` refused the first test file because it did not hold the ID. The agent added the ID, recorded red with the reported symptom, and fixed the bug. |
+| Behavior-preserving change (Python) | 1 | The agent added tests for behavior that the existing tests did not guard, recorded the guard before the change, and ended with a complete check. It wrote no spec file. |
+| New feature without a settings file | 1 | The agent asked the one-time questions about the spec language and a PBT library, together with one point that it could not decide, and stopped. After the answers it saved them to the settings file and finished. |
+
+No run committed, opened a pull request, or waited for approval.
+
+Tried on 2026-12-26 in the same way, after the guard for a bug fix was added. The requests did not mention the behavior next to the bug.
+
+| Case | Runs | Result |
+|---|---|---|
+| Bug fix next to untested behavior (Node.js) | 1 | The agent named four behaviors, added a test for each, saw each test fail against code broken on purpose, restored the code, and recorded the guard before the fix. The report listed the four behaviors. |
+| Bug fix next to untested behavior (Python) | 1 | The same with two added tests and one existing test. The report said which was which. |
+
+Neither run wrote the ACs to the user before the spec file.
+
+Tried on 2026-12-27 in the same way, after the page and the reader were added. The settings gave `spec_page: local` and a command as the writing check, unless the row says otherwise.
+
+| Case | Runs | Result |
+|---|---|---|
+| New feature (Node.js), two runs with Sonnet and one with Opus 5.6 | 3 | Each run had one reader read the ACs once, built the page before the first test, ran the writing check before each version of the page, and updated the page after the check. |
+| New feature without `spec_page` (Python) | 1 | The agent asked where the page goes, saved the answer `artifact`, and built a local file because the session had no tool for web pages. It said so in the report. |
+| A second task on the same spec file, a behavior change (Python) | 1 | The agent did not ask again. It built the page only after the check, not before the first test. The check ended as not complete: the AC for the amounts below a threshold became narrower when the threshold moved from 10000 to 8000, so its test passed before the implementation and red could not be recorded. The sixth task below added a record for such an AC. |
+
+The reader took about 17,000 to 18,000 tokens and 9 to 12 seconds in the two runs that were read in detail, and found nothing in three or four short ACs.
+No run told the user the ACs or the place of the page before the first test. A line at the end of the output of `page.py` that asked for it changed nothing in two runs, so the line was removed.
+
+This project also uses the skill on its own scripts.
+The first such task, on 2026-12-26, was a bug fix in `check.sh`, in an interactive session with the Opus 5.6 model and the plugin installed from the marketplace.
+The installed copy of the scripts decided completion, so the scripts under change did not judge themselves.
+The task ended with a complete check. Its spec file is `specs/completion-check/spec.md`.
+The second task added the guard for a bug fix to the same spec file, and also ended with a complete check.
+The third task, on 2026-12-27, added the page. Its spec file is `specs/spec-page/spec.md`.
+The fourth task, on the same day, turned the page into a figure of the ACs and the BCs, on the same spec file. It ended with a complete check.
+As part of that task, one run of the skill on the Python sample wrote both range lines for its BC, with two ACs inside the range and two outside. The agent that changed the skill read the lines, and each AC was in the right place.
+The fifth task, on the same day, limited the page to one purpose: comparing the ACs and the BCs with the request before the implementation. The page lost the states of the check, and the skill no longer updates it after the check.
+The sixth task, on 2026-12-28, added `record.sh held` and the state held for an AC whose text changed and whose test passes before the implementation.
+The seventh task, on the same day, let an ID carry the number of its issue in front. Its own ACs have no number, because they were recorded before the scripts could read one.
+The eighth task, on the same day, made `record.sh` refuse a record of an AC or a BC without a current page. Four of its six ACs passed before the implementation, because they described what `record.sh` did already. Three of them stayed in the terms of the BC, whose test was red, and all four were recorded as guards.
+A later task, on the same day, moved the number of the issue behind the letters of the ID, as in `AC-12-1`, so that every ID starts with its kind. The IDs that had the number in front were rewritten in the same task, and the scripts no longer read a name such as `12-AC-1` as an ID.
+The task of issue 21, on the same day, added `record.sh broken`. In two of five runs the skill had recorded an AC as held although its test never ran against the broken code, because the shell did not find the command. `record.sh held` now needs a failing run that `record.sh broken` recorded with the same command and the same test files.
+
+Since that day, tests run the skill with `claude -p` on a sample project and judge the files and the order of the texts and the tool calls in the transcript. They cover the reader, the page before the first test, the writing check, the question about the place of the page, the guard for a bug fix, the range lines of a BC, and the question before an AC stays without a test.
+In the runs of these tests with the Sonnet model, the agent wrote the place of the page to the user right after `page.py` and before the first test. The instruction that brought this names the next output: after the page is built, the next output is the line with the place, and no tool call comes before it. Earlier wordings that only gave the order did not.
+In the same runs, the agent still wrote the spec file before it wrote the ACs to the user.
+
+Tried on 2026-12-28 for the rule that asked for the ACs as text in the reply before the spec file. The step was worded in 10 ways, and the skill ran 36 times with `claude -p`. In no run did a text with the ACs come before the tool call that wrote the spec file. The rule and its form were removed from the skill.
+In a project that builds no page, the agent now gives the path of the spec file before the first test. The instruction names the next output, as the one for the place of the page does. Before the change, the run of `tests/skill-spec-place.sh` wrote the spec file and the tests in one command and gave the path only in the report. After it, the run gave the path in a line between the command that wrote the spec file and the command that wrote the first test.
+
+These points were not tried: a project with a GUI, a call to a skill for E2E Tests, an AC that no test can verify, and a change to a test after red.

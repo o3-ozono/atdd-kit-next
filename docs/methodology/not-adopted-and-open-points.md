@@ -1,0 +1,30 @@
+# What this project does not adopt, and open points
+
+This file belongs to the [methodology](README.md).
+
+## What this project does not adopt
+
+| Not adopted | Reason |
+|---|---|
+| A review by another model that looks for gaps in the ACs | It costs tokens and time on every task, and no measurement shows the benefit. Step 2 looks for the same kinds of gaps while writing. One reader checks only what the sentences mean. |
+| Approval at each stage | The atdd skill asks only what the user alone can decide. |
+| A risk-tier judgment inside the atdd skill | Leaving it out keeps the atdd skill thin. |
+| Calling `/verify` or `/code-review` from the atdd skill | The report ends the atdd skill. See [Running the app and review](../optional-skills/running-and-review.md). |
+| A checklist for human verification and steps for pull requests and merging | The report lists what was not verified. The project decides what to do with it. |
+| A log of decisions | Assumptions go with the ACs and into the report. A rejected option goes into an ADR only when it meets the questions in [When to write a Design Doc or an ADR](../optional-skills/design.md#when-to-write-a-design-doc-or-an-adr). |
+
+Source: Original.
+
+## Open points
+
+| Point | State |
+|---|---|
+| One read of the request and the spec file by a small model, to list behavior in the request that no AC covers | Not adopted for now. |
+| How the report is presented | Plain text for now. |
+| A page for a PRD, a Design Doc, a state table, and a screen map | Decided with the skills that write them. The script takes a spec file only. |
+| Whether finding gaps while writing finds as many as a separate review | Not checked. |
+| Whether naming a skill in the settings works inside the atdd skill itself | Tried with a test plugin only. See [Project settings](reference.md#project-settings). No skill for E2E Tests exists yet. |
+| The parts of the PBT rules that no test checks | `tests/skill-pbt.sh` checks the empty implementation, an explicit example, the fixed seed, the search, and its line in the report. It does not check the number of properties, which values the explicit examples hold, the break on purpose for a property that passes against the empty implementation, or the table for failures. |
+| A `Postcondition:` line that holds several conditions | The spec file does not ask for one condition in each line. With the older rules, one run wrote one property for a line with three conditions. Not decided. |
+| PBT with sequences of operations | Not tried. |
+| Who chooses the test runner or the PBT library after the project agrees to add one | The atdd skill names one candidate in its question. Not decided further. |

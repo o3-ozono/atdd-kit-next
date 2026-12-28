@@ -37,7 +37,7 @@ The skill asks about a point that is fixed for the project, such as the language
 
 ## How it works
 
-`docs/methodology.md` gives the rules that the skill follows, each with its reason and its source. `docs/optional-skills.md` gives the rules for optional skills that are used before and after the atdd skill, such as an interview about the request or writing E2E Tests. The optional skills are not built yet.
+[`docs/methodology/`](docs/methodology/README.md) gives the rules that the skill follows, each with its reason and its source. [`docs/optional-skills/`](docs/optional-skills/README.md) gives the rules for optional skills that are used before and after the atdd skill, such as an interview about the request or writing E2E Tests. The optional skills are not built yet.
 
 ## License
 
