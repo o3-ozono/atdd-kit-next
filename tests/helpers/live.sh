@@ -131,7 +131,15 @@ run_claude() {
       --output-format stream-json --verbose
   ) > "$transcript" 2> "$work/stderr" &
   live_pid=$!
-  ( sleep "$live_timeout"; kill "$live_pid" 2>/dev/null ) &
+  # The watchdog stops the run after the time limit. When the run ends first,
+  # the watchdog gets TERM below and stops its own sleep, so that the test
+  # leaves no process running.
+  (
+    trap 'kill $(jobs -p) 2>/dev/null; exit 0' TERM
+    sleep "$live_timeout" &
+    wait $!
+    kill "$live_pid" 2>/dev/null
+  ) &
   live_dog=$!
   wait "$live_pid" 2>/dev/null
   kill "$live_dog" 2>/dev/null

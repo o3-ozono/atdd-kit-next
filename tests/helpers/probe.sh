@@ -66,13 +66,15 @@ PROBE
 
 # run_probe <files> <project> <id>...: run the probe. files is folder, file,
 # both, or none: what the command writes for each session. Sets probe_rc.
+# PROBE_TIMEOUT is the time limit of a run in seconds (default: 5). PROBE_WRAP
+# is a command that runs the probe, such as one that gives it a process group.
 run_probe() {
   probe_files="$1"
   probe_project="$2"
   shift 2
-  HOME="$home" ATDD_TEST_CLAUDE_BIN="$box/bin/claude" ATDD_TEST_TIMEOUT=5 ATDD_TEST_FRESH=1 \
+  HOME="$home" ATDD_TEST_CLAUDE_BIN="$box/bin/claude" ATDD_TEST_TIMEOUT="${PROBE_TIMEOUT:-5}" ATDD_TEST_FRESH=1 \
     PROBE_BOX="$box" PROBE_STORE="$store" PROBE_IDS="$*" PROBE_PROJECT="$probe_project" PROBE_FILES="$probe_files" \
-    bash "$box/root/tests/skill-probe.sh" > "$box/out" 2>&1
+    ${PROBE_WRAP:-} bash "$box/root/tests/skill-probe.sh" > "$box/out" 2>&1
   probe_rc=$?
 }
 
