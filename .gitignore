@@ -1,0 +1,25 @@
+# Local-only files
+CLAUDE.local.md
+*.local.*
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+.tmp/
+
+# Keys and environment files
+.env*
+*.pem
+*.key
+*.p8
+*.p12
+credentials.json
+*.secret
+*.secrets
+
+# OS and editors
+.DS_Store
+*.swp
+*.log
+
+# Browser automation logs
+.playwright-cli/

@@ -1,0 +1,14 @@
+{
+  "name": "atdd-kit-next",
+  "description": "Plugins for acceptance test-driven development (ATDD) with Claude Code.",
+  "owner": {
+    "name": "o3-ozono"
+  },
+  "plugins": [
+    {
+      "name": "atdd-kit",
+      "source": "./plugins/atdd-kit",
+      "description": "Acceptance test-driven development (ATDD) for one coding task: acceptance criteria, tests first, and a completion check that a script decides."
+    }
+  ]
+}

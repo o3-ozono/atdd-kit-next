@@ -1,0 +1,143 @@
+# Writing ACs and BCs
+
+Read this file in step 2 before writing the ACs.
+
+## Contents
+
+- [EARS patterns](#ears-patterns)
+- [Rules for ACs](#rules-for-acs)
+- [BC](#bc)
+- [ACs for failures](#acs-for-failures)
+- [Finding gaps](#finding-gaps)
+- [Assumptions](#assumptions)
+- [One reading without context](#one-reading-without-context)
+
+## EARS patterns
+
+Write each AC as one sentence in one of these patterns.
+
+| Pattern | Use it when | Form |
+|---|---|---|
+| Ubiquitous | The response always holds. | The `<system>` SHALL `<response>`. |
+| Event-driven | Something happens. | WHEN `<trigger>`, the `<system>` SHALL `<response>`. |
+| State-driven | A state lasts. | WHILE `<state>`, the `<system>` SHALL `<response>`. |
+| Unwanted behaviour | An undesired situation occurs. | IF `<trigger>`, THEN the `<system>` SHALL `<response>`. |
+| Optional feature | The system includes a feature. | WHERE `<feature is included>`, the `<system>` SHALL `<response>`. |
+
+Patterns can be combined: WHILE `<state>`, WHEN `<trigger>`, the `<system>` SHALL `<response>`.
+
+A fixed pattern puts the condition, the actor, and the response into every AC.
+
+## Rules for ACs
+
+- Give each AC an ID. When the request names an issue, put the number of the issue in front and count from 1 for that issue: `12-AC-1`, `12-AC-2`, and so on for issue 12. When the task adds ACs to more than one spec file, continue the count across the files. An ID then stays unique when later tasks add ACs.
+- Without an issue, continue the numbers of the spec file: `AC-1`, `AC-2`, and so on.
+- Keep the ID of an AC that stands in the spec file, also when you rewrite its sentence and also when its ID has no issue number. The tests and the records name an AC by its ID, so a changed ID points them at nothing.
+- Write the keywords WHEN, WHILE, IF, THEN, WHERE, and SHALL in English capitals, whatever the language of the sentence. Every AC needs SHALL. `check.sh` looks for it.
+- Split an AC that does not fit in one EARS sentence.
+- State a response that a test can decide. Prefer "shows the message 'Stock is short'" to "handles the error well".
+- If a file in the project defines the names of screens or states, read it and use those names. Work without such a file when there is none.
+- For a behavior change, rewrite the ACs that change and name the ACs that stay.
+- For a bug fix, turn the steps to reproduce into one AC.
+
+```text
+AC-1 WHEN the user adds an item to the cart, the system SHALL show the total price including tax.
+AC-2 IF the user adds more units than are in stock, THEN the system SHALL reject the addition and say that stock is short.
+```
+
+## BC
+
+An EARS sentence describes one situation.
+A BC states what must hold for every input, and that is the form a property test can check.
+
+An AC and a BC describe the same operation in two ways, and neither is a part of the other.
+
+| | AC | BC |
+|---|---|---|
+| Says | What happens in one situation. | What holds in every situation that satisfies the preconditions. |
+| Number | One for each situation that matters. | One for each operation. |
+| Checked with | One example. | Many inputs, or several examples without a PBT library. |
+
+The preconditions set the range of a BC.
+The situation of an AC lies inside that range or outside it, and an AC about something else has no BC.
+Write down which one it is in the lines `ACs in range:` and `ACs out of range:` of the BC. The format is in `spec-file.md`.
+An AC outside the range says what the system does with a call that the BC does not cover, such as an input that it rejects.
+
+For each operation that the ACs touch, write three kinds of terms.
+
+| Term | What it states |
+|---|---|
+| Precondition | What a call of the operation must satisfy. |
+| Postcondition | What holds when the operation ends. |
+| Invariant | What holds for the object before and after every operation. |
+
+- For a new feature, write the BC.
+- For a behavior change, write only the terms that change.
+- For a bug fix, write a BC only when the bug broke an invariant.
+- Give each BC an ID in the same way as an AC: `12-BC-1` when the request names issue 12, and `BC-1` without an issue.
+
+```text
+BC-1 add an item to the cart
+Precondition: the quantity is 1 or more.
+Postcondition: the total equals the sum of price including tax times quantity over all items in the cart.
+Invariant: no item in the cart has a quantity above its stock.
+```
+
+Write terms that do not repeat the implementation.
+"The total equals what `computeTotal` returns" compares the code with itself.
+
+## ACs for failures
+
+Failure handling that no AC names gets no acceptance test.
+
+- For a new feature and for a behavior change, write ACs for the cases in which the operation fails. Use the unwanted behaviour pattern.
+- For a bug fix, write one only when the handling of a failure is the cause.
+
+## Finding gaps
+
+Ask these questions while writing. The reader in the last section checks only what the sentences mean, so this is the place where gaps are found.
+
+- Which other paths reach the same outcome? Think of another entry point, another role, and another setting value. Decide for each path whether it needs an AC. If the project has a screen map, use its list of entry points.
+- For an object that has states, what does the same trigger do in each state? If the project has a state table, check each pair of state and trigger against it. A pair that the table does not answer is a gap.
+
+Leave the search for counterexamples to the property tests of the BCs.
+A property test cannot find a purpose that no AC states. The assumptions are the place to catch that.
+
+## Assumptions
+
+- List as assumptions the points that the request does not state and that you decided yourself.
+- If an AC would change when an assumption turns out wrong, ask the user and do not assume.
+- Show the assumptions above the ACs, keep them in the spec file, and repeat them in the report.
+
+## One reading without context
+
+You know what you meant, so you do not notice a sentence that means something else to others.
+Before you show the ACs to the user, start one subagent without the conversation, on a small and fast model, and give it only the prompt below with the text of the ACs, the BCs, and the assumptions.
+
+- Rewrite a sentence when a finding shows a second meaning. When the choice between the meanings changes what gets built and the request does not decide it, ask the user.
+- Ignore a finding that gives no second meaning.
+- Do this once for each task. Do not have the rewritten sentences read again.
+- Where the agent cannot start a subagent, skip this and say in the report that nobody read the ACs without context.
+
+```text
+Read the text at the end once, as a reader who sees it for the first time.
+You know only what this message says. Do not open files and do not search.
+
+You will use the text to write tests and code, and the writer cannot answer questions.
+An AC is an acceptance criterion in one EARS sentence.
+A BC is a behavior contract with preconditions, postconditions, and invariants.
+
+Report a sentence only for one of these reasons:
+1. Two readers could write different tests from it, because a word, a condition, or a reference has more than one meaning.
+2. It uses a name that this message does not explain, and the test depends on what the name means.
+3. It contradicts another sentence of the text.
+
+Do not report style, grammar, missing features, or ideas for more ACs.
+If nothing qualifies, answer "none".
+
+Answer with one table and nothing else:
+| ID | Quote | Reason (1, 2, or 3) | The possible meanings | A sentence with one meaning |
+
+Text:
+<the assumptions, the ACs, and the BCs>
+```

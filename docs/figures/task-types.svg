@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 164" width="760" height="164" role="img" aria-labelledby="t d">
+<title id="t">The four task types</title>
+<desc id="d">How the behavior seen from outside changes in a new feature, a behavior change, a bug fix, and a behavior-preserving change.</desc>
+<style>
+svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
+text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end}.s{font-size:14px}.mute{fill:var(--mute)}.on{fill:var(--on)}.tt{fill:var(--teal)}.ht{fill:var(--hot)}.mono{font-family:Menlo,Consolas,monospace}
+.bg{fill:var(--bg)}.full{fill:var(--teal)}.tint{fill:var(--tint)}.warm{fill:var(--warm)}
+.box{fill:var(--bg);stroke:var(--teal);stroke-width:2}.frame{fill:none;stroke:var(--teal);stroke-width:4}.dash{fill:var(--bg);stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}.wait{fill:var(--bg);stroke:var(--hot);stroke-width:2;stroke-dasharray:6 5}.bad{fill:var(--warm);stroke:var(--hot);stroke-width:2.5}
+.line{fill:none;stroke:var(--teal);stroke-width:3}.thin{fill:none;stroke:var(--rule);stroke-width:2}.tip{fill:var(--teal)}.white{fill:none;stroke:var(--on);stroke-width:3}.hot{fill:none;stroke:var(--hot);stroke-width:3}
+</style>
+<rect class="bg" width="760" height="164" rx="10"/>
+<g transform="translate(46 48)"><circle r="24" class="dash"/></g>
+<path class="line" d="M78 48H104"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(105 48) rotate(0)"/>
+<g transform="translate(144 48)"><circle r="24" class="full"/></g>
+<text x="20" y="104" class="b">New feature</text>
+<text x="20" y="126" class="s">A behavior that</text>
+<text x="20" y="145" class="s">did not exist</text>
+<g transform="translate(230 48)"><circle r="24" class="full"/></g>
+<path class="line" d="M262 48H288"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(289 48) rotate(0)"/>
+<g transform="translate(328 48)"><rect x="-23" y="-23" width="46" height="46" rx="4" class="full"/></g>
+<text x="204" y="104" class="b">Behavior change</text>
+<text x="204" y="126" class="s">A behavior becomes</text>
+<text x="204" y="145" class="s">a different one</text>
+<g transform="translate(414 48)"><path class="bad" d="M0 -23A23 23 0 1 0 23 0L4 -2Z"/></g>
+<path class="line" d="M446 48H472"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(473 48) rotate(0)"/>
+<g transform="translate(512 48)"><circle r="24" class="full"/></g>
+<text x="388" y="104" class="b">Bug fix</text>
+<text x="388" y="126" class="s">A broken behavior</text>
+<text x="388" y="145" class="s">becomes the expected one</text>
+<g transform="translate(598 48)"><circle r="24" class="full"/><path class="white" d="M-10 -9H10M-10 0H10M-10 9H10"/></g>
+<path class="line" d="M630 48H656"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(657 48) rotate(0)"/>
+<g transform="translate(696 48)"><circle r="24" class="full"/><path class="white" d="M0 -11V11M-11 0H11"/></g>
+<text x="572" y="104" class="b">Behavior-preserving</text>
+<text x="572" y="126" class="s">The inside changes,</text>
+<text x="572" y="145" class="s">the behavior does not</text>
+</svg>

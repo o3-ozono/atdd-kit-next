@@ -1,0 +1,42 @@
+# atdd-kit-next development rules
+
+## Workflow
+
+- Work on one issue at a time. Create the issue, then a branch, then a pull request that closes the issue.
+- Merge the pull request when CI passes. Ask the user only what the user alone can decide.
+- Format commit messages as `<type>: <description>`. `type` is one of `feat`, `fix`, `docs`, `ci`, `chore`, `test`.
+- Make one change per commit.
+
+## Tests
+
+- Put tests directly under `tests/` as `*.sh` files. Exit 0 on success and non-zero on failure.
+- Run every test locally with `bash ci/test.sh`. CI runs the same script on each pull request and on each push to `main`.
+- Run the tests before each push and confirm that they pass.
+- A test whose name starts with `skill-` runs the atdd skill with `claude -p` on a sample project and judges the files and the transcript of the run. It reuses the verdict of its last run while the plugin, the test, the helpers, and the model are unchanged. Set `ATDD_TEST_FRESH=1` to run it again. Where the `claude` command is missing, as in CI, it prints SKIP and passes, so run these tests locally after a change to the plugin.
+- `tests/page-narrow.sh` opens a page in headless Chrome. Set `CHROME_BIN` when Chrome or Chromium has another command name.
+
+## Language
+
+- Write files that Claude reads (skills, rules, docs, commands, agents, and this file) in English only. Do not add `*.ja.md` translations of them.
+- Keep files that people read first (`README.md`, `DEVELOPMENT.md`) in English (`.md`) and Japanese (`.ja.md`). Edit the Japanese file first, then update the English file to match.
+- Write commit messages, code comments, and script output in English.
+- Write issues and pull requests in Japanese.
+
+## English style
+
+- Give instructions as imperatives: "Run X", not "You should run X".
+- Put sets of items in a list or a table.
+- Use one term for one thing throughout a file.
+- Do not use em dashes. Use a comma, a colon, or a second sentence.
+- Use bold only for a warning the reader must not miss. Do not bold list labels.
+- Before committing an English file that people read, run the detector below and review each finding. A finding is a candidate, not a verdict, and the score is not a pass mark.
+
+```bash
+npx -y -p avoid-ai-writing-detector@3.42.0 avoid-ai-writing --context general --source-mode rendered-markdown <file>
+```
+
+## Methodology docs
+
+- State where each rule comes from. Cite the source with a link, or mark the rule as original to this project.
+- Give the context and the reason for each rule in one or two sentences.
+- Cite only sources you have opened. Mark a claim as unverified when you could not check it.

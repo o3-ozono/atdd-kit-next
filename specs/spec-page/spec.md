@@ -1,0 +1,221 @@
+# spec-page
+
+`page.py` builds one HTML page from a spec file, so that the user can compare the ACs and the BCs with the request before the implementation.
+
+## Assumptions
+
+- The page is a copy for reading. The page and its translation file go to `.atdd-kit/page/`, which Git ignores, and the spec file stays the only source.
+- The page language is the language of the conversation. The skill passes it to `page.py`. When the settings have no `spec_language`, the page shows the sentences as they are written.
+- The setting `spec_page` says where the page goes: `artifact` for a private web page, `local` for a file only, and `none` for no page. The skill asks before the first page, because `artifact` sends the text of the spec file to a service outside the project. Where the agent has no tool that creates a web page, `artifact` works as `local`.
+- `page.py` needs Python 3 and nothing else. Where Python 3 is missing, the skill says so and works as if `spec_page` were `none`.
+- The plugin brings the labels of the page in English and Japanese.
+- An AC, a BC, or an assumption stood before the task when `record.sh reset` wrote it down with the same text at the start of the task.
+- The page marks the ACs and the BCs of the task only when the spec file also holds an AC or a BC that stood before the task. In a spec file where nothing stood, every row belongs to the task, and a mark on every row tells nothing.
+- A translation stays in the translation file after its sentence changes, as a basis for the new translation. The page does not show it.
+- The page serves one decision: whether the ACs and the BCs match the request. The user makes it right after the ACs are written, so the skill does not update the page after the completion check. The skill builds the page again when the spec file changes during the task.
+- The page holds the contents of the spec file only. It shows no result of a test, because the tests and CI show the results. A PRD, a Design Doc, a state table, and a screen map can be added with the skills that write them.
+- A BC can have two lines about ACs. `ACs in range:` lists the ACs whose condition satisfies the preconditions of the BC, and `ACs out of range:` lists the ACs whose condition does not satisfy them. Each line holds AC IDs with commas between them. No script decides this relation.
+- An AC is listed under at most one BC: the one whose operation the AC describes.
+- A frame is a box with a border around rows of the page.
+- A translation of an AC is written as `<condition> → <response>`.
+- The reason and the steps of an AC without a test are in the row of that AC, closed until the reader opens them. The page has no separate list of these ACs.
+- An AC without a test has a line `Not verified: <reason>` and a line `Steps: <steps>`, each on one line.
+- `check.sh` prints one line for each AC and each BC with its ID and its state, such as `earlier`. Its spec file is `specs/completion-check/spec.md`.
+
+- An ID can carry an issue number in front, such as `12-AC-1`. `specs/completion-check/spec.md` gives the two forms of an ID.
+
+## Acceptance criteria
+
+### AC-1
+WHEN `page.py` runs on a spec file, `page.py` SHALL write one HTML page that holds every assumption, AC, and BC of that file.
+
+Layer: E2E Test (command)
+
+### AC-2
+WHILE at least one AC or BC of the spec file stood before the task, `page.py` SHALL mark each AC and each BC that did not stand before the task as "This task".
+
+Layer: E2E Test (command)
+
+### AC-5
+IF the spec file has no AC, THEN `page.py` SHALL say so, exit with an error, and write no page.
+
+Layer: E2E Test (command)
+
+### AC-6
+WHEN the page language differs from `spec_language` and a sentence of the spec file has a translation, `page.py` SHALL show the translation and keep the original sentence on the page.
+
+Layer: E2E Test (command)
+
+### AC-7
+IF the page language differs from `spec_language` and a sentence of the spec file has no translation of its current text, THEN `page.py` SHALL show the original sentence on the page, write the sentence to standard output as untranslated, and add it to the translation file with an empty translation.
+
+Layer: E2E Test (command)
+
+### AC-8
+WHERE the plugin has no labels in the page language, `page.py` SHALL show its English labels, write them to standard output as untranslated, and add them to the translation file with an empty translation.
+
+Layer: E2E Test (command)
+
+### AC-9
+`page.py` SHALL write a page that loads nothing from the network.
+
+Layer: E2E Test (command)
+
+### AC-10
+IF a sentence of the spec file contains HTML, THEN `page.py` SHALL show the HTML as text.
+
+Layer: E2E Test (command)
+
+### AC-11
+WHEN `page.py` writes a page, `page.py` SHALL also write a text file next to it that holds the text of the page and leaves out the markup and the original of each translated sentence.
+
+Layer: E2E Test (command)
+
+### AC-12
+WHILE `spec_page` is `artifact` or `local`, WHEN the skill has written the spec file, the skill SHALL build the page before it writes the first test.
+
+Layer: E2E Test (claude -p)
+
+### AC-14
+WHERE the setting `writing_check` names a skill or a command, the skill SHALL run it on the text file that `page.py` wrote, before it publishes the page or tells the user where the page is.
+
+Layer: E2E Test (claude -p)
+
+### AC-15
+WHEN the settings have no `spec_page`, the skill SHALL ask the user once and save the answer.
+
+Layer: E2E Test (claude -p)
+
+### AC-16
+WHEN the skill has written the ACs and the BCs, the skill SHALL have one reader without context read them once, and SHALL rewrite each sentence that has more than one meaning before it writes the first test.
+
+Layer: E2E Test (claude -p)
+
+### AC-17
+WHEN a BC has a line `ACs in range:`, `page.py` SHALL place the rows of the ACs in that line inside the frame that holds the row of that BC.
+
+Layer: E2E Test (command)
+
+### AC-18
+WHEN a BC has a line `ACs out of range:`, `page.py` SHALL place the rows of the ACs in that line inside a separate frame, whose title gives the ID of the BC and says that these ACs do not satisfy its preconditions.
+
+Layer: E2E Test (command)
+
+### AC-19
+WHILE every BC of the spec file has at least one of the lines `ACs in range:` and `ACs out of range:`, `page.py` SHALL place the row of each AC that no line lists inside a frame with the title "ACs without a BC".
+
+Layer: E2E Test (command)
+
+### AC-20
+IF a BC of the spec file has neither a line `ACs in range:` nor a line `ACs out of range:`, THEN `page.py` SHALL place the row of each AC that no line lists inside a frame with the title "ACs whose BC is not given in the spec file".
+
+Layer: E2E Test (command)
+
+### AC-21
+WHEN the page shows an AC in the language of the spec file, `page.py` SHALL show the condition and the response of the AC as two parts of the row, with the ID of the AC and its marks "This task" and "No test", when it has them, between the two parts.
+
+Layer: E2E Test (command)
+
+### AC-22
+WHEN the translation of an AC holds ` → `, `page.py` SHALL show the text before the first ` → ` as the condition and the text after it as the response.
+
+Layer: E2E Test (command)
+
+### AC-23
+IF the translation of an AC that has a condition holds no ` → `, THEN `page.py` SHALL show the translation as one part and write a line to standard output that holds `undivided:` and the sentence of the AC in the spec file.
+
+Layer: E2E Test (command)
+
+### AC-24
+WHERE an AC has no condition and its translation, if there is one, holds no ` → `, `page.py` SHALL show "In every situation" as the condition of the AC.
+
+Layer: E2E Test (command)
+
+### AC-25
+WHILE at least one AC or BC of the spec file stood before the task, `page.py` SHALL show, above all rows, one link to the row of each AC and each BC that it marks as "This task".
+
+Layer: E2E Test (command)
+
+### AC-26
+`page.py` SHALL show the preconditions, the name of the operation, and the postconditions of a BC in this order, and the invariants after them.
+
+Layer: E2E Test (command)
+
+### AC-27
+IF a line `ACs in range:` or `ACs out of range:` holds anything other than AC IDs with commas between them, an AC that the spec file does not have, or an AC that is already listed, THEN `page.py` SHALL name the BC and the reason, exit with an error, and leave the existing page as it is.
+
+Layer: E2E Test (command)
+
+### AC-28
+WHEN a BC differs from its text before the task only in the lines `ACs in range:` and `ACs out of range:`, `page.py` SHALL not mark it as "This task", and `check.sh` SHALL give it the state `earlier`.
+
+Layer: E2E Test (command)
+
+### AC-29
+WHILE the browser window is 360 px wide, the page SHALL fit into the window without horizontal scrolling.
+
+Layer: E2E Test (headless Chrome)
+
+### AC-30
+WHEN the skill writes a BC into the spec file, the skill SHALL write its line `ACs in range:`, and its line `ACs out of range:` when an AC that describes the operation does not satisfy the preconditions.
+
+Layer: E2E Test (claude -p)
+
+### AC-31
+WHILE `spec_page` is `artifact` or `local`, WHEN the skill has built the page, the skill SHALL tell the user where the page is before it writes the first test.
+
+Layer: E2E Test (claude -p)
+
+### AC-32
+`page.py` SHALL show, above all rows, one sentence that asks the reader to compare the ACs and the BCs with the request and to point out what differs.
+
+Layer: E2E Test (command)
+
+### AC-33
+`page.py` SHALL show the assumptions above the rows of the ACs and the BCs.
+
+Layer: E2E Test (command)
+
+### AC-34
+WHEN an AC has a `Not verified:` line, `page.py` SHALL mark the AC as "No test" and show the reason and the steps inside the row of that AC.
+
+Layer: E2E Test (command)
+
+### AC-35
+WHILE at least one assumption of the spec file stood before the task, `page.py` SHALL show the assumptions that did not stand before the task first, and the other assumptions in a part that stays closed until the reader opens it.
+
+Layer: E2E Test (command)
+
+### AC-36
+WHEN `record.sh reset` runs on a spec file, `record.sh` SHALL write down each assumption that the spec file holds in the last commit as an assumption that stood before the task.
+
+Layer: E2E Test (command)
+
+### AC-37
+WHILE no AC and no BC of the spec file stood before the task, `page.py` SHALL mark no AC and no BC as "This task".
+
+Layer: E2E Test (command)
+
+### AC-38
+WHEN `record.sh` has recorded, for the spec file, a test that failed before the implementation (red) or a test that passed before a change (guard), `page.py` SHALL write the same page as before that record, apart from the time of the build.
+
+Layer: E2E Test (command)
+
+### AC-39
+WHEN the spec file holds ACs and BCs whose IDs have an issue number in front, `page.py` SHALL show each of them with its whole ID, and SHALL read such IDs in the lines `ACs in range:` and `ACs out of range:` of a BC in the same way as IDs without an issue number.
+
+Layer: E2E Test (command)
+
+## Behavior contracts
+
+### BC-1 build the page of a spec file
+- Precondition: the spec file has at least one AC.
+- Precondition: the lines `ACs in range:` and `ACs out of range:`, if there are any, list only ACs of the spec file, and list each AC at most once.
+- Postcondition: each AC and each BC of the spec file has exactly one row on the page.
+- Postcondition: the row of each AC is inside exactly one frame.
+- Invariant: `page.py` does not change the spec file or the records of `record.sh`.
+- Invariant: the page shows no state of `check.sh` for an AC or a BC.
+
+Check: examples
+ACs in range: AC-1, AC-2, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-24, AC-25, AC-26, AC-28, AC-29, AC-32, AC-33, AC-34, AC-35, AC-37, AC-38, AC-39
+ACs out of range: AC-5, AC-27

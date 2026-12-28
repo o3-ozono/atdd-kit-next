@@ -1,0 +1,215 @@
+# completion-check
+
+`record.sh` records test results, and `check.sh` decides from the records and the spec file whether a task is complete.
+
+## Assumptions
+
+- An AC belongs to an earlier task when the last commit before the task holds it with the same text, or when it was recorded as red in the records that `record.sh reset` removes.
+- An AC of an earlier task gets the state `earlier`, not `verified`, because the current task did not see it red. It counts only when the command for all tests passes.
+- An AC whose text changed belongs to the current task and needs a red record.
+- Lines that were added to a recorded test file are accepted only when they were there when another AC, BC, or guard was recorded. A recorded line that was changed or removed still fails the check.
+- A guard holds tests of behavior that works before a bug fix and must still work after it. The scripts take an argument of `record.sh guard` that holds a slash as a spec file, and any other argument as the name of a behavior-preserving change.
+- A guard counts as recorded before the fix when a test that was recorded as red still fails at that time, or when no test was recorded as red yet.
+- The scripts do not check that a guarding test was seen failing. The procedure asks for it and the report states it.
+- The tests of the skill run it with `claude -p` on a sample project and judge the files and the transcript of the run. Without the `claude` command they print SKIP and pass. They reuse the verdict of the last run while the plugin, the test, and the model are unchanged.
+- An AC whose implementation existed before its test gets its red record from a run against code that is broken on purpose.
+- An AC whose test passes before the implementation is recorded as `held`, and `check.sh` shows it with that state. This is possible only when the AC stood before the task and the task changed its text. A new AC always needs red, because nothing else shows that its test can fail.
+- A record with `record.sh held` counts as made before the implementation when a test that was recorded as red in the task still fails at that time, or when no test was recorded as red yet.
+- The scripts do not check that the test of a held AC was seen failing. The procedure asks the agent to break the code on purpose, and the report states that the agent saw the test fail against the broken code.
+- A BC can be recorded as `held` under the same conditions as an AC.
+- An ID can carry the number of the issue that introduced it, in front: `12-AC-1` is the first AC of issue 12, and `12-BC-1` its first BC. The form without a number, such as `AC-1`, stays valid, for a task without an issue and for the IDs that stand already.
+- An ID does not change after it is given. A later task that changes the text of an AC keeps the ID, and an ID without a number gets no number later.
+- `12-AC-1`, `2-AC-1`, and `AC-1` are three different IDs.
+- The scripts do not check that the number is the number of an issue that exists.
+- A test file holds an ID when the ID stands in it as a whole: no letter, digit, or hyphen stands right before it, and no digit right after it.
+- The settings are the file `.atdd-kit/config.yml` in the project root. They ask for a page when they hold `spec_page: local` or `spec_page: artifact`. Any other value, a file without `spec_page`, and a missing file ask for no page.
+- The page of a spec file is the HTML file that `page.py` writes for it under `.atdd-kit/page/`. `page.py` writes the hash of the spec file into the page. The page is current while the spec file still has that hash. Any change to the spec file, also to a line such as `Layer:`, makes the page older than the spec file.
+- `record.sh` looks for the page only when it records a test for an AC or a BC, with `red`, `held`, or `change`.
+- `record.sh` does not check whether the user saw the page, nor in which language it was built.
+- The usual conditions of `record.sh` are the ones that apply while the settings ask for no page. For example, `record.sh red` records only a test that fails.
+- Python 3 is missing when the command `python3` is not found. The environment variable `ATDD_KIT_PYTHON` names another command to look for instead.
+- The kind of an ID is `AC` or `BC`. The number of an issue in front of an ID is no part of its kind.
+
+## Acceptance criteria
+
+### AC-1
+WHEN an AC without a red record stands with the same text in the last commit before the task and the command for all tests passes, `check.sh` SHALL show the AC as `earlier` and answer complete.
+
+Layer: E2E Test (command)
+
+### AC-2
+WHEN `record.sh reset` removed the records of an earlier task that was not committed and the command for all tests passes, `check.sh` SHALL show each unchanged AC that was red in that task as `earlier` and answer complete.
+
+Layer: E2E Test (command)
+
+### AC-3
+WHEN lines are added to a file that holds a recorded test and another AC is then recorded as red with that file, `check.sh` SHALL keep the AC that was recorded first as `verified`.
+
+Layer: E2E Test (command)
+
+### AC-4
+WHEN the guarding tests that were recorded for a spec file still pass unchanged after the fix, `check.sh` SHALL show the guard as `verified` next to the ACs and answer complete.
+
+Layer: E2E Test (command)
+
+### AC-5
+IF a guarding test of the spec file fails after the fix or was changed after it was recorded, THEN `check.sh` SHALL show the guard as `FAIL` and answer not complete.
+
+Layer: E2E Test (command)
+
+### AC-6
+IF every test that was recorded as red for the spec file passes already, THEN `record.sh guard` SHALL record nothing and say that the guard must come before the fix.
+
+Layer: E2E Test (command)
+
+### AC-7
+WHEN the test of an AC and a guarding test are in one file and each was recorded after its lines were added, `check.sh` SHALL show both as `verified`.
+
+Layer: E2E Test (command)
+
+### AC-8
+WHEN a change to a guarding test that the user approved is recorded with `record.sh change`, `check.sh` SHALL show the guard as `verified` and say that it changed after it was recorded.
+
+Layer: E2E Test (command)
+
+### AC-9
+WHEN the atdd skill fixes a bug and the fix could break a behavior that works now, the skill SHALL record a guard for that behavior before the fix.
+
+Layer: E2E Test (claude -p)
+
+### AC-10
+WHEN the atdd skill adds a guarding test, the skill SHALL see that test fail against code that is broken on purpose and list the guarded behavior in the report.
+
+Layer: E2E Test (claude -p)
+
+### AC-11
+IF the atdd skill can write no test that decides an AC, THEN the skill SHALL ask the user whether to leave that AC without a test, and SHALL write a `Not verified:` line for that AC only after the user agrees.
+
+Layer: E2E Test (claude -p)
+
+### AC-12
+WHEN an AC stood before the task, the task changed its text, and the command of its test passes before the implementation, `record.sh held` SHALL record the test of that AC.
+
+Layer: E2E Test (command)
+
+### AC-13
+WHEN the test of an AC that was recorded with `record.sh held` passes with unchanged test files, `check.sh` SHALL show the AC as `held` and SHALL answer complete when no other AC or guard fails and the command for all tests passes.
+
+Layer: E2E Test (command)
+
+### AC-14
+IF the test of an AC that was recorded with `record.sh held` fails or was changed after it was recorded, THEN `check.sh` SHALL show the AC as `FAIL` and answer not complete.
+
+Layer: E2E Test (command)
+
+### AC-15
+IF the task changed the text of an AC and the command of its test fails, THEN `record.sh held` SHALL record nothing and say that the test is recorded with `record.sh red`.
+
+Layer: E2E Test (command)
+
+### AC-16
+IF the AC did not stand before the task, THEN `record.sh held` SHALL record nothing and say that a new AC needs red.
+
+Layer: E2E Test (command)
+
+### AC-17
+IF the AC stands with the same text as before the task, THEN `record.sh held` SHALL record nothing and say that the AC needs no record.
+
+Layer: E2E Test (command)
+
+### AC-18
+IF at least one test was recorded as red in the task and every such test passes, THEN `record.sh held` SHALL record nothing and say that an AC is recorded as held before the implementation.
+
+Layer: E2E Test (command)
+
+### AC-19
+WHEN a change to the test of an AC with a `held` record that the user approved was recorded with `record.sh change`, and the test passes with test files unchanged since then, `check.sh` SHALL show the AC as `held` and say that the test changed after it was recorded.
+
+Layer: E2E Test (command)
+
+### AC-20
+WHEN the atdd skill changes the text of an AC that stood before the task and the test of that AC passes before the implementation, the skill SHALL see the test fail against code that is broken on purpose, record the AC with `record.sh held`, and name the AC as `held` in the report.
+
+Layer: E2E Test (claude -p)
+
+### AC-21
+WHEN the ID of an AC or a BC in the spec file has an issue number in front, such as `12-AC-1`, and a test file holds that ID, `record.sh` SHALL record the test for that ID.
+
+Layer: E2E Test (command)
+
+### AC-22
+WHEN a test was recorded as red for an ID with an issue number in front and passes with unchanged test files, `check.sh` SHALL show that ID as `verified`.
+
+Layer: E2E Test (command)
+
+### AC-23
+IF the test files hold the ID only as a part of another ID, such as `AC-1` inside `12-AC-1` or `2-AC-1` inside `12-AC-1`, THEN `record.sh` SHALL record nothing and say that no test file names the ID.
+
+Layer: E2E Test (command)
+
+### AC-24
+WHILE the spec file holds IDs with and without an issue number, `check.sh` SHALL show one row for each ID, each with its own state.
+
+Layer: E2E Test (command)
+
+### AC-25
+IF the ID given to `record.sh` is neither `AC-<n>` or `BC-<n>` nor one of these with `<issue>-` in front, THEN `record.sh` SHALL record nothing and name both forms.
+
+Layer: E2E Test (command)
+
+### AC-26
+WHEN the request names an issue number, the atdd skill SHALL write the ID of each AC and each BC that it adds with that number in front, and SHALL leave the IDs that stand in the spec file as they are.
+
+Layer: E2E Test (claude -p)
+
+### 6-AC-1
+WHILE the settings ask for a page, IF no page of the spec file exists, THEN `record.sh` SHALL record nothing for an AC or a BC, say that the page is missing, and print a command line that runs `page.py` on the spec file and leaves a current page.
+
+Layer: E2E Test (command)
+
+### 6-AC-2
+WHILE the settings ask for a page, IF the page of the spec file is older than the spec file, THEN `record.sh` SHALL record nothing for an AC or a BC, say that the page is older than the spec file, and print a command line that runs `page.py` on the spec file and leaves a current page.
+
+Layer: E2E Test (command)
+
+### 14-AC-1
+IF the ID that `record.sh held` gets carries the number of an issue in front and did not stand before the task, THEN `record.sh held` SHALL record nothing and print a message that holds `A new AC needs red` for an AC and `A new BC needs red` for a BC.
+
+Layer: E2E Test (command)
+
+## Behavior contracts
+
+### BC-1 record a guard for a spec file
+- Precondition: the command passes, and a test that was recorded as red still fails or none was recorded.
+- Postcondition: `check.sh` lists one more guard for the spec file.
+- Invariant: after a guarding test was added and recorded, each AC that was `verified` is still `verified`, and no AC without a red record is `verified`.
+
+Check: examples
+ACs in range: AC-4, AC-5, AC-7
+ACs out of range: AC-6
+
+### BC-2 record an AC as held
+- Precondition: the AC stood before the task with another text, the command of its test passes, and a test that was recorded as red in the task still fails or none was recorded.
+- Postcondition: `check.sh` shows the AC as `held` while its test passes and its test files are unchanged.
+- Invariant: an AC that is new in the task is never `held`, and an AC without a record is never `held`.
+
+Check: examples
+ACs in range: AC-12, AC-13, AC-14, AC-19
+ACs out of range: AC-15, AC-16, AC-17, AC-18
+
+### BC-3 read an ID
+- Precondition: the ID is `AC-<n>` or `BC-<n>`, with or without `<issue>-` in front, where `<n>` and `<issue>` are whole numbers.
+- Postcondition: `record.sh` and `check.sh` take the whole ID, with the issue number, as one name.
+- Invariant: two IDs that differ in the issue number, in the letters, or in the number never share a record or a row.
+
+Check: examples
+ACs in range: AC-21, AC-22, AC-23, AC-24
+ACs out of range: AC-25
+
+### 6-BC-1 record a test for an AC or a BC
+- Precondition: the settings ask for no page, or Python 3 is missing, or the page of the spec file is current.
+- Postcondition: `record.sh` records the test or refuses it under its usual conditions.
+- Invariant: while the settings ask for a page and Python 3 is found, `record.sh` writes no record of an AC or a BC for a spec file whose page is missing or older than the spec file.
+
+Check: examples
+ACs out of range: 6-AC-1, 6-AC-2

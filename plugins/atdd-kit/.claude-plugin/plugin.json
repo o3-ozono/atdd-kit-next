@@ -1,0 +1,7 @@
+{
+  "name": "atdd-kit",
+  "description": "Acceptance test-driven development (ATDD) for one coding task: acceptance criteria, tests first, and a completion check that a script decides.",
+  "author": {
+    "name": "o3-ozono"
+  }
+}

@@ -1,0 +1,299 @@
+#!/usr/bin/env bash
+# Run a test command and record the result for the atdd skill.
+# The result is recorded only when it is the expected one:
+#   red     the command must fail, because the implementation does not exist yet
+#   held    the command must pass before the implementation, for an AC or a BC
+#           that stood before the task and whose text the task changed
+#   guard   the command must pass, before a bug fix or a behavior-preserving change
+#   change  any result, after the user approved a change to a recorded test
+# check.sh reads the records. Run this script from the project root.
+set -u
+
+here="$(cd "$(dirname "$0")" && pwd)"
+. "$here/lib.sh"
+
+usage() {
+  cat >&2 <<'USAGE'
+Usage:
+  record.sh red    <spec-file> <ID> <test-file>... -- '<command>'
+  record.sh held   <spec-file> <ID> <test-file>... -- '<command>'
+  record.sh change <spec-file> <ID> <test-file>... -- '<command>'
+  record.sh change <spec-file> guard-<n> <test-file>... -- '<command>'
+  record.sh guard  <spec-file> <test-file>... -- '<command>'
+  record.sh guard  <name> <test-file>... -- '<command>'
+  record.sh reset  <spec-file>
+  record.sh reset  --guard <name>
+
+reset starts a new task: it removes the records of the earlier task. For a spec
+file it also writes down which ACs stood before the task.
+
+<ID> is an AC or BC of the spec file, such as AC-1, or 12-AC-1 with the number
+of an issue in front.
+held records a test that passes before the implementation. It takes only an ID
+that stood before the task with another text. A new AC or BC needs red.
+guard-<n> is a guard of the spec file, with the number that check.sh shows.
+<test-file> is a file that holds the test. One of the files must name the AC or BC ID.
+<command> runs the test. Give it as one quoted argument.
+guard takes a spec file for a bug fix: record the tests of behavior that works now
+and must still work after the fix. An argument that holds a slash is a spec file.
+<name> is a short name for a behavior-preserving change: letters, digits, ., _ and -.
+USAGE
+  exit 2
+}
+
+die() {
+  echo "record.sh: $*" >&2
+  exit 2
+}
+
+[ $# -ge 1 ] || usage
+kind="$1"
+shift
+
+check_name() {
+  case "$1" in
+    "" | *[!A-Za-z0-9._-]*) die "bad name '$1'. Use letters, digits, ., _ and -." ;;
+  esac
+}
+
+if [ "$kind" = "reset" ]; then
+  [ $# -ge 1 ] || usage
+  if [ "$1" = "--guard" ]; then
+    [ $# -eq 2 ] || usage
+    check_name "$2"
+    key="guard/$2"
+  else
+    [ $# -eq 1 ] || usage
+    key="$1"
+    write_base "$key" || die "cannot write to $RUN_DIR"
+  fi
+  rm -f "$(record_file_for "$key")"
+  echo "Removed the records of $(norm_path "$key")."
+  exit 0
+fi
+
+# id is "-" for a guard. in_spec is 1 when id is an AC or BC of the spec file.
+spec=""
+in_spec=0
+case "$kind" in
+  red | held | change)
+    [ $# -ge 2 ] || usage
+    spec="$1"
+    id="$2"
+    shift 2
+    [ -f "$spec" ] || die "no spec file at '$spec'"
+    key="$spec"
+    if is_id "$id"; then
+      in_spec=1
+      spec_table "$spec" | cut -f 1 | grep -qx -e "$id" \
+        || die "the spec file has no heading for $id. Write the AC in the spec file first."
+    else
+      case "$kind $id" in
+        "change guard-"[1-9]*)
+          case "${id#guard-}" in *[!0-9]*) die "bad guard '$id'. Use the number that check.sh shows, such as guard-1." ;; esac
+          ;;
+        *) die "bad ID '$id'. Use an ID such as AC-1 or BC-1, or one with the number of an issue in front, such as 12-AC-1." ;;
+      esac
+    fi
+    ;;
+  guard)
+    [ $# -ge 1 ] || usage
+    case "$1" in
+      */*)
+        spec="$1"
+        [ -f "$spec" ] || die "no spec file at '$spec'"
+        key="$spec"
+        ;;
+      *)
+        check_name "$1"
+        key="guard/$1"
+        ;;
+    esac
+    id="-"
+    shift
+    ;;
+  *) usage ;;
+esac
+
+files=()
+while [ $# -gt 0 ] && [ "$1" != "--" ]; do
+  files+=("$1")
+  shift
+done
+[ $# -ge 1 ] || die "the command is missing. End the test files with -- and give the command as one quoted argument."
+shift
+[ $# -eq 1 ] || die "give the command as one quoted argument after --, such as -- 'npm test'"
+cmd="$1"
+[ -n "$cmd" ] || die "the command is empty"
+case "$cmd" in
+  *"
+"*) die "the command must be one line" ;;
+esac
+[ "${#files[@]}" -gt 0 ] || die "name at least one test file before --"
+
+named=0
+for f in "${files[@]}"; do
+  [ -f "$f" ] || die "no test file at '$f'"
+  case "$f" in
+    *"$TAB"* | *"
+"*) die "a test file path must not contain a tab or a newline" ;;
+  esac
+  if [ "$in_spec" -eq 1 ] && holds_id "$id" "$f"; then
+    named=1
+  fi
+done
+if [ "$in_spec" -eq 1 ] && [ "$named" -eq 0 ]; then
+  die "no test file names $id. Put the ID in the name of the test or in a comment next to it."
+fi
+
+# The page of the spec file lets the user compare the ACs with the request
+# before the first test. While the settings ask for a page, record no test of
+# an AC or a BC without a page that was built from the spec file as it stands.
+# Without Python 3 no page can be built, so the record goes on.
+python="${ATDD_KIT_PYTHON:-python3}"
+setting="$(page_setting)"
+if [ "$in_spec" -eq 1 ] && { [ "$setting" = "local" ] || [ "$setting" = "artifact" ]; } && command -v "$python" >/dev/null 2>&1; then
+  page="$(page_file_for "$spec")"
+  problem=""
+  if [ ! -f "$page" ]; then
+    problem="there is no page of $(norm_path "$spec")"
+  elif [ "$(page_hash "$page")" != "$(hash_file "$spec")" ]; then
+    problem="the page of $(norm_path "$spec") is older than the spec file"
+  fi
+  if [ -n "$problem" ]; then
+    {
+      echo "record.sh: the settings ask for a page (spec_page: $setting), and $problem. Build the page with the command below, tell the user where it is, and record again. Nothing was recorded."
+      echo "  $python $(shell_quote "$here/page.py") $(shell_quote "$spec")"
+      echo "Add --lang and the language of the conversation, such as --lang ja, when it differs from the language of the spec file."
+    } >&2
+    exit 1
+  fi
+fi
+
+rf="$(record_file_for "$key")"
+earlier_red=0
+earlier_held=0
+guards=0
+if [ -f "$rf" ]; then
+  [ "$in_spec" -eq 0 ] || earlier_red="$(grep -c "^record${TAB}red${TAB}${id}${TAB}" "$rf")"
+  [ "$in_spec" -eq 0 ] || earlier_held="$(grep -c "^record${TAB}held${TAB}${id}${TAB}" "$rf")"
+  guards="$(grep -c "^record${TAB}guard${TAB}" "$rf")"
+fi
+if [ "$kind" = "change" ]; then
+  if [ "$in_spec" -eq 0 ]; then
+    [ "${id#guard-}" -le "$guards" ] || die "the spec file has no $id. It has $guards guards."
+  elif [ "$earlier_red" -eq 0 ] && [ "$earlier_held" -eq 0 ]; then
+    die "$id has no red record. Use 'record.sh red' for a test that was not red before."
+  fi
+fi
+
+# An ID can be held only when it stood before the task with another text.
+if [ "$kind" = "held" ]; then
+  [ -f "$(base_file_for "$key")" ] || write_base "$key" || die "cannot write to $RUN_DIR"
+  # The kind of an ID is AC or BC. The number of an issue in front is no part of it.
+  what="${id%-*}"
+  what="${what##*-}"
+  now="$(spec_texts "$spec" | awk -F '\t' -v k="$id" '$1 == k { print; exit }')"
+  if grep -Fxq -e "$now" "$(base_file_for "$key")"; then
+    echo "record.sh: $id stands with the same text as before this task, so it needs no record. check.sh shows it as earlier. Nothing was recorded." >&2
+    exit 1
+  fi
+  if ! cut -f 1 "$(base_file_for "$key")" | grep -qx -e "$id"; then
+    echo "record.sh: $id is new in this task. A new $what needs red: its test must fail before the implementation. Nothing was recorded." >&2
+    exit 1
+  fi
+fi
+
+# Succeed when a test was recorded as red for the spec file and every such test
+# passes now. A guard or a held test that is recorded then does not show what
+# worked before the implementation.
+fixed_already() {
+  local c any=1
+  [ -f "$rf" ] || return 1
+  awk -F '\t' '
+    $1 == "record" { id = $3; if ($2 == "red") red[id] = 1; next }
+    $1 == "cmd" { cmd[id] = substr($0, 5) }
+    END { for (id in red) print cmd[id] }
+  ' "$rf" > "$out.red"
+  while IFS= read -r c <&3; do
+    any=0
+    sh -c "$c" > /dev/null 2>&1 < /dev/null || return 1
+  done 3< "$out.red"
+  return "$any"
+}
+
+out="$(mktemp)"
+trap 'rm -f "$out" "$out.red"' EXIT
+sh -c "$cmd" > "$out" 2>&1 < /dev/null
+rc=$?
+
+echo "Command: $cmd"
+echo "Exit code: $rc"
+echo "Last lines of the output:"
+tail -n 30 "$out" | sed 's/^/  | /'
+
+if [ "$rc" -eq 126 ] || [ "$rc" -eq 127 ]; then
+  die "the command could not run (exit $rc). Nothing was recorded."
+fi
+if [ "$kind" = "red" ] && [ "$rc" -eq 0 ]; then
+  echo "record.sh: not red. The command passed, so the test cannot fail yet for $id. Nothing was recorded." >&2
+  exit 1
+fi
+if [ "$kind" = "held" ] && [ "$rc" -ne 0 ]; then
+  echo "record.sh: the test fails, so $id is not held. Record the test with 'record.sh red'. Nothing was recorded." >&2
+  exit 1
+fi
+if [ "$kind" = "held" ] && fixed_already; then
+  echo "record.sh: every test that was red passes already. An AC is recorded as held before the implementation. Nothing was recorded." >&2
+  exit 1
+fi
+if [ "$kind" = "guard" ] && [ "$rc" -ne 0 ]; then
+  echo "record.sh: the guarding tests fail before the change. Nothing was recorded." >&2
+  exit 1
+fi
+if [ "$kind" = "guard" ] && [ -n "$spec" ] && fixed_already; then
+  echo "record.sh: every test that was red passes already. A guard must be recorded before the fix. Nothing was recorded." >&2
+  exit 1
+fi
+
+ensure_run_dir && mkdir -p "$RUN_DIR/files" || die "cannot create $RUN_DIR"
+if [ -n "$spec" ] && [ ! -f "$(base_file_for "$key")" ]; then
+  write_base "$key" || die "cannot write to $RUN_DIR"
+fi
+{
+  printf 'record\t%s\t%s\t%s\t%s\n' "$kind" "$id" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rc"
+  printf 'cmd\t%s\n' "$cmd"
+  if [ "$in_spec" -eq 1 ]; then
+    printf 'text\t%s\n' "$(spec_texts "$spec" | awk -F '\t' -v k="$id" '$1 == k { print $2; exit }')"
+  fi
+  for f in "${files[@]}"; do
+    h="$(hash_file "$f")" || die "cannot hash '$f'"
+    [ -f "$(copy_of "$h")" ] || cp "$f" "$(copy_of "$h")" || die "cannot copy '$f'"
+    printf 'file\t%s\t%s\n' "$h" "$(norm_path "$f")"
+  done
+  printf 'end\n'
+} >> "$rf"
+
+case "$kind" in
+  red)
+    echo "Recorded red for $id."
+    if [ "$earlier_red" -gt 0 ]; then
+      echo "This is red record number $((earlier_red + 1)) for $id. check.sh will show that it was recorded again."
+    fi
+    echo "Read the output above. Confirm that the test fails for the reason it was written to detect, not for a typo or a missing import."
+    ;;
+  held)
+    echo "Recorded $id as held. Its test passes before the implementation, so this task does not see it red."
+    echo "Say in the report that you saw the test fail against code that you broke on purpose."
+    ;;
+  change)
+    echo "Recorded a change to the test of $id. check.sh will show that the test changed after it was recorded."
+    ;;
+  guard)
+    if [ -n "$spec" ]; then
+      echo "Recorded guard-$((guards + 1)) for the spec file. Its tests pass before the fix."
+    else
+      echo "Recorded the guarding tests. They pass before the change."
+    fi
+    ;;
+esac

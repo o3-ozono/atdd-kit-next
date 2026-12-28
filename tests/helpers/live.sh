@@ -1,0 +1,197 @@
+# Helpers for the tests that run the atdd skill with `claude -p` on a sample
+# project. Source assert.sh first.
+#
+# A run takes minutes and costs money. A test keeps the verdict of its last run
+# in tests/.live-cache/ and reuses it while the plugin, the test file, the
+# helpers, and the model are unchanged. Set ATDD_TEST_FRESH=1 to run again.
+# Without the `claude` command the test prints SKIP and passes.
+# A run leaves the files of its session where Claude Code keeps sessions. The
+# tests do not remove them, because that folder is outside the project.
+#
+#   ATDD_TEST_CLAUDE_BIN  the command to run (default: claude)
+#   ATDD_TEST_MODEL       the model (default: sonnet)
+#   ATDD_TEST_TIMEOUT     seconds before the run is stopped (default: 600)
+live_claude="${ATDD_TEST_CLAUDE_BIN:-claude}"
+live_model="${ATDD_TEST_MODEL:-sonnet}"
+live_timeout="${ATDD_TEST_TIMEOUT:-600}"
+plugin="$root/plugins/atdd-kit"
+check="$plugin/skills/atdd/scripts/check.sh"
+transcript_py="$root/tests/helpers/transcript.py"
+live_cache="$root/tests/.live-cache"
+live_name="$(basename "$0" .sh)"
+transcript="$live_cache/$live_name.jsonl"
+live_log="$live_cache/$live_name.log"
+live_ran=0
+
+# Keep the failures of a run, so that a reused verdict can show them.
+fail() {
+  checks=$((checks + 1))
+  fails=$((fails + 1))
+  echo "FAIL: $*" >&2
+  echo "FAIL: $*" >> "$live_log"
+}
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+live_key() {
+  {
+    find "$plugin" -type f ! -name '*.pyc' | LC_ALL=C sort | while IFS= read -r f; do
+      printf '%s\n' "${f#"$root"/}"
+      cat "$f"
+    done
+    cat "$0" "$root/tests/helpers/live.sh" "$transcript_py"
+    printf '%s\n' "$live_model"
+  } | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d ' ' -f 1
+}
+
+# live_begin: skip without the command, or reuse the verdict of the last run.
+live_begin() {
+  if ! command -v "$live_claude" >/dev/null 2>&1; then
+    echo "SKIP: $live_name needs the '$live_claude' command to run the skill."
+    exit 0
+  fi
+  mkdir -p "$live_cache"
+  [ -f "$live_cache/.gitignore" ] || printf '*\n' > "$live_cache/.gitignore"
+  key="$(live_key)"
+  if [ -n "${ATDD_TEST_FRESH:-}" ] || [ ! -f "$live_cache/$live_name.verdict" ] \
+    || [ "$(sed -n 1p "$live_cache/$live_name.verdict")" != "$key" ]; then
+    : > "$live_log"
+    return 0
+  fi
+  if [ "$(sed -n 2p "$live_cache/$live_name.verdict")" = "pass" ]; then
+    echo "Reused the passing run of $(sed -n 3p "$live_cache/$live_name.verdict"). Nothing that the test reads has changed."
+    exit 0
+  fi
+  echo "FAIL: reused the failing run of $(sed -n 3p "$live_cache/$live_name.verdict"). Nothing that the test reads has changed." >&2
+  sed 's/^/    | /' "$live_log" >&2
+  echo "Transcript: $transcript. Set ATDD_TEST_FRESH=1 to run again." >&2
+  exit 1
+}
+
+# new_sample: create an empty project with the settings of the skill and enter it.
+new_sample() {
+  proj="$work/sample"
+  mkdir -p "$proj/.atdd-kit"
+  cd "$proj" || exit 1
+  printf 'spec_language: en\nspec_page: none\npbt_library: none\n' > .atdd-kit/config.yml
+  printf '.atdd-kit/run/\n__pycache__/\n' > .gitignore
+}
+
+# commit_sample: commit the files of the sample as the state before the task.
+commit_sample() {
+  git init -q .
+  git add -A
+  git -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false commit -q -m init
+}
+
+# run_skill <request>: run the atdd skill on the sample and keep the transcript.
+# With live_keep_session=1 the session is kept, so that answer_skill can go on.
+run_skill() { run_claude "/atdd-kit:atdd $1"; }
+
+# answer_skill <answer>: answer the last run as the user, in the same session.
+# The transcript and the events are those of the answer from here on.
+answer_skill() {
+  if [ -z "${live_session:-}" ]; then
+    fail "the first run has no session to answer"
+    return
+  fi
+  transcript="$live_cache/$live_name.answer.jsonl"
+  run_claude "$1" --resume "$live_session"
+}
+
+# run_claude <prompt> [option]...: one run of `claude -p` in the sample.
+run_claude() {
+  live_prompt="$1"
+  shift
+  live_ran=0
+  if [ -z "${live_keep_session:-}" ]; then set -- "$@" --no-session-persistence; fi
+  (
+    cd "$proj" && exec "$live_claude" -p "$live_prompt" "$@" \
+      --plugin-dir "$plugin" --model "$live_model" \
+      --setting-sources project --strict-mcp-config \
+      --permission-mode acceptEdits \
+      --allowedTools Read Write Edit Bash Glob Grep Skill Agent \
+      --output-format stream-json --verbose
+  ) > "$transcript" 2> "$work/stderr" &
+  live_pid=$!
+  ( sleep "$live_timeout"; kill "$live_pid" 2>/dev/null ) &
+  live_dog=$!
+  wait "$live_pid" 2>/dev/null
+  kill "$live_dog" 2>/dev/null
+  wait "$live_dog" 2>/dev/null
+  live_session="$(python3 "$transcript_py" session "$transcript" 2>/dev/null)"
+  if report="$(python3 "$transcript_py" result "$transcript" 2>/dev/null)"; then
+    live_ran=1
+    python3 "$transcript_py" events "$transcript" > "$work/events"
+    python3 "$transcript_py" steps "$transcript" > "$work/steps"
+  else
+    fail "the run of the skill did not end normally. Transcript: $transcript"
+    sed 's/^/    | /' "$work/stderr" >&2
+  fi
+}
+
+# first_event <awk condition on n, tool, status, detail>: the number of the first
+# tool call that satisfies the condition, or nothing.
+first_event() {
+  awk -F '\t' "{ n = \$1; tool = \$2; status = \$3; detail = \$4 } $1 { print n; exit }" "$work/events"
+}
+
+# What a command holds when it writes a test: the code of a test, or a
+# redirection to a file with "test" in its name.
+live_test_code='self[.]assert|assert[A-Za-z_]*[(]| assert |>+ *[^ ]*test[^ /]*[.][a-z]+'
+
+# A step writes a test when it writes or edits a file with "test" in its name
+# with the tools Write and Edit, or when it is a command that writes a test.
+writes_test='((kind == "Write" || kind == "Edit") && detail ~ /test[^\/]*$/) || (kind == "Bash" && detail ~ code)'
+
+# first_step <awk condition on n, kind, status, detail>: the number of the first
+# text or tool call that satisfies the condition, or nothing. The kind of a text
+# is "text". The variable code holds live_test_code.
+first_step() {
+  awk -F '\t' -v code="$live_test_code" "{ n = \$1; kind = \$2; status = \$3; detail = \$4 } $1 { print n; exit }" "$work/steps"
+}
+
+# before <name> <first> <second>: the first step exists and comes before the second.
+before() {
+  if [ -n "$2" ] && [ "$2" -lt "${3:-999999}" ]; then
+    pass
+  else
+    fail "$1 (step ${2:-none}, and the other step is ${3:-none})"
+  fi
+}
+
+# ran_before_test <name> <regular expression>: a command that matches ran before
+# the first test was written: in an earlier step, or earlier in the same command.
+ran_before_test() {
+  if awk -F '\t' -v what="$2" -v code="$live_test_code" '
+    !t && ((($2 == "Write" || $2 == "Edit") && $4 ~ /test[^\/]*$/) || ($2 == "Bash" && $4 ~ code)) {
+      t = $1
+      command = ($2 == "Bash") ? $4 : ""
+    }
+    !w && $2 == "Bash" && $4 ~ what { w = $1 }
+    END {
+      if (!w) exit 1
+      if (!t || w < t) exit 0
+      if (w > t || !match(command, what)) exit 1
+      at = RSTART
+      match(command, code)
+      exit at < RSTART ? 0 : 1
+    }' "$work/steps"; then
+    pass
+  else
+    fail "$1"
+  fi
+}
+
+spec_of_sample() { ls "$proj"/specs/*/spec.md 2>/dev/null | head -n 1; }
+
+# live_end: keep the verdict of a run that ended normally, then finish.
+live_end() {
+  if [ "$live_ran" -eq 1 ]; then
+    verdict=pass
+    [ "$fails" -eq 0 ] || verdict=fail
+    printf '%s\n%s\n%s\n' "$key" "$verdict" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$live_cache/$live_name.verdict"
+  fi
+  finish
+}

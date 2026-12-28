@@ -1,0 +1,390 @@
+#!/usr/bin/env bash
+# Check the completion conditions of the atdd skill.
+# For each AC of the spec file, one of these must hold:
+#   - a red record exists, the recorded command passes now, and the recorded
+#     test files have not changed since the record, except for lines that were
+#     added before another ID was recorded with the same file
+#   - a held record exists, with the same conditions on the command and the files
+#   - the AC stood with the same text before this task, and the command for all
+#     tests passes
+#   - the spec file gives a reason and steps under the AC (Not verified: / Steps:)
+# Each AC must also hold a sentence with SHALL, and each ID must appear once.
+# Each guard of the spec file must pass now with unchanged test files, in the same sense.
+# The command for all tests must pass as well.
+# With --guard, the conditions of a behavior-preserving change are checked instead:
+# the guarding tests were recorded as passing, pass now, and have not changed.
+# Exit 0 when complete, 1 when not complete, 2 on a usage error.
+# Run this script from the project root.
+set -u
+
+here="$(cd "$(dirname "$0")" && pwd)"
+. "$here/lib.sh"
+
+usage() {
+  [ $# -eq 0 ] || echo "check.sh: $*" >&2
+  cat >&2 <<'USAGE'
+Usage:
+  check.sh <spec-file> --all '<command>'
+  check.sh <spec-file> --no-all
+  check.sh --guard <name> --all '<command>'
+  check.sh --guard <name> --no-all
+
+--all gives the command that runs every test of the project, as one quoted argument.
+--no-all skips that run. Use it only when the project has no test command.
+USAGE
+  exit 2
+}
+
+spec=""
+guard=""
+all_mode=""
+all_cmd=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --guard)
+      [ $# -ge 2 ] || usage
+      guard="$2"
+      shift 2
+      ;;
+    --all)
+      [ $# -ge 2 ] || usage
+      all_mode="run"
+      all_cmd="$2"
+      shift 2
+      ;;
+    --no-all)
+      all_mode="skip"
+      shift
+      ;;
+    --*) usage ;;
+    *)
+      [ -z "$spec" ] || usage
+      spec="$1"
+      shift
+      ;;
+  esac
+done
+[ -n "$all_mode" ] || usage "give --all '<command>' or --no-all"
+if [ -n "$guard" ]; then
+  [ -z "$spec" ] || usage "give a spec file or --guard, not both"
+  case "$guard" in
+    "" | *[!A-Za-z0-9._-]*) usage "bad name '$guard'" ;;
+  esac
+  key="guard/$guard"
+else
+  [ -n "$spec" ] || usage
+  [ -f "$spec" ] || usage "no spec file at '$spec'"
+  key="$spec"
+fi
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+: > "$tmp/index"
+: > "$tmp/failed"
+problems=0
+ncmd=0
+
+# Run a command once and remember the result. Sets RC to its exit code.
+run_cached() {
+  local n
+  n="$(CMD="$1" awk '
+    { t = index($0, "\t") }
+    substr($0, t + 1) == ENVIRON["CMD"] { print substr($0, 1, t - 1); exit }
+  ' "$tmp/index")"
+  if [ -z "$n" ]; then
+    ncmd=$((ncmd + 1))
+    n="$ncmd"
+    sh -c "$1" > "$tmp/out.$n" 2>&1 < /dev/null
+    echo $? > "$tmp/rc.$n"
+    printf '%s\t%s\n' "$n" "$1" >> "$tmp/index"
+    if [ "$(cat "$tmp/rc.$n")" -ne 0 ]; then
+      echo "$n" >> "$tmp/failed"
+    fi
+  fi
+  RC="$(cat "$tmp/rc.$n")"
+}
+
+# Succeed when a recorded test file only grew, and its state now was recorded
+# with another ID or guard. That is what adding the test of the next AC looks like.
+# $1 is the recorded hash, $2 the hash now, and $3 the path.
+only_grew() {
+  local copy
+  copy="$(copy_of "$1")"
+  [ -f "$copy" ] || return 1
+  awk -F '\t' -v h="$2" -v p="$3" '($1 == "F" || $1 == "H") && $3 == h && $4 == p { found = 1 } END { exit !found }' "$tmp/rec" || return 1
+  awk '
+    BEGIN { n = 0; i = 0 }
+    FILENAME == ARGV[1] { old[n++] = $0; next }
+    i < n && $0 == old[i] { i++ }
+    END { exit (i < n) }
+  ' "$copy" "$3"
+}
+
+# Compare the files of one record with their recorded hashes.
+# $1 is the line type (F or H) and $2 is the ID or the guard number.
+# Sets CHANGED to the paths that differ or are missing, and GREW to the paths
+# that only got more lines for another ID or guard.
+compare_files() {
+  local h p now
+  CHANGED=""
+  GREW=""
+  awk -F '\t' -v t="$1" -v k="$2" '$1 == t && $2 == k { print $3 "\t" $4 }' "$tmp/rec" > "$tmp/files"
+  while IFS="$TAB" read -r h p <&4; do
+    if [ ! -f "$p" ]; then
+      CHANGED="$CHANGED $p (missing)"
+      continue
+    fi
+    now="$(hash_file "$p")"
+    [ "$now" != "$h" ] || continue
+    if [ -n "$spec" ] && only_grew "$h" "$now" "$p"; then
+      GREW="$GREW $p"
+    else
+      CHANGED="$CHANGED $p"
+    fi
+  done 4< "$tmp/files"
+  CHANGED="${CHANGED# }"
+  GREW="${GREW# }"
+}
+
+id_width=7
+row() {
+  printf "%-${id_width}s %-13s %s\n" "$1" "$2" "$3"
+}
+
+# Print the command of the latest record. $1 is C or G, and $2 is the ID or the guard number.
+recorded_cmd() {
+  awk -v t="$1" -v k="$2" '
+    index($0, t "\t" k "\t") == 1 { print substr($0, length(t) + length(k) + 3); exit }
+  ' "$tmp/rec"
+}
+
+# Print one row for each guard in $tmp/guards.
+guard_rows() {
+  local g cmd changes detail
+  while read -r g <&3; do
+    cmd="$(recorded_cmd G "$g")"
+    changes="$(awk -F '\t' -v k="$g" '$1 == "K" && $2 == k { print $3 }' "$tmp/rec")"
+    run_cached "$cmd"
+    compare_files H "$g"
+    if [ "$RC" -ne 0 ]; then
+      row "guard-$g" "FAIL" "the guarding tests fail now (exit $RC): $cmd"
+      problems=$((problems + 1))
+    elif [ -n "$CHANGED" ]; then
+      row "guard-$g" "FAIL" "a guarding test file changed after it was recorded: $CHANGED"
+      problems=$((problems + 1))
+    else
+      detail="test files unchanged"
+      [ -z "$GREW" ] || detail="lines were added to $GREW for another ID"
+      [ "$changes" -eq 0 ] || detail="$detail; changed after it was recorded"
+      row "guard-$g" "verified" "passed before the change, passes now, $detail: $cmd"
+    fi
+  done 3< "$tmp/guards"
+}
+
+# Read the records into lines that are easy to filter:
+#   I <ID> <red count> <change count> <held count> <time of the last red or held>
+#   C <ID> <command of the latest record>
+#   F <ID> <hash> <path>       files of the latest record
+#   G <n> <command>            one guard, with the command of its latest record
+#   K <n> <change count>       approved changes to that guard
+#   H <n> <hash> <path>        files of the latest record of that guard
+rf="$(record_file_for "$key")"
+if [ -f "$rf" ]; then
+  awk -F '\t' '
+    $1 == "record" { kind = $2; id = $3; time = $4; cmd = ""; files = ""; open = 1; next }
+    open && $1 == "cmd" { cmd = substr($0, 5); next }
+    open && $1 == "file" { files = files $2 "\t" $3 "\n"; next }
+    open && $1 == "end" {
+      open = 0
+      if (kind == "guard") {
+        g++
+        gcmd[g] = cmd
+        gfiles[g] = files
+        next
+      }
+      if (kind != "red" && kind != "change" && kind != "held") next
+      if (id ~ /^guard-/) {
+        k = substr(id, 7) + 0
+        gchange[k]++
+        gcmd[k] = cmd
+        gfiles[k] = files
+        next
+      }
+      if (!(id in seen)) { seen[id] = 1; order[++count] = id }
+      if (kind == "red") { red[id]++; when[id] = time }
+      else if (kind == "held") { held[id]++; if (!red[id]) when[id] = time }
+      else { change[id]++ }
+      lastcmd[id] = cmd
+      lastfiles[id] = files
+    }
+    END {
+      for (j = 1; j <= count; j++) {
+        id = order[j]
+        printf "I\t%s\t%d\t%d\t%d\t%s\n", id, red[id], change[id], held[id], when[id]
+        printf "C\t%s\t%s\n", id, lastcmd[id]
+        n = split(lastfiles[id], lines, "\n")
+        for (i = 1; i < n; i++) printf "F\t%s\t%s\n", id, lines[i]
+      }
+      for (j = 1; j <= g; j++) {
+        printf "G\t%d\t%s\n", j, gcmd[j]
+        printf "K\t%d\t%d\n", j, gchange[j]
+        n = split(gfiles[j], lines, "\n")
+        for (i = 1; i < n; i++) printf "H\t%d\t%s\n", j, lines[i]
+      }
+    }
+  ' "$rf" > "$tmp/rec"
+else
+  : > "$tmp/rec"
+fi
+
+# Run all tests first, because the state of an AC of an earlier task depends on them.
+all_rc=""
+if [ "$all_mode" = "run" ]; then
+  run_cached "$all_cmd"
+  all_rc="$RC"
+fi
+
+awk -F '\t' '$1 == "G" { print $2 }' "$tmp/rec" > "$tmp/guards"
+if [ -n "$guard" ]; then
+  echo "Guarding tests of '$guard'"
+  row "Guard" "State" "Detail"
+  if [ ! -s "$tmp/guards" ]; then
+    row "-" "FAIL" "no guard record. Record the guarding tests with 'record.sh guard' before the change."
+    problems=$((problems + 1))
+  fi
+  guard_rows
+else
+  spec_table "$spec" > "$tmp/spec"
+  # The ID column is as wide as the longest ID, such as 123-AC-10.
+  id_width="$(cut -f 1 "$tmp/spec" | awk -v w="$id_width" '{ if (length($0) > w) w = length($0) } END { print w }')"
+  spec_texts "$spec" > "$tmp/texts"
+  base="$(base_file_for "$key")"
+  [ -f "$base" ] || base=/dev/null
+  echo "Spec file: $(norm_path "$spec")"
+  row "ID" "State" "Detail"
+  if ! grep -Eq '^([0-9]+-)?AC-' "$tmp/spec"; then
+    row "-" "FAIL" "the spec file has no AC heading such as '### AC-1'"
+    problems=$((problems + 1))
+  fi
+  cut -f 1 "$tmp/spec" | sort | uniq -d > "$tmp/dups"
+  while read -r id <&3; do
+    row "$id" "FAIL" "the ID appears more than once in the spec file"
+    problems=$((problems + 1))
+  done 3< "$tmp/dups"
+  awk -F '\t' '!seen[$1]++' "$tmp/spec" > "$tmp/ids"
+  while IFS="$TAB" read -r id has_reason has_steps has_shall reason <&3; do
+    case "$id" in
+      AC-* | *-AC-*)
+        if [ "$has_shall" -eq 0 ]; then
+          row "$id" "FAIL" "no sentence with SHALL under the heading. Write the AC as one EARS sentence."
+          problems=$((problems + 1))
+          continue
+        fi
+        ;;
+    esac
+    info="$(awk -F '\t' -v k="$id" '$1 == "I" && $2 == k { print $3 "\t" $4 "\t" $5 "\t" $6 }' "$tmp/rec")"
+    reds=0
+    changes=0
+    helds=0
+    redtime=""
+    if [ -n "$info" ]; then
+      reds="$(printf '%s' "$info" | cut -f 1)"
+      changes="$(printf '%s' "$info" | cut -f 2)"
+      helds="$(printf '%s' "$info" | cut -f 3)"
+      redtime="$(printf '%s' "$info" | cut -f 4)"
+    fi
+    if [ "$reds" -gt 0 ]; then
+      cmd="$(recorded_cmd C "$id")"
+      run_cached "$cmd"
+      compare_files F "$id"
+      if [ "$RC" -ne 0 ]; then
+        row "$id" "FAIL" "the test fails now (exit $RC): $cmd"
+        problems=$((problems + 1))
+      elif [ -n "$CHANGED" ]; then
+        row "$id" "FAIL" "a test file changed after it was recorded: $CHANGED. If the user approved the change, record it with 'record.sh change'."
+        problems=$((problems + 1))
+      else
+        detail="red at $redtime, passes now, test files unchanged"
+        [ -z "$GREW" ] || detail="red at $redtime, passes now; lines were added to $GREW for another ID"
+        [ "$reds" -le 1 ] || detail="$detail; red recorded $reds times"
+        [ "$changes" -eq 0 ] || detail="$detail; changed after red, and red was not seen again"
+        row "$id" "verified" "$detail"
+      fi
+    elif [ "$helds" -gt 0 ]; then
+      cmd="$(recorded_cmd C "$id")"
+      run_cached "$cmd"
+      compare_files F "$id"
+      if [ "$RC" -ne 0 ]; then
+        row "$id" "FAIL" "the test fails now (exit $RC): $cmd"
+        problems=$((problems + 1))
+      elif [ -n "$CHANGED" ]; then
+        row "$id" "FAIL" "a test file changed after it was recorded: $CHANGED. If the user approved the change, record it with 'record.sh change'."
+        problems=$((problems + 1))
+      else
+        detail="passed before the implementation at $redtime, passes now, test files unchanged"
+        [ -z "$GREW" ] || detail="passed before the implementation at $redtime, passes now; lines were added to $GREW for another ID"
+        [ "$changes" -eq 0 ] || detail="$detail; changed after it was recorded"
+        row "$id" "held" "$detail. This task did not see it red."
+      fi
+    elif [ "$has_reason" -eq 1 ]; then
+      case "$id" in
+        AC-* | *-AC-*)
+          if [ "$has_steps" -eq 1 ]; then
+            row "$id" "not-verified" "$reason"
+          else
+            row "$id" "FAIL" "the reason has no steps. Add a 'Steps:' line that tells a person how to verify the AC."
+            problems=$((problems + 1))
+          fi
+          ;;
+        *) row "$id" "not-verified" "$reason" ;;
+      esac
+    else
+      text="$(awk -F '\t' -v k="$id" '$1 == k { print; exit }' "$tmp/texts")"
+      earlier=0
+      if grep -Fxq -e "$text" "$base"; then earlier=1; fi
+      if [ "$earlier" -eq 1 ] && [ "$all_rc" = "0" ]; then
+        row "$id" "earlier" "stood with the same text before this task, and all tests pass. This task did not see it red."
+        continue
+      fi
+      case "$id" in
+        AC-* | *-AC-*)
+          if [ "$earlier" -eq 1 ]; then
+            row "$id" "FAIL" "stood before this task, but no passing run of all tests shows that it still holds."
+          elif cut -f 1 "$base" | grep -qx -e "$id"; then
+            row "$id" "FAIL" "the text changed in this task, and there is no red record. Record red before implementing, or 'record.sh held' when the test passes before the implementation."
+          else
+            row "$id" "FAIL" "no red record and no reason. Record red before implementing, or give 'Not verified:' and 'Steps:' in the spec file."
+          fi
+          problems=$((problems + 1))
+          ;;
+        *) row "$id" "no-record" "no test was recorded for this BC. List it in the report as not verified." ;;
+      esac
+    fi
+  done 3< "$tmp/ids"
+  guard_rows
+fi
+
+if [ "$all_mode" = "run" ]; then
+  if [ "$all_rc" -eq 0 ]; then
+    echo "All tests: pass ($all_cmd)"
+  else
+    echo "All tests: FAIL (exit $all_rc) ($all_cmd)"
+    problems=$((problems + 1))
+  fi
+else
+  echo "All tests: not run (--no-all)"
+fi
+
+while read -r n <&3; do
+  echo
+  echo "Last lines of the failed command: $(awk -v k="$n" '{ t = index($0, "\t") } substr($0, 1, t - 1) == k { print substr($0, t + 1); exit }' "$tmp/index")"
+  tail -n 20 "$tmp/out.$n" | sed 's/^/  | /'
+done 3< "$tmp/failed"
+
+echo
+if [ "$problems" -eq 0 ]; then
+  echo "Result: complete"
+  exit 0
+fi
+echo "Result: not complete ($problems to fix)"
+exit 1

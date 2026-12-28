@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 506" width="760" height="506" role="img" aria-labelledby="t d">
+<title id="t">What the optional skills hand to the atdd skill</title>
+<desc id="d">A PRD, a Design Doc, an ADR, and a list of tasks reach the request. A mock and a screen map reach the ACs, a state table the BCs, and a skill for E2E Tests the tests. The atdd skill works without any of them.</desc>
+<style>
+svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
+text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end}.s{font-size:14px}.mute{fill:var(--mute)}.on{fill:var(--on)}.tt{fill:var(--teal)}.ht{fill:var(--hot)}.mono{font-family:Menlo,Consolas,monospace}
+.bg{fill:var(--bg)}.full{fill:var(--teal)}.tint{fill:var(--tint)}.warm{fill:var(--warm)}
+.box{fill:var(--bg);stroke:var(--teal);stroke-width:2}.frame{fill:none;stroke:var(--teal);stroke-width:4}.dash{fill:var(--bg);stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}.wait{fill:var(--bg);stroke:var(--hot);stroke-width:2;stroke-dasharray:6 5}.bad{fill:var(--warm);stroke:var(--hot);stroke-width:2.5}
+.line{fill:none;stroke:var(--teal);stroke-width:3}.thin{fill:none;stroke:var(--rule);stroke-width:2}.tip{fill:var(--teal)}.white{fill:none;stroke:var(--on);stroke-width:3}.hot{fill:none;stroke:var(--hot);stroke-width:3}
+</style>
+<rect class="bg" width="760" height="506" rx="10"/>
+<rect x="20" y="16" width="240" height="202" rx="12" class="dash"/>
+<text x="34" y="40" class="b mono s">atdd-kit-upstream</text>
+<text x="246" y="40" class="e s mute">not built</text>
+<rect x="20" y="234" width="240" height="256" rx="12" class="dash"/>
+<text x="34" y="258" class="b mono s">atdd-kit-ui</text>
+<text x="246" y="258" class="e s mute">not built</text>
+<rect x="534" y="18" width="206" height="470" rx="12" class="frame"/>
+<text x="548" y="42" class="b tt">atdd skill</text>
+<text x="726" y="42" class="e s mute">built</text>
+<rect x="34" y="54" width="212" height="42" rx="8" class="box"/>
+<text x="48" y="80" class="b s">PRD</text>
+<path class="line" d="M264 75H520"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(521 75) rotate(0)"/>
+<text x="394" y="67" class="m s">read with the request</text>
+<rect x="34" y="108" width="212" height="42" rx="8" class="box"/>
+<text x="48" y="134" class="b s">Design Doc, ADR</text>
+<path class="line" d="M264 129H520"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(521 129) rotate(0)"/>
+<text x="394" y="121" class="m s">read with the request</text>
+<rect x="34" y="162" width="212" height="42" rx="8" class="box"/>
+<text x="48" y="188" class="b s">List of tasks</text>
+<path class="line" d="M264 183H520"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(521 183) rotate(0)"/>
+<text x="394" y="175" class="m s">one request at a time</text>
+<rect x="34" y="272" width="212" height="42" rx="8" class="box"/>
+<text x="48" y="298" class="b s">Mock</text>
+<path class="line" d="M264 293H520"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(521 293) rotate(0)"/>
+<text x="394" y="285" class="m s">layout, material for ACs</text>
+<rect x="34" y="326" width="212" height="42" rx="8" class="box"/>
+<text x="48" y="352" class="b s">Screen map</text>
+<path class="line" d="M264 347H520"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(521 347) rotate(0)"/>
+<text x="394" y="339" class="m s">names used in ACs</text>
+<rect x="34" y="380" width="212" height="42" rx="8" class="box"/>
+<text x="48" y="406" class="b s">State table</text>
+<path class="line" d="M264 401H520"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(521 401) rotate(0)"/>
+<text x="394" y="393" class="m s">rows, material for BCs</text>
+<rect x="34" y="434" width="212" height="42" rx="8" class="box"/>
+<text x="48" y="460" class="b s">E2E Test skill</text>
+<path class="line" d="M264 455H520"/><path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(521 455) rotate(0)"/>
+<text x="394" y="447" class="m s">writes the E2E Tests</text>
+<rect x="548" y="54" width="178" height="150" rx="8" class="full"/>
+<text x="637" y="134" class="b on m">Request</text>
+<rect x="548" y="272" width="178" height="96" rx="8" class="full"/>
+<text x="637" y="325" class="b on m">ACs</text>
+<rect x="548" y="380" width="178" height="42" rx="8" class="full"/>
+<text x="637" y="406" class="b on m">BCs</text>
+<rect x="548" y="434" width="178" height="42" rx="8" class="full"/>
+<text x="637" y="460" class="b on m">Tests</text>
+</svg>

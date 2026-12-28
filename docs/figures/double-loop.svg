@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 428" width="600" height="428" role="img" aria-labelledby="t d">
+<title id="t">The double loop</title>
+<desc id="d">The outer loop runs once for each AC: write the acceptance test, see it fail and record red, and go on until it passes. The inner loop runs once for each part: write a Unit Test, see it fail, implement.</desc>
+<style>
+svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
+text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end}.s{font-size:14px}.mute{fill:var(--mute)}.on{fill:var(--on)}.tt{fill:var(--teal)}.ht{fill:var(--hot)}.mono{font-family:Menlo,Consolas,monospace}
+.bg{fill:var(--bg)}.full{fill:var(--teal)}.tint{fill:var(--tint)}.warm{fill:var(--warm)}
+.box{fill:var(--bg);stroke:var(--teal);stroke-width:2}.frame{fill:none;stroke:var(--teal);stroke-width:4}.dash{fill:var(--bg);stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}.wait{fill:var(--bg);stroke:var(--hot);stroke-width:2;stroke-dasharray:6 5}.bad{fill:var(--warm);stroke:var(--hot);stroke-width:2.5}
+.line{fill:none;stroke:var(--teal);stroke-width:3}.thin{fill:none;stroke:var(--rule);stroke-width:2}.tip{fill:var(--teal)}.white{fill:none;stroke:var(--on);stroke-width:3}.hot{fill:none;stroke:var(--hot);stroke-width:3}
+</style>
+<rect class="bg" width="600" height="428" rx="10"/>
+<circle cx="300" cy="214" r="172" class="line" style="stroke-width:5"/>
+<circle cx="300" cy="214" r="72" class="line"/>
+<path class="tip" d="M-9 -10L9 0L-9 10Z" transform="translate(428 99) rotate(48)"/>
+<path class="tip" d="M-9 -10L9 0L-9 10Z" transform="translate(422 336) rotate(135)"/>
+<path class="tip" d="M-9 -10L9 0L-9 10Z" transform="translate(178 336) rotate(225)"/>
+<path class="tip" d="M-9 -10L9 0L-9 10Z" transform="translate(172 99) rotate(-48)"/>
+<path class="tip" d="M-9 -10L9 0L-9 10Z" transform="translate(368 189) rotate(70)"/>
+<path class="tip" d="M-9 -10L9 0L-9 10Z" transform="translate(300 286) rotate(180)"/>
+<path class="tip" d="M-9 -10L9 0L-9 10Z" transform="translate(232 189) rotate(290)"/>
+<rect x="197" y="25.5" width="206" height="33" rx="8" class="box"/><text x="300" y="46.5" class="m s ">Write the acceptance test</text>
+<rect x="414" y="188" width="116" height="52" rx="8" class="bad"/><text x="472" y="209" class="m s ">See it fail,</text><text x="472" y="228" class="m s ">record red</text>
+<rect x="197" y="369.5" width="206" height="33" rx="8" class="full"/><text x="300" y="390.5" class="m s b on">Acceptance test passes</text>
+<rect x="70" y="197.5" width="116" height="33" rx="8" class="box"/><text x="128" y="218.5" class="m s ">Next AC</text>
+<rect x="236" y="125.5" width="128" height="33" rx="8" class="box"/><text x="300" y="146.5" class="m s ">Write a Unit Test</text>
+<rect x="322" y="239.5" width="88" height="33" rx="8" class="bad"/><text x="366" y="260.5" class="m s ">See it fail</text>
+<rect x="190" y="239.5" width="88" height="33" rx="8" class="full"/><text x="234" y="260.5" class="m s b on">Implement</text>
+<text x="300" y="88" class="b tt m">For each AC</text>
+<text x="300" y="212" class="b tt m s">For each part</text>
+<text x="300" y="322" class="m s">Repeat until the</text>
+<text x="300" y="341" class="m s">acceptance test passes</text>
+</svg>

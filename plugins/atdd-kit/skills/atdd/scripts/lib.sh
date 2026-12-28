@@ -1,0 +1,220 @@
+# Shared functions of record.sh and check.sh. Source this file.
+# Run both scripts from the project root.
+
+RUN_DIR="${ATDD_KIT_RUN_DIR:-.atdd-kit/run}"
+TAB="$(printf '\t')"
+
+# Print the SHA-256 of a file.
+hash_file() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | awk '{ print $1 }'
+  elif command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{ print $1 }'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 "$1" | awk '{ print $NF }'
+  else
+    echo "no SHA-256 tool found (shasum, sha256sum, or openssl)" >&2
+    return 1
+  fi
+}
+
+# Print a path relative to the current directory when the path is inside it.
+norm_path() {
+  local p="$1"
+  case "$p" in
+    "$PWD"/*) p="${p#"$PWD"/}" ;;
+  esac
+  while [ "${p#./}" != "$p" ]; do
+    p="${p#./}"
+  done
+  printf '%s' "$p"
+}
+
+# Print the record file for a key. A key is a spec file path or guard/<name>.
+record_file_for() {
+  printf '%s/%s.records' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
+}
+
+# Print the base file for a key. It holds the text of each AC and BC that stood
+# in the spec file before the current task.
+base_file_for() {
+  printf '%s/%s.base' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
+}
+
+# Print the path of the kept copy of a recorded test file with this hash.
+copy_of() {
+  printf '%s/files/%s' "$RUN_DIR" "$1"
+}
+
+ensure_run_dir() {
+  mkdir -p "$RUN_DIR" || return 1
+  [ -f "$RUN_DIR/.gitignore" ] || printf '*\n' > "$RUN_DIR/.gitignore"
+}
+
+# Print the value of spec_page in the settings, without quotes and comments.
+# Print nothing when the settings file or the key is missing.
+page_setting() {
+  [ -f .atdd-kit/config.yml ] || return 0
+  awk '
+    /^spec_page:/ {
+      v = $0
+      sub(/^spec_page:[ \t]*/, "", v)
+      sub(/[ \t]+#.*$/, "", v)
+      gsub(/^["\047]|["\047][ \t\r]*$|[ \t\r]+$/, "", v)
+      print v
+      exit
+    }
+  ' .atdd-kit/config.yml
+}
+
+# Print the path of the page that page.py writes for a spec file.
+page_file_for() {
+  local p
+  p="$(norm_path "$1" | sed 's#/#__#g')"
+  case "$p" in
+    ?*.*) p="${p%.*}" ;;
+  esac
+  printf '.atdd-kit/page/%s.html' "$p"
+}
+
+# Print the hash of the spec file that page.py wrote into a page.
+page_hash() {
+  sed -n 's/.*<meta name="atdd-kit:spec-hash" content="\([0-9a-f]*\)">.*/\1/p' "$1" | head -n 1
+}
+
+# Print an argument in single quotes for a command line that a shell can run.
+shell_quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+# An ID is AC-<n> or BC-<n>, with or without the number of an issue in front,
+# such as 12-AC-1. The whole ID is one name: 12-AC-1, 2-AC-1, and AC-1 differ.
+id_pattern='^([0-9]+-)?(AC|BC)-[0-9]+$'
+is_id() { [[ "$1" =~ $id_pattern ]]; }
+
+# Succeed when a file holds an ID as a whole: no letter, digit, or hyphen right
+# before it, and no digit right after it. So a file that holds only 12-AC-1 does
+# not hold AC-1 or 2-AC-1.
+holds_id() { grep -Eq "(^|[^0-9A-Za-z-])$1([^0-9]|\$)" "$2"; }
+
+# Read a spec file. The first argument selects the output, one line for each
+# AC and BC heading. See spec_table and spec_texts.
+# A heading counts when it starts with the ID, such as "### AC-1" or "### 12-AC-1".
+# Headings inside fenced code blocks do not count.
+spec_scan() {
+  awk -v mode="$1" '
+    function flush() {
+      if (id != "" && mode == "table") printf "%s\t%d\t%d\t%d\t%s\n", id, (reason != ""), steps, shall, reason
+      if (id != "" && mode == "texts") printf "%s\t%s\n", id, text
+      id = ""; reason = ""; steps = 0; shall = 0; text = ""
+    }
+    function text_after(line, marker,   s) {
+      s = line
+      sub(/^[ \t]*([-*][ \t]+)?/, "", s)
+      if (index(s, marker) != 1) return ""
+      s = substr(s, length(marker) + 1)
+      gsub(/\t/, " ", s)
+      gsub(/^ +| +$/, "", s)
+      return s
+    }
+    /^[ \t]*(```|~~~)/ { fence = !fence; next }
+    fence { next }
+    /^#+[ \t]/ {
+      flush()
+      s = $0
+      sub(/^#+[ \t]+/, "", s)
+      if (match(s, /^([0-9]+-)?(AC|BC)-[0-9]+/)) {
+        rest = substr(s, RLENGTH + 1)
+        if (rest !~ /^[0-9A-Za-z_-]/) id = substr(s, 1, RLENGTH)
+      }
+      next
+    }
+    id != "" {
+      t = text_after($0, "Not verified:")
+      if (t != "" && reason == "") reason = t
+      if (text_after($0, "Steps:") != "") steps = 1
+      if ($0 ~ /(^|[^A-Za-z])SHALL([^A-Za-z]|$)/) shall = 1
+      if ($0 !~ /^[ \t]*([-*][ \t]+)?(Layer|Check|Steps|ACs in range|ACs out of range):/) {
+        s = $0
+        gsub(/[ \t\r]+/, " ", s)
+        gsub(/^ | $/, "", s)
+        if (s != "") text = (text == "" ? s : text " " s)
+      }
+    }
+    END { flush() }
+  ' "$2"
+}
+
+# <ID> TAB <reason given: 1 or 0> TAB <steps given: 1 or 0> TAB <SHALL found: 1 or 0> TAB <reason>
+spec_table() { spec_scan table "$1"; }
+
+# <ID> TAB <text on one line>
+# The Layer:, Check:, Steps:, ACs in range:, and ACs out of range: lines are left
+# out, because a change to them does not change what the AC or the BC asks for.
+spec_texts() { spec_scan texts "$1"; }
+
+# Print the assumptions of a spec file, one line each: "assumption<TAB>text".
+# An assumption is a list item under the heading "Assumptions". A line without
+# a list mark continues the item before it. page.py reads them the same way.
+spec_assumptions() {
+  awk '
+    function flush() {
+      if (text != "") printf "assumption\t%s\n", text
+      text = ""
+    }
+    /^[ \t]*(```|~~~)/ { fence = !fence; next }
+    fence { next }
+    /^[ \t]*#+[ \t]/ {
+      flush()
+      line = $0
+      sub(/^[ \t]*#+[ \t]+/, "", line)
+      sub(/[ \t]+$/, "", line)
+      inside = (line == "Assumptions")
+      next
+    }
+    !inside { next }
+    {
+      line = $0
+      sub(/^[ \t]+/, "", line)
+      sub(/[ \t]+$/, "", line)
+    }
+    line == "" { next }
+    line ~ /^[-*][ \t]/ {
+      flush()
+      text = substr(line, 2)
+      sub(/^[ \t]+/, "", text)
+      next
+    }
+    text != "" { text = text " " line }
+    END { flush() }
+  ' "$1"
+}
+
+# Write down which ACs, BCs, and assumptions stood before the current task.
+# The sources are:
+#   - the base of the earlier task
+#   - the ACs and BCs that were red or held in the records of the earlier task
+#   - the spec file in the last commit, which also gives the assumptions
+# None of them holds an AC of the current task that skipped red, also when this
+# runs late in the task.
+write_base() {
+  local base records list
+  base="$(base_file_for "$1")"
+  records="$(record_file_for "$1")"
+  ensure_run_dir || return 1
+  list="$(mktemp)" || return 1
+  {
+    [ ! -f "$base" ] || cat "$base"
+    [ ! -f "$records" ] || awk -F '\t' '
+      $1 == "record" { id = $3; next }
+      $1 == "text" { text[id] = $2 }
+      END { for (id in text) printf "%s\t%s\n", id, text[id] }
+    ' "$records"
+    if git show "HEAD:./$(norm_path "$1")" > "$list" 2>/dev/null; then
+      spec_texts "$list"
+      spec_assumptions "$list"
+    fi
+  } | sort -u > "$base.new"
+  rm -f "$list"
+  mv "$base.new" "$base"
+}

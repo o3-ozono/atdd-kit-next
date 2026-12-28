@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 394" width="760" height="394" role="img" aria-labelledby="t d">
+<title id="t">The three test layers</title>
+<desc id="d">Each bar covers the parts of the application that run. An E2E Test runs the whole application, from the GUI or from an HTTP API or a command. An Integration Test runs several parts, such as a function and the database. A Unit Test runs one function or a library API. An acceptance test of an AC takes the lowest layer that can verify the AC, and only the main user flows go through the GUI. PBT of a BC is a Unit Test.</desc>
+<style>
+svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
+text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end}.s{font-size:14px}.mute{fill:var(--mute)}.on{fill:var(--on)}.tt{fill:var(--teal)}.ht{fill:var(--hot)}.mono{font-family:Menlo,Consolas,monospace}
+.bg{fill:var(--bg)}.full{fill:var(--teal)}.tint{fill:var(--tint)}.warm{fill:var(--warm)}
+.box{fill:var(--bg);stroke:var(--teal);stroke-width:2}.frame{fill:none;stroke:var(--teal);stroke-width:4}.dash{fill:var(--bg);stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}.wait{fill:var(--bg);stroke:var(--hot);stroke-width:2;stroke-dasharray:6 5}.bad{fill:var(--warm);stroke:var(--hot);stroke-width:2.5}
+.line{fill:none;stroke:var(--teal);stroke-width:3}.thin{fill:none;stroke:var(--rule);stroke-width:2}.tip{fill:var(--teal)}.white{fill:none;stroke:var(--on);stroke-width:3}.hot{fill:none;stroke:var(--hot);stroke-width:3}
+</style>
+<rect class="bg" width="760" height="394" rx="10"/>
+<text x="20" y="34" class="b">Layer</text>
+<text x="646" y="34" class="b">Used for</text>
+<rect x="176" y="14" width="100" height="330" rx="6" class="tint"/>
+<text x="226" y="34" class="b m s">GUI</text>
+<rect x="284" y="14" width="120" height="330" rx="6" class="tint"/>
+<text x="344" y="34" class="b m s">HTTP API,</text>
+<text x="344" y="52" class="b m s">command</text>
+<rect x="412" y="14" width="120" height="330" rx="6" class="tint"/>
+<text x="472" y="34" class="b m s">Function,</text>
+<text x="472" y="52" class="b m s">library API</text>
+<rect x="540" y="14" width="84" height="330" rx="6" class="tint"/>
+<text x="582" y="34" class="b m s">Database</text>
+<rect x="184" y="66" width="432" height="48" rx="8" class="full"/>
+<path style="fill:var(--on)" d="M196 81L210 90L196 99Z"/>
+<text x="220" y="95" class="s on">starts here</text>
+<text x="646" y="86" class="s">AC: main user</text>
+<text x="646" y="105" class="s">flows only</text>
+<rect x="292" y="132" width="324" height="48" rx="8" class="full"/>
+<path style="fill:var(--on)" d="M304 147L318 156L304 165Z"/>
+<text x="328" y="161" class="s on">starts here</text>
+<text x="646" y="161" class="s">AC</text>
+<rect x="420" y="206" width="196" height="48" rx="8" class="full"/>
+<path style="fill:var(--on)" d="M432 221L446 230L432 239Z"/>
+<text x="456" y="235" class="s on">starts here</text>
+<text x="646" y="235" class="s">AC</text>
+<rect x="420" y="280" width="104" height="48" rx="8" class="full"/>
+<path style="fill:var(--on)" d="M432 295L446 304L432 313Z"/>
+<text x="456" y="309" class="s on">one part</text>
+<text x="646" y="300" class="s">AC, and the</text>
+<text x="646" y="319" class="s">PBT of BCs</text>
+<text x="20" y="116" class="b">E2E Test</text>
+<text x="20" y="136" class="s mute">the whole</text>
+<text x="20" y="154" class="s mute">application</text>
+<text x="20" y="226" class="b">Integration Test</text>
+<text x="20" y="246" class="s mute">several parts</text>
+<text x="20" y="300" class="b">Unit Test</text>
+<text x="20" y="320" class="s mute">one function</text>
+<path class="thin" d="M20 193H740M20 267H740"/>
+<text x="20" y="374" class="s">Take the lowest layer that can verify the AC. A test of an API can belong to any layer.</text>
+</svg>

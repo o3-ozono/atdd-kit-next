@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img" aria-labelledby="t d">
+<title id="t">The four steps of the atdd skill</title>
+<desc id="d">What each step leaves behind, and when it waits for an answer from the user. After red, the tests, the ACs, and the BCs stay as they are.</desc>
+<style>
+svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
+text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end}.s{font-size:14px}.mute{fill:var(--mute)}.on{fill:var(--on)}.tt{fill:var(--teal)}.ht{fill:var(--hot)}.mono{font-family:Menlo,Consolas,monospace}
+.bg{fill:var(--bg)}.full{fill:var(--teal)}.tint{fill:var(--tint)}.warm{fill:var(--warm)}
+.box{fill:var(--bg);stroke:var(--teal);stroke-width:2}.frame{fill:none;stroke:var(--teal);stroke-width:4}.dash{fill:var(--bg);stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}.wait{fill:var(--bg);stroke:var(--hot);stroke-width:2;stroke-dasharray:6 5}.bad{fill:var(--warm);stroke:var(--hot);stroke-width:2.5}
+.line{fill:none;stroke:var(--teal);stroke-width:3}.thin{fill:none;stroke:var(--rule);stroke-width:2}.tip{fill:var(--teal)}.white{fill:none;stroke:var(--on);stroke-width:3}.hot{fill:none;stroke:var(--hot);stroke-width:3}
+</style>
+<rect class="bg" width="760" height="376" rx="10"/>
+<rect x="20" y="20" width="168" height="78" rx="8" class="full"/>
+<text x="32" y="44" class="b on">1</text>
+<text x="32" y="66" class="b on s">Classify the task</text>
+<path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(196 59) rotate(0)"/>
+<path class="box" d="M21.0 112H176.0L187.0 123V142H21.0Z"/><text x="32" y="132" class="s">Task type</text>
+<rect x="21" y="230" width="166" height="74" rx="8" class="wait"/>
+<text x="32" y="251" class="b ht s">Wait for an answer</text>
+<text x="32" y="272" class="s">Too little is known</text>
+<text x="32" y="291" class="s">to write the ACs</text>
+<rect x="204" y="20" width="168" height="78" rx="8" class="full"/>
+<text x="216" y="44" class="b on">2</text>
+<text x="216" y="66" class="b on s">Write the ACs</text>
+<text x="216" y="85" class="b on s">and the BCs</text>
+<path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(380 59) rotate(0)"/>
+<path class="box" d="M205.0 112H360.0L371.0 123V142H205.0Z"/><text x="216" y="132" class="s">Spec file</text>
+<path class="box" d="M205.0 148H360.0L371.0 159V178H205.0Z"/><text x="216" y="168" class="s">Page</text>
+<rect x="205" y="230" width="166" height="74" rx="8" class="wait"/>
+<text x="216" y="251" class="b ht s">Wait for an answer</text>
+<text x="216" y="272" class="s">The request leaves</text>
+<text x="216" y="291" class="s">a point undecided</text>
+<rect x="388" y="20" width="168" height="78" rx="8" class="full"/>
+<text x="400" y="44" class="b on">3</text>
+<text x="400" y="66" class="b on s">Write the tests first,</text>
+<text x="400" y="85" class="b on s">then implement</text>
+<path class="tip" d="M-7 -8L7 0L-7 8Z" transform="translate(564 59) rotate(0)"/>
+<path class="box" d="M389.0 112H544.0L555.0 123V142H389.0Z"/><text x="400" y="132" class="s">Tests</text>
+<path class="box" d="M389.0 148H544.0L555.0 159V178H389.0Z"/><text x="400" y="168" class="s">Red records</text>
+<path class="box" d="M389.0 184H544.0L555.0 195V214H389.0Z"/><text x="400" y="204" class="s">Code</text>
+<rect x="389" y="230" width="166" height="74" rx="8" class="wait"/>
+<text x="400" y="251" class="b ht s">Wait for an answer</text>
+<text x="400" y="272" class="s">A test, an AC, or a BC</text>
+<text x="400" y="291" class="s">must change after red</text>
+<rect x="572" y="20" width="168" height="78" rx="8" class="full"/>
+<text x="584" y="44" class="b on">4</text>
+<text x="584" y="66" class="b on s">Check the completion</text>
+<text x="584" y="85" class="b on s">conditions and report</text>
+<path class="box" d="M573.0 112H728.0L739.0 123V142H573.0Z"/><text x="584" y="132" class="s">Check result</text>
+<path class="box" d="M573.0 148H728.0L739.0 159V178H573.0Z"/><text x="584" y="168" class="s">Report</text>
+<path style="fill:none;stroke:var(--ink);stroke-width:3" d="M389.0 318V356H739.0V318"/>
+<text x="402" y="343" class="s">After red, tests, ACs, and BCs stay as they are.</text>
+</svg>

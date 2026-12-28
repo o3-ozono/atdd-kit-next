@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 484" width="760" height="484" role="img" aria-labelledby="t d">
+<title id="t">The states that check.sh gives an AC</title>
+<desc id="d">What has to be seen in an earlier task, before the implementation, and now for each state: verified, earlier, held, not-verified, and FAIL.</desc>
+<style>
+svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
+text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end}.s{font-size:14px}.mute{fill:var(--mute)}.on{fill:var(--on)}.tt{fill:var(--teal)}.ht{fill:var(--hot)}.mono{font-family:Menlo,Consolas,monospace}
+.bg{fill:var(--bg)}.full{fill:var(--teal)}.tint{fill:var(--tint)}.warm{fill:var(--warm)}
+.box{fill:var(--bg);stroke:var(--teal);stroke-width:2}.frame{fill:none;stroke:var(--teal);stroke-width:4}.dash{fill:var(--bg);stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}.wait{fill:var(--bg);stroke:var(--hot);stroke-width:2;stroke-dasharray:6 5}.bad{fill:var(--warm);stroke:var(--hot);stroke-width:2.5}
+.line{fill:none;stroke:var(--teal);stroke-width:3}.thin{fill:none;stroke:var(--rule);stroke-width:2}.tip{fill:var(--teal)}.white{fill:none;stroke:var(--on);stroke-width:3}.hot{fill:none;stroke:var(--hot);stroke-width:3}
+</style>
+<rect class="bg" width="760" height="484" rx="10"/>
+<text x="190" y="28" class="m s mute">Earlier task</text>
+<text x="300" y="28" class="m s mute">Before</text>
+<text x="420" y="28" class="m s mute">Now</text>
+<path class="thin" style="stroke-width:1" d="M20 40H740"/>
+<text x="20" y="77" class="b mono s">verified</text>
+<path class="thin" d="M324 66H396"/>
+<g transform="translate(300 66)"><circle r="16" class="bad"/><path class="hot" d="M-6 -6L6 6M6 -6L-6 6"/></g>
+<text x="300" y="101" class="m s">fails</text>
+<g transform="translate(420 66)"><circle r="17" class="full"/><path class="white" d="M-8 0L-2 6L8 -6"/></g>
+<text x="420" y="101" class="m s">passes</text>
+<text x="464" y="69" class="s">The test failed before the implementation</text>
+<text x="464" y="88" class="s">and passes now, unchanged.</text>
+<path class="thin" style="stroke-width:1" d="M20 116H740"/>
+<text x="20" y="153" class="b mono s">earlier</text>
+<path class="thin" d="M214 142H396"/>
+<g transform="translate(190 142)"><path class="box" d="M-11 -16H4L12 -8V16H-11Z"/><path class="line" style="stroke-width:2" d="M-6 -1H7M-6 6H7"/></g>
+<text x="190" y="177" class="m s">same text</text>
+<g transform="translate(420 142)"><circle r="17" class="full"/><path class="white" d="M-8 0L-2 6L8 -6"/></g>
+<text x="420" y="177" class="m s">all pass</text>
+<text x="464" y="145" class="s">The AC stood with the same text before the</text>
+<text x="464" y="164" class="s">task, and the command for all tests passes.</text>
+<path class="thin" style="stroke-width:1" d="M20 192H740"/>
+<text x="20" y="229" class="b mono s">held</text>
+<path class="thin" d="M214 218H396"/>
+<g transform="translate(190 218)"><path class="box" d="M-11 -16H4L12 -8V16H-11Z"/><path class="line" style="stroke-width:2" d="M-6 -1H7M-6 6H7"/></g>
+<text x="190" y="253" class="m s">other text</text>
+<g transform="translate(300 218)"><circle r="17" class="full"/><path class="white" d="M-8 0L-2 6L8 -6"/></g>
+<text x="300" y="253" class="m s">passes</text>
+<g transform="translate(420 218)"><circle r="17" class="full"/><path class="white" d="M-8 0L-2 6L8 -6"/></g>
+<text x="420" y="253" class="m s">passes</text>
+<text x="464" y="221" class="s">The AC stood with another text. Its test</text>
+<text x="464" y="240" class="s">passed before the implementation and</text>
+<text x="464" y="259" class="s">passes now, unchanged.</text>
+<path class="thin" style="stroke-width:1" d="M20 268H740"/>
+<text x="20" y="305" class="b mono s">not-verified</text>
+<path class="thin" d="M324 294H396"/>
+<g transform="translate(300 294)"><path class="box" d="M-11 -16H4L12 -8V16H-11Z"/><path class="line" style="stroke-width:2" d="M-6 -1H7M-6 6H7"/></g>
+<text x="300" y="329" class="m s">reason</text>
+<g transform="translate(420 294)"><circle cy="-8" r="7" class="bad"/><path class="bad" d="M-14 16C-14 -2 14 -2 14 16Z"/></g>
+<text x="420" y="329" class="m s">by hand</text>
+<text x="464" y="297" class="s">The spec file gives the reason and the</text>
+<text x="464" y="316" class="s">steps for a person.</text>
+<path class="thin" style="stroke-width:1" d="M20 344H740"/>
+<text x="20" y="381" class="b mono s">FAIL</text>
+<path class="thin" d="M324 370H396"/>
+<g transform="translate(300 370)"><circle r="16" class="dash"/></g>
+<text x="300" y="405" class="m s">no record</text>
+<g transform="translate(420 370)"><circle r="16" class="bad"/><path class="hot" d="M-6 -6L6 6M6 -6L-6 6"/></g>
+<text x="420" y="405" class="m s">or fails</text>
+<text x="464" y="373" class="s">No red record, a test that fails now, or a</text>
+<text x="464" y="392" class="s">test that changed after red.</text>
+<path class="line" d="M20 420H740"/>
+<rect x="20" y="434" width="100" height="34" rx="8" class="full"/>
+<text x="70" y="456" class="b on m mono s">complete</text>
+<text x="136" y="456">No FAIL, and the command for all tests passes.</text>
+</svg>
