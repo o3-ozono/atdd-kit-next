@@ -8,6 +8,12 @@ The tests whose names start with `skill-` run the atdd skill with `claude -p` on
 - `tests/helpers/transcript.py` reads a transcript. `transcript.py events <file>` prints the tool calls of the main agent, `transcript.py steps <file>` prints its texts and its tool calls, and `transcript.py output <file>` prints the output of its Bash calls.
 - Most events carry their content in the field `message`, which is a JSON object. Some events carry a text in `message`, such as the event that reports a refused permission.
 - An event whose `message` is a text holds no text and no tool call of the main agent.
+- A skill test is a test file in `tests/` whose name starts with `skill-`. It runs the atdd skill with the command `claude -p` on a sample project, once or more. Each run of `claude -p` is one session, and the skill test gets the ID of the session from the output of the run.
+- Claude Code keeps the files of a session under `.claude/projects/` in the home folder of the user, in one folder for each project. The files of a session are the file and the folder in the folder of the project whose names are the ID of the session, with or without the extension `.jsonl`.
+- A folder of a project holds no file when nothing but folders is in it, at any depth. Claude Code makes an empty folder `memory` in the folder of a project in some runs.
+- A skill test that reuses the verdict of its last run, or that prints SKIP, runs no session.
+- When a skill test gets no ID of a session from the output of a run of `claude -p`, for example because the run was stopped, the files of that run stay and the skill test cannot find them. The skill test does not look for them.
+- Whether a skill test that a signal stops removes the files of its sessions is not decided.
 
 ## Acceptance criteria
 
@@ -15,3 +21,18 @@ The tests whose names start with `skill-` run the atdd skill with `claude -p` on
 IF a transcript holds one or more events whose `message` is a text, THEN `transcript.py events`, `transcript.py steps`, and `transcript.py output` SHALL each exit with 0 and print what they print for the same transcript with all those events removed.
 
 Layer: E2E Test (command)
+
+### 9-AC-1
+WHEN a skill test exits by itself, with a pass or a failure, the test SHALL remove the files of each session whose ID it got, and the folder of the project when the folder holds no file after that.
+
+Layer: E2E Test (command)
+
+## Behavior contracts
+
+### 9-BC-1 remove the files of the sessions whose IDs a skill test got
+- Precondition: the skill test got the ID of at least one session.
+- Postcondition: no file of a session whose ID the test got is left.
+- Invariant: every file under `.claude/projects/` that is no file of a session whose ID the test got stays unchanged, and a folder of a project that still holds a file stays.
+
+Check: examples
+ACs in range: 9-AC-1
