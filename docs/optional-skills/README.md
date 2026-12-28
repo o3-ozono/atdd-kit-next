@@ -32,7 +32,6 @@ A project uses each one, replaces it with its own practice, or leaves it out.
   - [Open point: how much operation knowledge to keep](ui-and-state.md#open-point-how-much-operation-knowledge-to-keep)
 - [Running the app and review](running-and-review.md): what the user runs after the report.
 - [Open points](open-points.md): what is not decided.
-- [Sources](sources.md): every source and how far it was checked.
 
 ## The skills
 

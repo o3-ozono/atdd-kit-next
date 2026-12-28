@@ -44,3 +44,4 @@ npx -y -p avoid-ai-writing-detector@3.42.0 avoid-ai-writing --context general --
 - State where each rule comes from. Cite the source with a link, or mark the rule as original to this project.
 - Give the context and the reason for each rule in one or two sentences.
 - Cite only sources you have opened. Mark a claim as unverified when you could not check it.
+- Link a source at the place that cites it, and put its author, title, and date in the title of the link definition. Do not keep a separate page that lists the sources.

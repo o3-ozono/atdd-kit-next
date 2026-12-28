@@ -27,7 +27,6 @@ The documents in [optional-skills](../optional-skills/README.md) define them.
 - [What this project does not adopt, and open points](not-adopted-and-open-points.md): what was left out, and what is not decided.
   - [What this project does not adopt](not-adopted-and-open-points.md#what-this-project-does-not-adopt)
   - [Open points](not-adopted-and-open-points.md#open-points)
-- [Sources](sources.md): every source and how far it was checked.
 
 ## How to read these documents
 
@@ -43,4 +42,5 @@ Each group of rules ends with two paragraphs.
 | Author's material | A talk or a column by this project's author states the rule. It explains the reasoning. It is not independent evidence. |
 | Original | The rule is original to this project. No outside source states it. |
 
-[sources.md](sources.md) lists every source and how far it was checked.
+Each source is linked at the place where a "Source" paragraph cites it.
+The slide numbers of the talk are the numbers in the transcript on the web page that publishes the slides.
