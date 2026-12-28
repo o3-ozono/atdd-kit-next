@@ -215,14 +215,17 @@ Such a behavior works already, so its test passes from the start and cannot be r
 
 ### Rules for step 3
 
-- For each BC, write the properties before the implementation and record them as red in the same way, with the BC ID. Derive the properties from the BC, not from the implementation. Preconditions set the range of the generated inputs. Postconditions and invariants become the checks. A property that is derived from the implementation compares the code with itself.
+- For each BC whose `Check:` line says `PBT`, first read `${CLAUDE_SKILL_DIR}/references/pbt.md`, and follow it from the first test of the BC to the search before `check.sh`. It asks for one property for each postcondition and each invariant, the boundary values as explicit examples, an empty implementation of the operation before `record.sh red` with the BC ID, a fixed seed in the test configuration, and one search with 1,000 inputs after the implementation.
+- For a BC whose `Check:` line says `examples`, write its example-based tests before the implementation and record them as red in the same way, with the BC ID. Derive them from the BC, not from the implementation.
 - For a bug fix, confirm that the reproduction test is red with the reported symptom before fixing. A test that fails for a different reason does not show that the reported bug is fixed.
 - Make every existing test pass.
 - When a test, an AC, or a BC must change after red, stop and ask the user, with the reason. After the user agrees, go back to step 2 for that AC: update the spec file and the test, build the page again when the task has one, then record the test again. Use `record.sh red` when the changed test fails. Use `record.sh change` with the same arguments when it already passes because the implementation exists. `check.sh` shows both cases, and the report repeats them. The same holds for a guarding test: ask first, then use `record.sh change <spec-file> guard-<n>`.
 
 ## Step 4: Check the completion conditions and report
 
-Run the check.
+When a BC of the task was checked with PBT, run the search first. `${CLAUDE_SKILL_DIR}/references/pbt.md` describes it.
+
+Then run the check.
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/check.sh" <spec-file> --all '<command that runs every test of the project>'
