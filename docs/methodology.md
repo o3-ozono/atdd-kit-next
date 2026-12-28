@@ -671,6 +671,36 @@ Stating the limits keeps the result from being read as more than it is.
 
 Source: Original.
 
+### When the tests run
+
+A test can run at three stages: on the machine of the developer before a push, on a pull request, and on the main branch after a merge.
+The atdd skill ends with the report and does not run these stages. The rules are for the project that uses it.
+
+| Stage | Tests by default | Tests after a split | When a test fails |
+|---|---|---|---|
+| Before a push, on the machine of the developer | Every test | The fast tests, and the acceptance tests of the ACs of the task | Do not push. |
+| On a pull request | Every test | The fast tests | Do not merge the pull request. |
+| On the main branch, after a merge | Every test | Every test | Fix the failure or revert the commit before other work. |
+
+Rules:
+
+- Run every test at every stage by default. The layer of a test does not decide its stage.
+- Split the tests only when the run of every test takes more than 3 minutes. Split them by how long they take, not by layer. Keep the fast tests at every stage, and run the slow tests on the main branch after a merge.
+- After a split, still run the acceptance tests of the ACs of the task before the pull request is merged.
+- Run a test that CI cannot run on the machine of the developer, and write the result in the pull request.
+
+Why: One command for every stage leaves no question about which test ran at which stage, and a failure shows before the merge.
+A long run makes people wait or skip the run, so the limit says when a split is worth its cost.
+The split follows speed because a slow Unit Test delays a pull request as much as a slow E2E Test.
+A failure on the main branch reaches everyone who starts work from that branch, so the fix comes before other work.
+
+Source: External parts.
+The default of every test at every stage and the limit of 3 minutes are original to this project.
+[Fowler 2024][ci] runs the build with its tests on the machine of the developer before a push, and calls a build of ten minutes "perfectly within reason".
+He writes that a failed build of the mainline "needs to be fixed right away", and that the best way is usually to revert the latest commit.
+He also describes a second build with slower tests that runs after the first build.
+[Vocke 2018][vocke] writes that the stages of a pipeline are "not driven by the types of tests but rather by their speed and scope".
+
 ### Project settings
 
 The atdd skill reads these items from `.atdd-kit/config.yml` in the project root and saves the answers to its one-time questions there.
@@ -828,6 +858,7 @@ Source: Original.
 | [Fowler 2012][pyramid]: Martin Fowler, "Test Pyramid", 2012-05-01. | Opened 2026-12-24. |
 | [Fowler 2011][subcutaneous]: Martin Fowler, "Subcutaneous Test", 2011-02-14. | Opened 2026-12-24. |
 | [Vocke 2018][vocke]: Ham Vocke, "The Practical Test Pyramid", 2018-02-26. | Opened 2026-12-24. |
+| [Fowler 2024][ci]: Martin Fowler, "Continuous Integration", martinfowler.com, 2024-01-18. | Opened 2026-12-28. |
 | [Google Testing Blog, mutation testing][mutation]: Goran Petrovic, "Mutation Testing", Google Testing Blog, April 2021. | Opened 2026-12-26. |
 | [Fowler 2013][broadstack]: Martin Fowler, "Broad Stack Test", martinfowler.com, 2013-04-22. | Opened 2026-12-27. |
 | [Wacker 2015][wacker]: Mike Wacker, "Just Say No to More End-to-End Tests", Google Testing Blog, 2015-04-22. | Opened 2026-12-24. |
@@ -874,3 +905,4 @@ Source: Original.
 [ccperm]: https://code.claude.com/docs/en/permission-modes
 [ccsettings]: https://code.claude.com/docs/en/settings-reference
 [harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
+[ci]: https://martinfowler.com/articles/continuousIntegration.html
