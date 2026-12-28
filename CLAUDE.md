@@ -18,7 +18,8 @@
 
 ## Language
 
-- Write files that Claude reads (skills, rules, docs, commands, agents, and this file) in English only. Do not add `*.ja.md` translations of them.
+- Write files that Claude reads (skills, rules, docs, commands, agents, and this file) in English only. Do not add `*.ja.md` translations of them, except for the documents in `docs/methodology/`.
+- Keep the documents in `docs/methodology/` in English (`.md`) and Japanese (`.ja.md`). Edit the English file first, then update the Japanese file to match. Follow `docs/japanese-versions.md`.
 - Keep files that people read first (`README.md`, `DEVELOPMENT.md`) in English (`.md`) and Japanese (`.ja.md`). Edit the Japanese file first, then update the English file to match.
 - Write commit messages, code comments, and script output in English.
 - Write issues and pull requests in Japanese, in the plain style (da/dearu, not desu/masu).
