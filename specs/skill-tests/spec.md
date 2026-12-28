@@ -6,6 +6,10 @@ The tests whose names start with `skill-` run the atdd skill with `claude -p` on
 
 - A transcript is the file that `claude -p --output-format stream-json` writes. It holds one event in each line, as a JSON object.
 - `tests/helpers/transcript.py` reads a transcript. `transcript.py events <file>` prints the tool calls of the main agent, `transcript.py steps <file>` prints its texts and its tool calls, and `transcript.py output <file>` prints the output of its Bash calls.
+- A step is one text or one tool call of the main agent. `transcript.py steps` numbers the steps from 1 in the order of the transcript, and the number stands first in the line of the step.
+- The output of a tool call is the text of the result that the transcript holds for that call. A tool call that a subagent makes is no tool call of the main agent.
+- `transcript.py step-of <file> <pattern>` takes the pattern as a regular expression of Python and looks for it anywhere in an output. When no output of a tool call of the main agent matches the pattern, it prints nothing and exits with 0.
+- The command of a Bash call is the text that the call ran. A command can run a script through a variable, as in `bash "$R" held specs/discount/spec.md AC-2` where the variable `R` holds the path of `record.sh`, so the command does not always hold the name of the script whose output the call prints.
 - Most events carry their content in the field `message`, which is a JSON object. Some events carry a text in `message`, such as the event that reports a refused permission.
 - An event whose `message` is a text holds no text and no tool call of the main agent.
 - A skill test is a test file in `tests/` whose name starts with `skill-`. It runs the atdd skill with the command `claude -p` on a sample project, once or more. Each run of `claude -p` is one session, and the skill test gets the ID of the session from the output of the run.
@@ -24,6 +28,11 @@ Layer: E2E Test (command)
 
 ### 9-AC-1
 WHEN a skill test exits by itself, with a pass or a failure, the test SHALL remove the files of each session whose ID it got, and the folder of the project when the folder holds no file after that.
+
+Layer: E2E Test (command)
+
+### 20-AC-1
+WHEN the output of one or more tool calls of the main agent matches the pattern, `transcript.py step-of <file> <pattern>` SHALL print the lowest number among the steps of those calls and exit with 0, whether or not the command of a call holds the text that its output matches.
 
 Layer: E2E Test (command)
 
