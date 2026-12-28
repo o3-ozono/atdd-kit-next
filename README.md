@@ -6,6 +6,7 @@ This branch holds working files only. Do not push it and do not merge it.
 - `tool.py` builds the Japanese file from the `.tr` files. Its first lines describe the commands and the format.
 - `req.py` writes the requirements of one file.
 - `apply.py` applies reviewed changes of sentences to the `.tr` files and to the record.
+- `renum.py` shifts the unit numbers of `.tr` files after a unit was added to or removed from the English file.
 - `methodology/<name>/*.tr` hold the Japanese sentences of `docs/methodology/<name>.md`.
 
-State: issue 39 is merged. `cold-reader-findings.md` lists the findings that were left because the English files are written in the same way.
+State: issue 39 is merged. The `.tr` files follow the English files as changed for issue 32. `cold-reader-findings.md` lists the findings that were left because the English files are written in the same way.
