@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # AC-9 and AC-10 of specs/completion-check/spec.md: in a bug fix, the atdd skill
-# records a guard before the fix, sees the guarding test that it added fail
-# against code broken on purpose, and lists the guard in the report.
+# records a guard before the fix. For the guarding test that it added, it breaks
+# the code on purpose, records the failing run with record.sh broken, restores
+# the code, records the guard, and lists the guard in the report.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -56,21 +57,21 @@ if [ "$live_ran" -eq 1 ]; then
   assert_contains "AC-9: the guard is recorded and still passes" \
     "$(printf '%s\n' "$rows" | awk '$1 == "guard-1" { print $1, $2 }')" "guard-1 verified"
 
-  # AC-10: the guarding test passes on the code before the fix, so a failing run
-  # of it before the guard was recorded ran against code broken on purpose.
-  # The output of the run shows that failure. The report names the guard.
-  names="$(awk -F '\t' '$1 == "record" { guard = ($2 == "guard") } guard && $1 == "file" { print $3 }' .atdd-kit/run/* 2>/dev/null \
-    | sed 's#.*/##; s#\.[^.]*$##' | sort -u | paste -sd '|' -)"
-  before="$(python3 "$transcript_py" output "$transcript" | awk '
-    /Recorded guard-1/ { found = 1; exit }
-    /Recorded red for/ { text = ""; next }
-    { text = text "\n" $0 }
-    END { if (found) print text }')"
-  [ -n "$names" ] || fail "AC-10: the records name no guarding test file"
-  if printf '%s\n' "$before" | grep -E -q "(FAIL|ERROR): .*(${names:-none})\.|FAILED \("; then
+  # AC-10: record.sh broken records only a run that fails. record.sh guard
+  # records a guard with a test file that is not in the last commit only after
+  # such a run with the same command and the same test files, and only when the
+  # tests pass. So a broken record for the guards before a guard record shows
+  # that the skill saw the added test fail against broken code and restored
+  # the code. check.sh names that run in the row of the guard.
+  kinds="$(cat .atdd-kit/run/*.records 2>/dev/null | awk -F '\t' '$1 == "record" && (($2 == "broken" && $3 == "guard") || $2 == "guard") { printf "%s ", $2 }')"
+  case "$kinds" in
+    "broken "*"guard "*) pass ;;
+    *) fail "AC-10: no broken record for the guards before the guard record (records: ${kinds:-none})" ;;
+  esac
+  if printf '%s\n' "$rows" | grep -E '^guard-[0-9]+ +verified ' | grep -q 'failed against broken code'; then
     pass
   else
-    fail "AC-10: the output shows no failing run of the guarding test ($names) before the guard was recorded"
+    fail "AC-10: no row of a guard says that its tests failed against broken code"
   fi
   assert_contains "AC-10: the report lists the guard" "$report" "guard-1"
 fi

@@ -55,15 +55,41 @@ guard() {
   guard_code=$?
 }
 
+# see_guard_broken <name> <file> [command]: break the behavior <name>, record the
+# failing run of the guarding tests of a file with record.sh broken, and restore
+# the behavior.
+see_guard_broken() {
+  mv "works-$1" "works-$1.off"
+  broken_out="$(bash "$record" broken "$spec" guard "$2" -- "${3:-sh $2}" 2>&1)"
+  broken_code=$?
+  mv "works-$1.off" "works-$1"
+}
+
 # new_bug <name>: a project with one AC that is red, and one behavior that works
-# and has its guarding test in tests/total.test.sh. The guard is not recorded yet.
+# and has its guarding test in tests/total.test.sh. The guarding test stood
+# before the task: it is in the last commit. The guard is not recorded yet.
 new_bug() {
   new_cart "$1"
+  touch works-total
+  add_guard_test total tests/total.test.sh
+  commit_all "before the task"
   add_ac 1
   reset_records
   add_test 1 tests/bug.test.sh
   red 1 tests/bug.test.sh
+}
+
+# new_added <name>: a project with one AC that is red, and one behavior that
+# works and has no test in the last commit. Its guarding test is added in
+# tests/total.test.sh. No run against broken code is recorded yet.
+new_added() {
+  new_cart "$1"
   touch works-total
+  commit_all "before the task"
+  add_ac 1
+  reset_records
+  add_test 1 tests/bug.test.sh
+  red 1 tests/bug.test.sh
   add_guard_test total tests/total.test.sh
 }
 

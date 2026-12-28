@@ -33,6 +33,7 @@ run_task() {
       guard)
         [ "$with" -eq 1 ] || continue
         add_guard_test a "$file"
+        see_guard_broken a "$file" "grep works $file | sh"
         guard "$file" "grep works $file | sh"
         assert_eq "$name: exit code of the guard record" 0 "$guard_code"
         ;;

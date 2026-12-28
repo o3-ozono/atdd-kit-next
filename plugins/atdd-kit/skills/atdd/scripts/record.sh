@@ -5,8 +5,11 @@
 #   held    the command must pass before the implementation, for an AC or a BC
 #           that stood before the task and whose text the task changed
 #   broken  the command must fail against code that is broken on purpose, before
-#           held records the same test
-#   guard   the command must pass, before a bug fix or a behavior-preserving change
+#           held records the same test, or before guard records a test that was
+#           added in the task
+#   guard   the command must pass, before a bug fix or a behavior-preserving
+#           change. Before a bug fix, a test file that is new or changed since
+#           the last commit also needs a run that broken recorded
 #   change  any result, after the user approved a change to a recorded test
 # check.sh reads the records. Run this script from the project root.
 set -u
@@ -20,6 +23,7 @@ Usage:
   record.sh red    <spec-file> <ID> <test-file>... -- '<command>'
   record.sh held   <spec-file> <ID> <test-file>... -- '<command>'
   record.sh broken <spec-file> <ID> <test-file>... -- '<command>'
+  record.sh broken <spec-file> guard <test-file>... -- '<command>'
   record.sh change <spec-file> <ID> <test-file>... -- '<command>'
   record.sh change <spec-file> guard-<n> <test-file>... -- '<command>'
   record.sh guard  <spec-file> <test-file>... -- '<command>'
@@ -37,11 +41,16 @@ that stood before the task with another text. A new AC or BC needs red.
 broken records a run of a test that fails against code that you broke on purpose.
 held records an ID only after such a run with the same test files and the same
 command.
+With the word guard in place of an ID, broken records the run for the guards of
+the spec file: the guard that you record next has no number yet.
 guard-<n> is a guard of the spec file, with the number that check.sh shows.
 <test-file> is a file that holds the test. One of the files must name the AC or BC ID.
 <command> runs the test. Give it as one quoted argument.
 guard takes a spec file for a bug fix: record the tests of behavior that works now
 and must still work after the fix. An argument that holds a slash is a spec file.
+A test file that is new or changed since the last commit holds a test that was
+added in the task. guard records it only after a run that broken recorded for
+the guards with the same test files and the same command.
 <name> is a short name for a behavior-preserving change: letters, digits, ., _ and -.
 USAGE
   exit 2
@@ -78,7 +87,8 @@ if [ "$kind" = "reset" ]; then
   exit 0
 fi
 
-# id is "-" for a guard. in_spec is 1 when id is an AC or BC of the spec file.
+# id is "-" for a guard, and the word guard for a run that broken records for
+# the guards. in_spec is 1 when id is an AC or BC of the spec file.
 spec=""
 in_spec=0
 case "$kind" in
@@ -95,6 +105,7 @@ case "$kind" in
         || die "the spec file has no heading for $id. Write the AC in the spec file first."
     else
       case "$kind $id" in
+        "broken guard") ;;
         "change guard-"[1-9]*)
           case "${id#guard-}" in *[!0-9]*) die "bad guard '$id'. Use the number that check.sh shows, such as guard-1." ;; esac
           ;;
@@ -227,22 +238,23 @@ fixed_already() {
   return "$any"
 }
 
-# Succeed when record.sh broken recorded a run for the ID with the same command
-# and the same test files: the same paths with the same content, in any order.
+# Print the time of the last run that record.sh broken recorded for $1, an ID or
+# the word guard, with the same command and the same test files: the same paths
+# with the same content, in any order. Fail when there is no such run.
 # The test passes now with those files, so the code changed after that run.
-seen_broken() {
+broken_run() {
   local f
   [ -f "$rf" ] || return 1
   for f in "${files[@]}"; do
     printf '%s\t%s\n' "$(hash_file "$f")" "$(norm_path "$f")"
   done > "$out.files"
-  CMD="$cmd" awk -F '\t' -v id="$id" -v now="$out.files" '
+  CMD="$cmd" awk -F '\t' -v id="$1" -v now="$out.files" '
     BEGIN { while ((getline line < now) > 0) { want[line] = 1; n++ } }
-    $1 == "record" { open = ($2 == "broken" && $3 == id); same = 0; m = 0; other = 0; next }
+    $1 == "record" { open = ($2 == "broken" && $3 == id); time = $4; same = 0; m = 0; other = 0; next }
     open && $1 == "cmd" { same = (substr($0, 5) == ENVIRON["CMD"]); next }
     open && $1 == "file" { m++; if (!(($2 "\t" $3) in want)) other = 1; next }
-    open && $1 == "end" { if (same && !other && m == n) found = 1; open = 0 }
-    END { exit(found ? 0 : 1) }
+    open && $1 == "end" { if (same && !other && m == n) found = time; open = 0 }
+    END { if (found == "") exit 1; print found }
   ' "$rf"
 }
 
@@ -264,7 +276,11 @@ if [ "$kind" = "red" ] && [ "$rc" -eq 0 ]; then
   exit 1
 fi
 if [ "$kind" = "broken" ] && [ "$rc" -eq 0 ]; then
-  echo "record.sh: the test passes, so it does not fail against the broken code. Break the code of the behavior that $id describes, or fix the test when it checks nothing. Nothing was recorded." >&2
+  if [ "$in_spec" -eq 1 ]; then
+    echo "record.sh: the test passes, so it does not fail against the broken code. Break the code of the behavior that $id describes, or fix the test when it checks nothing. Nothing was recorded." >&2
+  else
+    echo "record.sh: the command passes, so the guarding test does not fail against the broken code. Break the code of the behavior that it guards, or fix the test when it checks nothing. Nothing was recorded." >&2
+  fi
   exit 1
 fi
 if [ "$kind" = "held" ] && [ "$rc" -ne 0 ]; then
@@ -275,7 +291,7 @@ if [ "$kind" = "held" ] && fixed_already; then
   echo "record.sh: every test that was red passes already. An AC is recorded as held before the implementation. Nothing was recorded." >&2
   exit 1
 fi
-if [ "$kind" = "held" ] && ! seen_broken; then
+if [ "$kind" = "held" ] && ! broken_run "$id" > /dev/null; then
   echo "record.sh: no run of this command with these test files is recorded as failing against broken code for $id. Break the code of that behavior on purpose, run 'record.sh broken' with the same test files and the same command, undo the edit by hand, and record held again. Nothing was recorded." >&2
   exit 1
 fi
@@ -287,6 +303,25 @@ if [ "$kind" = "guard" ] && [ -n "$spec" ] && fixed_already; then
   echo "record.sh: every test that was red passes already. A guard must be recorded before the fix. Nothing was recorded." >&2
   exit 1
 fi
+# A test file of a guard that is new or changed since the last commit holds a
+# test that was added in the task. Such a guard needs a run that record.sh broken
+# recorded for the guards of the spec file with the same command and the same
+# test files.
+# A guard with a name, for a behavior-preserving change, needs none.
+seen=""
+if [ "$kind" = "guard" ] && [ -n "$spec" ]; then
+  seen="$(broken_run guard)"
+  if [ -z "$seen" ]; then
+    added=""
+    for f in "${files[@]}"; do
+      in_last_commit "$f" || added="${added:+$added, }$(norm_path "$f")"
+    done
+    if [ -n "$added" ]; then
+      echo "record.sh: new or changed since the last commit: $added. A test file like that holds a test that was added in this task, and no run of this command with these test files is recorded as failing against broken code. Break the code of the guarded behavior on purpose, run 'record.sh broken <spec-file> guard' with the same test files and the same command, undo the edit by hand, and record the guard again. Nothing was recorded." >&2
+      exit 1
+    fi
+  fi
+fi
 
 ensure_run_dir && mkdir -p "$RUN_DIR/files" || die "cannot create $RUN_DIR"
 if [ -n "$spec" ] && [ ! -f "$(base_file_for "$key")" ]; then
@@ -297,6 +332,10 @@ fi
   printf 'cmd\t%s\n' "$cmd"
   if [ "$in_spec" -eq 1 ]; then
     printf 'text\t%s\n' "$(spec_texts "$spec" | awk -F '\t' -v k="$id" '$1 == k { print $2; exit }')"
+  fi
+  # The time of the run against broken code that this guard was recorded after.
+  if [ -n "$seen" ]; then
+    printf 'broken\t%s\n' "$seen"
   fi
   for f in "${files[@]}"; do
     h="$(hash_file "$f")" || die "cannot hash '$f'"
@@ -319,8 +358,13 @@ case "$kind" in
     echo "Say in the report that 'record.sh broken' recorded its failing run against code that you broke on purpose."
     ;;
   broken)
-    echo "Recorded the failing run of the test of $id against broken code."
-    echo "Undo the edit by hand. Then record $id with 'record.sh held', the same test files, and the same command."
+    if [ "$in_spec" -eq 1 ]; then
+      echo "Recorded the failing run of the test of $id against broken code."
+      echo "Undo the edit by hand. Then record $id with 'record.sh held', the same test files, and the same command."
+    else
+      echo "Recorded the failing run of the guarding tests against broken code."
+      echo "Undo the edit by hand. Then record the guard with 'record.sh guard', the same test files, and the same command."
+    fi
     ;;
   change)
     echo "Recorded a change to the test of $id. check.sh will show that the test changed after it was recorded."
@@ -328,6 +372,9 @@ case "$kind" in
   guard)
     if [ -n "$spec" ]; then
       echo "Recorded guard-$((guards + 1)) for the spec file. Its tests pass before the fix."
+      if [ -n "$seen" ]; then
+        echo "'record.sh broken' recorded their failing run against broken code at $seen. check.sh will show that."
+      fi
     else
       echo "Recorded the guarding tests. They pass before the change."
     fi

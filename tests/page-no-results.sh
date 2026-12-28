@@ -22,6 +22,7 @@ add_test 3 tests/three.test.sh
 red 3 tests/three.test.sh
 touch works-total
 add_guard_test total tests/total.test.sh
+see_guard_broken total tests/total.test.sh
 guard tests/total.test.sh
 touch impl-3
 assert_eq "AC-38: the guard is recorded" "0" "$guard_code"

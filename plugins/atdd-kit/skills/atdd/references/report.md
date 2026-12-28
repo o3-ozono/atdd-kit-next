@@ -12,7 +12,7 @@ Use these parts in this order. Leave out a part that has nothing to say, except 
 
 1. Result. One or two lines: the task type, the feature, and the last line of `check.sh` (`complete` or `not complete`). If no AC was verified by a test, say so here.
 2. Result for each AC. One row for each AC: the ID, the AC in a few words, the layer, and the state from `check.sh`.
-3. Guarded behavior, for a bug fix. One line for each `guard-<n>`: the behavior, its state, and either "existing test" or "added, and seen failing against code broken on purpose". If you found no behavior that the fix could break, say so.
+3. Guarded behavior, for a bug fix. One line for each `guard-<n>`: the behavior, its state, and either "existing test" or "added, and `record.sh broken` recorded its failing run against code that you broke on purpose". Write the second only for a guard whose row in the output of `check.sh` says `failed against broken code`. If you found no behavior that the fix could break, say so.
 4. The search, when a BC was checked with PBT. One line: that the properties ran once with 1,000 inputs and without the fixed seed, and whether the run found a failure.
 5. Not verified by tests. List each item with its reason:
    - each AC that is `not-verified`, with the steps for a person to verify it

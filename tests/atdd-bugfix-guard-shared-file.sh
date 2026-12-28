@@ -14,6 +14,7 @@ touch works-total
 add_test 1 tests/cart.test.sh
 red 1 tests/cart.test.sh
 add_guard_test total tests/cart.test.sh
+see_guard_broken total tests/cart.test.sh "$only_guards"
 guard tests/cart.test.sh "$only_guards"
 touch impl-1
 run_check "$spec" --all 'sh all.sh'
@@ -26,6 +27,7 @@ add_ac 1
 reset_records
 touch works-total
 add_guard_test total tests/cart.test.sh
+see_guard_broken total tests/cart.test.sh "$only_guards"
 guard tests/cart.test.sh "$only_guards"
 add_test 1 tests/cart.test.sh
 red 1 tests/cart.test.sh
