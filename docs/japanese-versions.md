@@ -20,6 +20,8 @@ This file gives the rules for writing and updating the Japanese files.
 - The labels and titles of sources, such as `[Hendrickson 2008]`.
 - Figures and their alternative text.
 - A quotation. Put its meaning in Japanese in parentheses after it.
+- The states and the results of the completion check: verified, earlier, held, not-verified, FAIL, complete, not complete.
+- The link text of a document that has no Japanese file, such as the documents in `docs/optional-skills/`.
 
 ## Style
 
@@ -52,14 +54,20 @@ This file gives the rules for writing and updating the Japanese files.
 | a test passes, a test fails | 成功する、失敗する |
 | red, held | red、held |
 | regression test, guarding test, guard | regression test |
+| a test guards a behavior, guarded behavior | 保護する、regression test で保護した動作 |
 | break the code on purpose, restore the code | コードを意図的に壊す、コードを元に戻す |
 | steps to reproduce, reproduction test | 再現手順、再現テスト |
 | completion check, completion conditions | 完了の検査、完了の条件 |
+| the check, writing check, limit of the check | 検査、文章の検査、限界 |
 | an AC that stood before the task | タスクの前からある AC |
 | property, seed, generator, shrinking | プロパティ、シード、ジェネレーター、縮小 |
 | explicit example, example-based test, empty implementation | 明示的な例、例示ベースのテスト、空の実装 |
 | optional skill, project settings, one-time question | 任意のスキル、プロジェクトの設定、1 回だけの質問 |
+| item of the settings, fall back | 設定項目、フォールバックする |
 | trial run, open point | 試行、未決の点 |
+| nearby practice, risk tier, log of decisions | 近い実践、リスクの階層、判断のログ |
+| pull request, main branch, transcript | プルリクエスト、main ブランチ、トランスクリプト |
+| Yes, No in a table | はい、いいえ |
 | translation, original, text of a sentence | 訳、原文、文面 |
 | version | バージョン |
 | Rules:, Why:, Source: | 決まり:、理由:、出典: |
