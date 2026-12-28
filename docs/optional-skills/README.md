@@ -64,4 +64,4 @@ A project that wants the atdd skill alone installs one plugin.
 
 Source: Original.
 
-[ccsettings]: https://code.claude.com/docs/en/settings-reference
+[ccsettings]: https://code.claude.com/docs/en/settings-reference "Claude Code documentation, settings reference"

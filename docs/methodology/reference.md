@@ -170,7 +170,7 @@ Tried on 2026-12-25 with Claude Code 2.1.358 and a test plugin, one run for each
 | The name of a skill with `disable-model-invocation: true` | The call returned an error. |
 | A name that no skill has | The call returned an error. |
 
-[kiro]: https://kiro.dev/docs/specs/
-[ccskills]: https://code.claude.com/docs/en/skills
-[ccperm]: https://code.claude.com/docs/en/permission-modes
-[ccsettings]: https://code.claude.com/docs/en/settings-reference
+[kiro]: https://kiro.dev/docs/specs/ "Kiro documentation, specs"
+[ccskills]: https://code.claude.com/docs/en/skills "Claude Code documentation, skills"
+[ccperm]: https://code.claude.com/docs/en/permission-modes "Claude Code documentation, permission modes"
+[ccsettings]: https://code.claude.com/docs/en/settings-reference "Claude Code documentation, settings reference"

@@ -170,7 +170,7 @@ atdd スキルはプロジェクトのルートにある `.atdd-kit/config.yml` 
 | `disable-model-invocation: true` のスキルの名前 | 呼び出しはエラーを返した。 |
 | どのスキルにも無い名前 | 呼び出しはエラーを返した。 |
 
-[kiro]: https://kiro.dev/docs/specs/
-[ccskills]: https://code.claude.com/docs/en/skills
-[ccperm]: https://code.claude.com/docs/en/permission-modes
-[ccsettings]: https://code.claude.com/docs/en/settings-reference
+[kiro]: https://kiro.dev/docs/specs/ "Kiro documentation, specs"
+[ccskills]: https://code.claude.com/docs/en/skills "Claude Code documentation, skills"
+[ccperm]: https://code.claude.com/docs/en/permission-modes "Claude Code documentation, permission modes"
+[ccsettings]: https://code.claude.com/docs/en/settings-reference "Claude Code documentation, settings reference"

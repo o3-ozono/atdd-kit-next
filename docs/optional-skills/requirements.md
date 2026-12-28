@@ -90,10 +90,10 @@ Why: The unit that the atdd skill takes is a task, so the split is made in tasks
 
 Source: Original.
 
-[talk]: https://speakerdeck.com/o3/2026-devsumi-ozono
-[spolsky]: https://www.joelonsoftware.com/2000/10/03/painless-functional-specifications-part-2-whats-a-spec/
-[shapeup]: https://basecamp.com/shapeup/1.5-chapter-06
-[eisele]: https://www.oreilly.com/radar/the-right-amount-of-spec-for-agentic-development/
-[rework]: https://rework.withgoogle.com/intl/en/guides/set-goals-with-okrs
-[ubl]: https://www.industrialempathy.com/posts/design-docs-at-google/
-[costa]: https://www.lucasfcosta.com/blog/design-docs
+[talk]: https://speakerdeck.com/o3/2026-devsumi-ozono "「なぜ「テストが通った」は AI 時代に信用できなくなったのか 〜受け入れテスト駆動開発(ATDD)にたどり着くまで〜」, slides of a talk at Developers Summit 2026 FUKUOKA, 2026-09-11"
+[spolsky]: https://www.joelonsoftware.com/2000/10/03/painless-functional-specifications-part-2-whats-a-spec/ "Joel Spolsky, Painless Functional Specifications - Part 2: What's a Spec?, 2000-10-03"
+[shapeup]: https://basecamp.com/shapeup/1.5-chapter-06 "Basecamp, Shape Up, chapter 6, Write the Pitch"
+[eisele]: https://www.oreilly.com/radar/the-right-amount-of-spec-for-agentic-development/ "Markus Eisele, The Right Amount of Spec for Agentic Development, O'Reilly Radar, 2026-07-17"
+[rework]: https://rework.withgoogle.com/intl/en/guides/set-goals-with-okrs "Google re:Work, Guides: Set goals with OKRs"
+[ubl]: https://www.industrialempathy.com/posts/design-docs-at-google/ "Malte Ubl, Design Docs at Google, 2020-07-06"
+[costa]: https://www.lucasfcosta.com/blog/design-docs "Lucas Fernandes da Costa, Design docs considered harmful, 2026-02-17"

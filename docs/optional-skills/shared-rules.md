@@ -13,4 +13,4 @@ Putting the check first in each skill keeps the atdd skill free of these decisio
 Source: Original.
 [Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents.
 
-[atlassian]: https://www.atlassian.com/agile/product-management/requirements
+[atlassian]: https://www.atlassian.com/agile/product-management/requirements "Atlassian, What is a Product Requirements Document (PRD)?"
