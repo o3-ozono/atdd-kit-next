@@ -16,6 +16,6 @@ title: "fix: "
 
 <!-- Write the behavior that you think is correct. -->
 
-## Environment
+## Versions
 
 <!-- Write the commit hash of the plugin, the version of Claude Code, and the OS. -->
