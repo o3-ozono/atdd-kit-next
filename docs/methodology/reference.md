@@ -72,9 +72,9 @@ They keep their records in `.atdd-kit/run/`, which is not committed.
 | `record.sh red` | Runs the command that runs the test of one AC. Records the AC, the command, and a hash and a copy of each test file, only when the command fails. Refuses a test file that does not hold the ID of the AC as a whole. |
 | `record.sh red`, `held`, `broken`, `change` for an AC or a BC | While `spec_page` is `artifact` or `local`, refuse the record when the page of the spec file is missing or older than the spec file, and print the command that builds it. `page.py` writes the hash of the spec file into the page for this. Where Python 3 is missing, the record goes on. |
 | `record.sh change` | Records a test again after a change that the user allowed, when the implementation exists and the test can no longer fail. Takes the ID of an AC, a BC, or a guard. |
-| `record.sh broken` | Runs the command that runs the test of one AC against code that the agent broke on purpose. Records the run only when the command fails. A command that could not run, with exit code 126 or 127, is not recorded. |
+| `record.sh broken` | Runs the command that runs the test of one AC against code that the agent broke on purpose. Records the run only when the command fails. A command that could not run, with exit code 126 or 127, is not recorded. With the word `guard` in place of the ID of an AC, it records the run for the guards of the spec file. |
 | `record.sh held` | Runs the command that runs the test of one AC whose text changed in the task. Records the test only when the command passes, the AC stood before the task with another text, `record.sh broken` recorded a run with the same command and the same test files, and the implementation is not in place: a test that was red in the task still fails, or none was recorded. |
-| `record.sh guard` | Runs the guarding tests before the change and records them only when they pass. Takes a spec file for a bug fix, and a name for a behavior-preserving change. For a spec file it refuses when every test that was red passes already, because the fix is then in place. |
+| `record.sh guard` | Runs the guarding tests before the change and records them only when they pass. Takes a spec file for a bug fix, and a name for a behavior-preserving change. For a spec file it refuses when every test that was red passes already, because the fix is then in place. For a spec file it also refuses a test file that is new or changed since the last commit, unless `record.sh broken` recorded a run for the guards with the same command and the same test files. |
 | `check.sh` | Reads the spec file and the records, runs the recorded commands and the command for all tests, and prints one state for each ID and one result: complete or not complete. |
 
 `check.sh` gives each AC one of these states.
@@ -89,7 +89,7 @@ They keep their records in `.atdd-kit/run/`, which is not committed.
 | not-verified | The AC carries a `Not verified:` line and a `Steps:` line. |
 | FAIL | Anything else: no record, a failing test, a test file that changed after it was recorded, an AC without a sentence that holds SHALL, or an ID that is used twice. |
 
-`check.sh` lists each guard of a spec file as `guard-1`, `guard-2`, and so on. A guard is verified or FAIL, by the same conditions on the command and the test files.
+`check.sh` lists each guard of a spec file as `guard-1`, `guard-2`, and so on. A guard is verified or FAIL, by the same conditions on the command and the test files. The row of a guard that was recorded after a run of `record.sh broken` says when its tests failed against broken code.
 
 Rules:
 
@@ -107,7 +107,8 @@ The check has these limits.
 |---|---|
 | The script cannot tell whether a test failed for the reason it was written to detect. | The agent reads the output of the failing test before it implements. |
 | The script cannot tell whether a test really verifies its AC. It only finds the ID in the test file. | The user reads the ACs and the report. |
-| The script cannot tell whether a guarding test detects anything, or whether the agent saw it fail. | The agent breaks the code on purpose and sees each added test fail, and the report says so. |
+| The script cannot tell which test failed in the run that `record.sh broken` recorded for the guards, or why. | `record.sh guard` records a test file that is new or changed since the last commit only when the same command passes with the same test files after that run, so the code changed in between. The agent records one guard for each behavior with an added test. |
+| The script cannot tell whether a guarding test that is unchanged since the last commit detects anything. A test that was committed during the task counts as unchanged. | The check of the task that wrote the test. The diff of the task shows a test that was committed during it. |
 | The script cannot tell why the test of a held AC failed in the run that `record.sh broken` recorded. | `record.sh held` records the AC only when the same command passes with the same test files after that run, so the code changed in between. |
 | The script cannot tell whether the fix could break a behavior that no guard names. | The report lists the guarded behavior, and the command for all tests must pass. |
 | An added line can switch off a recorded test in the same file. | The check names the file that got more lines. It does not read the lines. |
@@ -119,7 +120,7 @@ The check has these limits.
 Why: The check compares the test files with the hashes that were recorded at red, so a test that was edited during implementation does not pass unnoticed.
 The spec file outlives the task, and the records do not. An AC that an earlier task implemented cannot be red again, so the check needs another condition for it.
 An AC whose text changed can hold before the implementation, so red cannot be the only record for a test of the task.
-A run that the agent starts itself can end without running the test, and that looks like a failure. So the script runs the test against the broken code, and a held record needs that run.
+A run that the agent starts itself can end without running the test, and that looks like a failure. So the script runs the test against the broken code. A held record needs that run, and so does a guard with a test that was added in the task.
 Test rewriting is the problem that this method starts from. See [Why ATDD](rules.md#why-atdd).
 The page is where the user compares the ACs with the request before the first test. A record that is taken without a current page skips that comparison, so `record.sh` refuses it while the settings ask for a page.
 Stating the limits keeps the result from being read as more than it is.

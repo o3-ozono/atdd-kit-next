@@ -368,7 +368,7 @@ Rules:
 
 - Write the properties for each BC before the implementation. See [Check each BC with PBT](#check-each-bc-with-pbt).
 - For a bug fix, confirm that the reproduction test is red with the reported symptom before fixing.
-- For a bug fix, guard the behavior that the fix could break. Confirm before the fix that its regression tests pass. See each test that was added for it fail against code that is broken on purpose, and restore the code.
+- For a bug fix, guard the behavior that the fix could break. Confirm before the fix that its regression tests pass. For each test that was added for it, break the code of that behavior on purpose, record the failing run of the test with `record.sh broken`, and restore the code. `record.sh guard` records an added test only after that run.
 - When the text of an AC changes and its test passes before the implementation, record the AC as held. First break the code of that behavior on purpose, record the failing run of the test with `record.sh broken`, and restore the code. Do this only for an AC that stood before the task. A new AC needs red.
 - For a behavior-preserving change, confirm that the guarding tests pass before the change.
 - Make every existing test pass.
@@ -488,7 +488,7 @@ Rules:
 - If an AC has neither a test nor a reason, do not report the task as complete.
 - Report the test result for each AC.
 - List separately, with reasons, the ACs and BCs that tests did not verify. Include each BC that was not checked with PBT, with the case, and each AC whose GUI layer was not verified. For a behavior-preserving change, list the code that no test guards.
-- For a bug fix, list the guarded behavior, and say which tests were added and seen failing.
+- For a bug fix, list the guarded behavior, and say for which added tests `record.sh broken` recorded a failing run against code broken on purpose.
 - For a BC that was checked with PBT, give the search: the number of inputs, and whether it found a failure.
 - Repeat the assumptions in the report.
 - End the atdd skill with the report. Completion is decided by the test result of each AC, not by running the app and not by review comments.
