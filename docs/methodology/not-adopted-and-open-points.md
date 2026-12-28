@@ -1,5 +1,7 @@
 # What this project does not adopt, and open points
 
+[日本語](not-adopted-and-open-points.ja.md)
+
 This file belongs to the [methodology](README.md).
 
 ## What this project does not adopt
