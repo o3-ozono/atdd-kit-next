@@ -13,7 +13,8 @@ Use these parts in this order. Leave out a part that has nothing to say, except 
 1. Result. One or two lines: the task type, the feature, and the last line of `check.sh` (`complete` or `not complete`). If no AC was verified by a test, say so here.
 2. Result for each AC. One row for each AC: the ID, the AC in a few words, the layer, and the state from `check.sh`.
 3. Guarded behavior, for a bug fix. One line for each `guard-<n>`: the behavior, its state, and either "existing test" or "added, and seen failing against code broken on purpose". If you found no behavior that the fix could break, say so.
-4. Not verified by tests. List each item with its reason:
+4. The search, when a BC was checked with PBT. One line: that the properties ran once with 1,000 inputs and without the fixed seed, and whether the run found a failure.
+5. Not verified by tests. List each item with its reason:
    - each AC that is `not-verified`, with the steps for a person to verify it
    - each AC whose GUI layer was not verified, with the note that the wiring from the UI components and any logic in the UI layer are outside the check
    - each BC that is `no-record` or `not-verified`
@@ -21,8 +22,8 @@ Use these parts in this order. Leave out a part that has nothing to say, except 
    - each ID that is `held`, with the note that its test passed before the implementation and that `record.sh broken` recorded its failing run against code that you broke on purpose
    - each BC that was checked with examples and not with PBT
    - that nobody read the ACs without context, or that the text of the page was not checked, when a step of the procedure could not run
-5. Tests that changed after they were recorded. Each ID that `check.sh` marks with "red recorded N times", "changed after red", or "changed after it was recorded", the reason, and what the user answered.
-6. Assumptions. Repeat the assumptions from the spec file.
+6. Tests that changed after they were recorded. Each ID that `check.sh` marks with "red recorded N times", "changed after red", or "changed after it was recorded", the reason, and what the user answered.
+7. Assumptions. Repeat the assumptions from the spec file.
 
 For a task that is not complete, say what is missing and what would complete it.
 
