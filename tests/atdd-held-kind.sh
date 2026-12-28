@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 14-AC-1 of specs/completion-check/spec.md: when record.sh held refuses a new
+# AC-14-1 of specs/completion-check/spec.md: when record.sh held refuses a new
 # ID that carries an issue number, the message names the kind
 # of the ID, AC or BC, and not the number.
 set -u

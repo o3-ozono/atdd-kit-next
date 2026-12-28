@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 15-AC-1 of specs/skill-tests/spec.md: with events whose message is a text in
+# AC-15-1 of specs/skill-tests/spec.md: with events whose message is a text in
 # the transcript, transcript.py events, steps, and output exit with 0 and print
 # what they print for the same transcript without those events.
 set -u

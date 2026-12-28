@@ -21,27 +21,27 @@ The tests whose names start with `skill-` run the atdd skill with `claude -p` on
 
 ## Acceptance criteria
 
-### 15-AC-1
+### AC-15-1
 IF a transcript holds one or more events whose `message` is a text, THEN `transcript.py events`, `transcript.py steps`, and `transcript.py output` SHALL each exit with 0 and print what they print for the same transcript with all those events removed.
 
 Layer: E2E Test (command)
 
-### 9-AC-1
+### AC-9-1
 WHEN a skill test exits by itself, with a pass or a failure, the test SHALL remove the files of each session whose ID it got, and the folder of the project when the folder holds no file after that.
 
 Layer: E2E Test (command)
 
-### 20-AC-1
+### AC-20-1
 WHEN the output of one or more tool calls of the main agent matches the pattern, `transcript.py step-of <file> <pattern>` SHALL print the lowest number among the steps of those calls and exit with 0, whether or not the command of a call holds the text that its output matches.
 
 Layer: E2E Test (command)
 
 ## Behavior contracts
 
-### 9-BC-1 remove the files of the sessions whose IDs a skill test got
+### BC-9-1 remove the files of the sessions whose IDs a skill test got
 - Precondition: the skill test got the ID of at least one session.
 - Postcondition: no file of a session whose ID the test got is left.
 - Invariant: every file under `.claude/projects/` that is no file of a session whose ID the test got stays unchanged, and a folder of a project that still holds a file stays.
 
 Check: examples
-ACs in range: 9-AC-1
+ACs in range: AC-9-1

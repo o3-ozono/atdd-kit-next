@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 6-BC-1 of specs/completion-check/spec.md, checked with examples: record.sh
+# BC-6-1 of specs/completion-check/spec.md, checked with examples: record.sh
 # writes no record of an AC or a BC while the settings ask for a page, Python 3
 # is found, and the page is missing or older than the spec file. In every other
 # case it records under its usual conditions.

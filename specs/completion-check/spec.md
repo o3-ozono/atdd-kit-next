@@ -163,17 +163,17 @@ WHEN the request names an issue number, the atdd skill SHALL write the ID of eac
 
 Layer: E2E Test (claude -p)
 
-### 6-AC-1
+### AC-6-1
 WHILE the settings ask for a page, IF no page of the spec file exists, THEN `record.sh` SHALL record nothing for an AC or a BC, say that the page is missing, and print a command line that runs `page.py` on the spec file and leaves a current page.
 
 Layer: E2E Test (command)
 
-### 6-AC-2
+### AC-6-2
 WHILE the settings ask for a page, IF the page of the spec file is older than the spec file, THEN `record.sh` SHALL record nothing for an AC or a BC, say that the page is older than the spec file, and print a command line that runs `page.py` on the spec file and leaves a current page.
 
 Layer: E2E Test (command)
 
-### 14-AC-1
+### AC-14-1
 IF the ID that `record.sh held` gets carries an issue number and did not stand before the task, THEN `record.sh held` SHALL record nothing and print a message that holds `A new AC needs red` for an AC and `A new BC needs red` for a BC.
 
 Layer: E2E Test (command)
@@ -207,10 +207,10 @@ Check: examples
 ACs in range: AC-21, AC-22, AC-23, AC-24
 ACs out of range: AC-25
 
-### 6-BC-1 record a test for an AC or a BC
+### BC-6-1 record a test for an AC or a BC
 - Precondition: the settings ask for no page, or Python 3 is missing, or the page of the spec file is current.
 - Postcondition: `record.sh` records the test or refuses it under its usual conditions.
 - Invariant: while the settings ask for a page and Python 3 is found, `record.sh` writes no record of an AC or a BC for a spec file whose page is missing or older than the spec file.
 
 Check: examples
-ACs out of range: 6-AC-1, 6-AC-2
+ACs out of range: AC-6-1, AC-6-2
