@@ -7,4 +7,4 @@ This branch holds working files only. Do not push it and do not merge it.
 - `req.py` writes the requirements of one file.
 - `methodology/<name>/*.tr` hold the Japanese sentences of `docs/methodology/<name>.md`.
 
-State: `terms` is translated. `rules` is translated up to unit u400 of 597. The other files are not started.
+State: `terms` is committed on the public branch. `rules` is translated in full and not checked yet. The other files are not started.
