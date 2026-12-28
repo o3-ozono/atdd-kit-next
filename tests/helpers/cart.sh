@@ -73,6 +73,15 @@ held() {
   held_code=$?
 }
 
+# see_broken <n> <file>: break the behavior of step <n>, record the failing run
+# of the test of AC-<n> in a file with record.sh broken, and restore the behavior.
+see_broken() {
+  mv "impl-$1" "impl-$1.off"
+  broken_out="$(bash "$record" broken "$spec" "AC-$1" "$2" -- "sh $2" 2>&1)"
+  broken_code=$?
+  mv "impl-$1.off" "impl-$1"
+}
+
 # held_records <n>: the number of held records of AC-<n>.
 held_records() {
   cat "$proj"/.atdd-kit/run/*.records 2>/dev/null | awk -F '\t' -v id="AC-$1" '$1 == "record" && $2 == "held" && $3 == id { n++ } END { print n + 0 }'
@@ -84,8 +93,15 @@ reword() {
 }
 
 # new_reworded <name>: a project whose first task is committed with AC-1 and AC-2
-# implemented. The new task changed the text of AC-1, and its test still passes.
+# implemented. The new task changed the text of AC-1, its test still passes, and
+# the run of that test against broken code is recorded.
 new_reworded() {
+  new_reworded_unseen "$1"
+  see_broken 1 tests/one.test.sh
+}
+
+# new_reworded_unseen <name>: the same project without the run against broken code.
+new_reworded_unseen() {
   new_cart "$1"
   add_ac 1
   add_ac 2

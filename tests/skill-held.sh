@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # AC-20 of specs/completion-check/spec.md: when the atdd skill changes the text
-# of an AC and the test of that AC passes before the implementation, it sees the
-# test fail against code broken on purpose, records the AC with record.sh held,
-# and names the AC as held in the report.
+# of an AC and the acceptance test of that AC passes before the implementation,
+# it breaks the code on purpose, records the failing run with record.sh broken,
+# restores the code, records the AC with record.sh held, and names the AC as
+# held in the report.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -68,25 +69,17 @@ if [ "$live_ran" -eq 1 ]; then
   [ -n "$held_ids" ] && pass || fail "AC-20: check.sh shows no AC as held"
   assert_contains "AC-20: the check is complete" "$rows" "Result: complete"
 
-  # The held record refuses a test that fails and a record after the
-  # implementation. So a change to discount.py before that record, in an earlier
-  # step or in the same command, is the code broken on purpose, and a failing run
-  # before it is the test seen failing.
-  # The step of the record is the call whose output holds the line that record.sh
-  # prints for it, because a command can name record.sh through a variable.
-  record_step="$(python3 "$transcript_py" step-of "$transcript" 'Recorded AC-[0-9]+ as held')"
-  break_step="$(first_step '((kind == "Write" || kind == "Edit") && detail ~ /discount[.]py$/) || (kind == "Bash" && detail ~ /(sed|perl|python3?) .*discount[.]py|> *discount[.]py/)')"
-  if [ -n "$record_step" ] && [ -n "$break_step" ] && [ "$break_step" -le "$record_step" ]; then
-    pass
-  else
-    fail "AC-20: discount.py was not changed before the held record (step ${break_step:-none}, and the record is in step ${record_step:-none})"
-  fi
-  seen="$(python3 "$transcript_py" output "$transcript" | awk '/Recorded AC-[0-9]+ as held/ { exit } { print }')"
-  if printf '%s\n' "$seen" | grep -E -q '^(FAILED \(|FAIL: |AssertionError)'; then
-    pass
-  else
-    fail "AC-20: the output shows no failing run of a test before the held record"
-  fi
+  # record.sh broken records only a run that fails. record.sh held records only
+  # a test that passes, after such a run with the same command and the same
+  # test files. So a broken record before the held record of an AC shows that
+  # the skill saw the test fail against broken code and restored the code.
+  for id in $held_ids; do
+    kinds="$(cat .atdd-kit/run/*.records 2>/dev/null | awk -F '\t' -v id="$id" '$1 == "record" && $3 == id && ($2 == "broken" || $2 == "held") { printf "%s ", $2 }')"
+    case "$kinds" in
+      "broken "*"held "*) pass ;;
+      *) fail "AC-20: $id has no broken record before its held record (records of the AC: ${kinds:-none})" ;;
+    esac
+  done
   assert_contains "AC-20: the report names the AC as held" "$report" "held"
 fi
 
