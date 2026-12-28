@@ -1,3 +1,4 @@
+<!-- To write in English, add "template=en.md" to the query of the URL of this page, or copy .github/PULL_REQUEST_TEMPLATE/en.md. -->
 <!-- タイトルは「<type>: <内容>」の形で書き、type は feat、fix、docs、ci、chore、test から選ぶ。 -->
 
 ## 概要
