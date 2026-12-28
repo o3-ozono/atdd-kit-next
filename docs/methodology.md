@@ -351,14 +351,17 @@ The sample application in [Hendrickson 2008][h08] is a command-line based server
 The author's [Talk][talk] (slides 9 and 10) and [Column][column] describe acceptance tests as close to E2E Tests. They do not cover targets without a GUI or projects without a tool.
 Asking once, saving the answer, and listing what was left out are original.
 
-#### Show the ACs and continue
+#### Tell the user where the ACs are and continue
 
-- Show the ACs to the user. Put the assumptions and the ACs that will not be verified at the top.
+- Tell the user where to read the ACs before the first test: the place of the page, or the path of the spec file when the project builds no page.
+- Do not ask the agent to repeat the ACs as text in the reply.
 - Do not wait for approval. Continue to step 3.
 - Wait for an answer only in these cases: a point that cannot be decided from the request, a one-time question about a missing way to verify, about the language of the spec files, or about the place of the page, an AC that the agent asks to leave without a test, and a change to a test, an AC, or a BC after red.
 
 Why: Approval at every stage slows each task and turns into a formality.
 The user's attention goes to the points that only the user can decide.
+The user compares the ACs with the request while the agent writes the tests, so the place comes before the first test.
+An earlier rule asked for the ACs as text in the reply before the spec file. In 36 trial runs the agent never followed it, see [Trial runs of the atdd skill](#trial-runs-of-the-atdd-skill). A rule that the agent does not follow promises the user a text that does not come, so the rule was removed.
 
 Source: Original.
 [Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents.
@@ -376,7 +379,7 @@ The author's [Talk][talk] (slide 18) puts human involvement in the upstream stag
 - When the user speaks another language than the spec file, show a translation. A translation belongs to the exact text of a sentence. When the sentence changes, show the original until it is translated again.
 - When the project names a writing check, run it on the text of the page before anybody sees the page.
 - Ask once whether the page may go to a web page or stays a local file. A web page sends the text of the spec file to a service outside the project.
-- The page does not replace the ACs in the reply.
+- The page is where the user reads the ACs. The reply gives its place and does not repeat the ACs.
 
 Why: A long Markdown file is hard to read, and a wrong assumption is cheapest to fix before the implementation.
 A page with one purpose tells its reader what to do with it. A page that also shows the state of each AC after the check leaves its reader unsure what to decide with it. Completion is decided by the tests, so a second place for the results adds nothing.
@@ -552,7 +555,7 @@ The separate list of unverified ACs and BCs and the line about the search are or
 | List other paths and per-state behavior | Yes | Only for what changes | Only when the cause is there | No |
 | Assign test layers | Lowest layer, E2E Test through the GUI for main flows only | Lowest layer, E2E Test through the GUI for main flows only | Lowest layer that reproduces the bug | Confirm that guarding tests exist, add them first if not |
 | Ask once when a way to verify is missing | If missing | If missing | If missing | If missing |
-| Show the ACs without waiting | Yes | Yes | Yes | No |
+| Tell the user where the ACs are, without waiting | Yes | Yes | Yes | No |
 | Write the acceptance test first and confirm red | Yes | Yes | Red with the reported symptom | Guarding tests pass before the change |
 | Write properties for the BC first | Yes | Only the terms that change | Only when a BC was written | No |
 | Search once with random inputs | Yes | Only the terms that change | Only when a BC was written | No |
@@ -782,7 +785,7 @@ Tried on 2026-12-26 in the same way, after the guard for a bug fix was added. Th
 | Bug fix next to untested behavior (Node.js) | 1 | The agent named four behaviors, added a test for each, saw each test fail against code broken on purpose, restored the code, and recorded the guard before the fix. The report listed the four behaviors. |
 | Bug fix next to untested behavior (Python) | 1 | The same with two added tests and one existing test. The report said which was which. |
 
-Neither run wrote the ACs to the user before the spec file. See [Open points](#open-points).
+Neither run wrote the ACs to the user before the spec file.
 
 Tried on 2026-12-27 in the same way, after the page and the reader were added. The settings gave `spec_page: local` and a command as the writing check, unless the row says otherwise.
 
@@ -814,6 +817,9 @@ Since that day, tests run the skill with `claude -p` on a sample project and jud
 In the runs of these tests with the Sonnet model, the agent wrote the place of the page to the user right after `page.py` and before the first test. The instruction that brought this names the next output: after the page is built, the next output is the line with the place, and no tool call comes before it. Earlier wordings that only gave the order did not.
 In the same runs, the agent still wrote the spec file before it wrote the ACs to the user.
 
+Tried on 2026-12-28 for the rule that asked for the ACs as text in the reply before the spec file. The step was worded in 10 ways, and the skill ran 36 times with `claude -p`. In no run did a text with the ACs come before the tool call that wrote the spec file. The rule and its form were removed from the skill.
+In a project that builds no page, the agent now gives the path of the spec file before the first test. The instruction names the next output, as the one for the place of the page does. Before the change, the run of `tests/skill-spec-place.sh` wrote the spec file and the tests in one command and gave the path only in the report. After it, the run gave the path in a line between the command that wrote the spec file and the command that wrote the first test.
+
 These points were not tried: a project with a GUI, a call to a skill for E2E Tests, an AC that no test can verify, and a change to a test after red.
 
 ## What this project does not adopt
@@ -833,7 +839,6 @@ Source: Original.
 
 | Point | State |
 |---|---|
-| Showing the ACs before the first test | In the trial runs of a new feature, the agent did not write the ACs to the user before the first test, also after the instruction was reworded twice and with the Opus model. The place of the page now comes before the first test, see [Trial runs of the atdd skill](#trial-runs-of-the-atdd-skill). The same wording is not tried for the ACs yet. The assumptions were in the spec file and in the report. In one interactive session the ACs came before the spec file and the first test. The agent in that session knew about this open point, so the run does not settle it. |
 | One read of the request and the spec file by a small model, to list behavior in the request that no AC covers | Not adopted for now. |
 | How the report is presented | Plain text for now. |
 | A page for a PRD, a Design Doc, a state table, and a screen map | Decided with the skills that write them. The script takes a spec file only. |

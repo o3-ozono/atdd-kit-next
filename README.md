@@ -31,7 +31,7 @@ Call the atdd skill with a request in a Claude Code session.
 /atdd-kit:atdd Reduce the price by 10 percent when the total is 10000 yen or more
 ```
 
-The skill takes the task through the steps in "What it does". It shows the ACs and the BCs in its reply, saves them in the spec file `specs/<feature>/spec.md`, and reports the result for each AC after the completion check.
+The skill takes the task through the steps in "What it does". It saves the ACs and the BCs in the spec file `specs/<feature>/spec.md`. Before it writes the first test, it tells you where to read them: the place of the page, or the path of the spec file in a project that builds no page. After the completion check it reports the result for each AC.
 
 The skill asks about a point that is fixed for the project, such as the language of the ACs, when it first needs the answer. It saves the answer in `.atdd-kit/config.yml` and does not ask again.
 
