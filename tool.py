@@ -243,7 +243,11 @@ def link(en_dir, ja_root, names):
                 frag = "#" + heads[other][frag[1:]]
             return "](" + (other + ".ja.md" if file else "") + (frag or "") + ")"
 
-        text = re.sub(r"\]\(([\w-]+\.md)?(#[^)]+)?\)", target, text)
+        keep = f"[English]({name}.md)"  # the link to the English file stays as it is
+        text = "\n".join(
+            row if row == keep else re.sub(r"\]\(([\w-]+\.md)?(#[^)]+)?\)", target, row)
+            for row in text.split("\n")
+        )
         open(p, "w", encoding="utf-8").write(text)
         print("linked", p)
 

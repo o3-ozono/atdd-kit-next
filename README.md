@@ -8,4 +8,4 @@ This branch holds working files only. Do not push it and do not merge it.
 - `apply.py` applies reviewed changes of sentences to the `.tr` files and to the record.
 - `methodology/<name>/*.tr` hold the Japanese sentences of `docs/methodology/<name>.md`.
 
-State: `terms` and `rules` are committed on the public branch. The other five files are translated in full and not checked yet.
+State: all seven files are committed on the public branch, with the links between the Japanese files rewritten by `tool.py link`.
