@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 9-BC-1 of specs/skill-tests/spec.md, checked with examples: after a skill test
+# BC-9-1 of specs/skill-tests/spec.md, checked with examples: after a skill test
 # removed the files of the sessions whose IDs it got, no file of such a session
 # is left, every other file under the folder where Claude Code keeps sessions is
 # unchanged, and a folder of a project that still holds a file stays.

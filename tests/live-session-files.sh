@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 9-AC-1 of specs/skill-tests/spec.md: a skill test that exits by itself, with a
+# AC-9-1 of specs/skill-tests/spec.md: a skill test that exits by itself, with a
 # pass or a failure, removes the files of each session whose ID it got, and the
 # folder of the project when the folder holds no file after that.
 set -u

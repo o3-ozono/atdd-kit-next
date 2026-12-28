@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 6-AC-1 of specs/completion-check/spec.md: while the settings ask for a page
+# AC-6-1 of specs/completion-check/spec.md: while the settings ask for a page
 # and the spec file has none, record.sh records nothing for an AC or a BC and
 # prints a command line that builds the page.
 set -u

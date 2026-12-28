@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 20-AC-1 of specs/skill-tests/spec.md: transcript.py step-of prints the lowest
+# AC-20-1 of specs/skill-tests/spec.md: transcript.py step-of prints the lowest
 # number among the steps of the tool calls of the main agent whose output
 # matches the pattern, whether or not the command of the call holds the text
 # that its output matches.
