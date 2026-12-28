@@ -18,7 +18,7 @@ Read this file in step 2 before writing the spec file.
 These parts stay in English in every language, because `check.sh` and readers use them as markers:
 
 - the headings below
-- the IDs: `AC-1`, `BC-1`, and with the number of an issue in front `12-AC-1`, `12-BC-1`
+- the IDs: `AC-1`, `BC-1`, and with the number of an issue `AC-12-1`, `BC-12-1`
 - the EARS keywords: WHEN, WHILE, IF, THEN, WHERE, SHALL
 - the labels: `Layer:`, `Not verified:`, `Steps:`, `Check:`, `Precondition:`, `Postcondition:`, `Invariant:`, `ACs in range:`, `ACs out of range:`
 
@@ -77,8 +77,8 @@ Layer: Unit Test
 
 ## Rules
 
-- Start each AC with a heading that begins with its ID, such as `### AC-1` or `### 12-AC-1`. Start each BC the same way, followed by the name of the operation.
-- Use each ID once in the file. A file can hold IDs with and without an issue number: `12-AC-1`, `2-AC-1`, and `AC-1` are three different IDs.
+- Start each AC with a heading that begins with its ID, such as `### AC-1` or `### AC-12-1`. Start each BC the same way, followed by the name of the operation.
+- Use each ID once in the file. A file can hold IDs with and without an issue number: `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four different IDs.
 - Write one EARS sentence with SHALL under each AC heading.
 - Give each AC that a test verifies a `Layer:` line with `E2E Test`, `Integration Test`, or `Unit Test`. For an E2E Test, add what the test uses, such as `E2E Test (command)`. Say there when the GUI is not verified.
 - Only after the user agreed to leave an AC without a test, give that AC a `Not verified:` line with the reason and a `Steps:` line with the steps for a person to verify it. An AC needs both lines. Keep each on one line.

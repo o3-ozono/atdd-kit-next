@@ -38,10 +38,11 @@ PAGE_DIR = os.path.join(".atdd-kit", "page")
 FIELDS = "Layer|Check|Not verified|Steps|Precondition|Postcondition|Invariant"
 TERMS = ("Precondition", "Postcondition", "Invariant")
 LISTS = ("ACs in range", "ACs out of range")
-# An ID is AC-<n> or BC-<n>, with or without the number of an issue in front,
-# such as 12-AC-1. The scripts in lib.sh read an ID in the same way.
-AC_ID = r"(?:\d+-)?AC-\d+"
-ANY_ID = r"(?:\d+-)?(?:AC|BC)-\d+"
+# An ID is AC-<n> or BC-<n>, or carries the number of an issue between its
+# letters and its own number, such as AC-12-1. The scripts in lib.sh read an ID
+# in the same way.
+AC_ID = r"AC-\d+(?:-\d+)?"
+ANY_ID = r"(?:AC|BC)-\d+(?:-\d+)?"
 ARROW = " → "
 
 

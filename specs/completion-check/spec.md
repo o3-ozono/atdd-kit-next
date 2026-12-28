@@ -17,18 +17,19 @@
 - A record with `record.sh held` counts as made before the implementation when a test that was recorded as red in the task still fails at that time, or when no test was recorded as red yet.
 - The scripts do not check that the test of a held AC was seen failing. The procedure asks the agent to break the code on purpose, and the report states that the agent saw the test fail against the broken code.
 - A BC can be recorded as `held` under the same conditions as an AC.
-- An ID can carry the number of the issue that introduced it, in front: `12-AC-1` is the first AC of issue 12, and `12-BC-1` its first BC. The form without a number, such as `AC-1`, stays valid, for a task without an issue and for the IDs that stand already.
-- An ID does not change after it is given. A later task that changes the text of an AC keeps the ID, and an ID without a number gets no number later.
-- `12-AC-1`, `2-AC-1`, and `AC-1` are three different IDs.
-- The scripts do not check that the number is the number of an issue that exists.
-- A test file holds an ID when the ID stands in it as a whole: no letter, digit, or hyphen stands right before it, and no digit right after it.
+- An ID can carry the number of the issue that introduced it, between its letters and its own number: `AC-12-1` is the first AC of issue 12, and `BC-12-1` its first BC. The form without an issue number, such as `AC-1`, stays valid, for a task without an issue and for the IDs that stand already.
+- An ID does not change after it is given. A later task that changes the text of an AC keeps the ID, and an ID without an issue number gets none later.
+- `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four different IDs.
+- A name with the number of an issue in front, such as `12-AC-1`, is not an ID. A heading that starts with such a name is not the heading of an AC or a BC.
+- The scripts do not check that the issue number is the number of an issue that exists.
+- A test file holds an ID when the ID stands in it as a whole: no letter, digit, or hyphen stands right before it, and neither a digit nor a hyphen with a digit stands right after it.
 - The settings are the file `.atdd-kit/config.yml` in the project root. They ask for a page when they hold `spec_page: local` or `spec_page: artifact`. Any other value, a file without `spec_page`, and a missing file ask for no page.
 - The page of a spec file is the HTML file that `page.py` writes for it under `.atdd-kit/page/`. `page.py` writes the hash of the spec file into the page. The page is current while the spec file still has that hash. Any change to the spec file, also to a line such as `Layer:`, makes the page older than the spec file.
 - `record.sh` looks for the page only when it records a test for an AC or a BC, with `red`, `held`, or `change`.
 - `record.sh` does not check whether the user saw the page, nor in which language it was built.
 - The usual conditions of `record.sh` are the ones that apply while the settings ask for no page. For example, `record.sh red` records only a test that fails.
 - Python 3 is missing when the command `python3` is not found. The environment variable `ATDD_KIT_PYTHON` names another command to look for instead.
-- The kind of an ID is `AC` or `BC`. The number of an issue in front of an ID is no part of its kind.
+- The kind of an ID is `AC` or `BC`. The issue number of an ID is no part of its kind.
 
 ## Acceptance criteria
 
@@ -133,32 +134,32 @@ WHEN the atdd skill changes the text of an AC that stood before the task and the
 Layer: E2E Test (claude -p)
 
 ### AC-21
-WHEN the ID of an AC or a BC in the spec file has an issue number in front, such as `12-AC-1`, and a test file holds that ID, `record.sh` SHALL record the test for that ID.
+WHEN the ID of an AC or a BC in the spec file carries an issue number, such as `AC-12-1`, and a test file holds that ID, `record.sh` SHALL record the test for that ID.
 
 Layer: E2E Test (command)
 
 ### AC-22
-WHEN a test was recorded as red for an ID with an issue number in front and passes with unchanged test files, `check.sh` SHALL show that ID as `verified`.
+WHEN a test was recorded as red for an ID that carries an issue number, such as `AC-12-1`, and passes with unchanged test files, `check.sh` SHALL show that ID as `verified`.
 
 Layer: E2E Test (command)
 
 ### AC-23
-IF the test files hold the ID only as a part of another ID, such as `AC-1` inside `12-AC-1` or `2-AC-1` inside `12-AC-1`, THEN `record.sh` SHALL record nothing and say that no test file names the ID.
+IF the test files hold the ID only as a part of another ID, such as `AC-12` inside `AC-12-1` or `AC-12-1` inside `AC-12-10`, THEN `record.sh` SHALL record nothing and say that no test file names the ID.
 
 Layer: E2E Test (command)
 
 ### AC-24
-WHILE the spec file holds IDs with and without an issue number, `check.sh` SHALL show one row for each ID, each with its own state.
+WHILE the spec file holds IDs with and without an issue number, such as `AC-12-1` and `AC-1`, `check.sh` SHALL show one row for each ID, each with its own state.
 
 Layer: E2E Test (command)
 
 ### AC-25
-IF the ID given to `record.sh` is neither `AC-<n>` or `BC-<n>` nor one of these with `<issue>-` in front, THEN `record.sh` SHALL record nothing and name both forms.
+IF the ID given to `record.sh` has neither the form `AC-<n>` or `BC-<n>` nor the form `AC-<issue>-<n>` or `BC-<issue>-<n>`, as `12-AC-1` has neither, THEN `record.sh` SHALL record nothing and print an example of each of the two forms.
 
 Layer: E2E Test (command)
 
 ### AC-26
-WHEN the request names an issue number, the atdd skill SHALL write the ID of each AC and each BC that it adds with that number in front, and SHALL leave the IDs that stand in the spec file as they are.
+WHEN the request names an issue number, the atdd skill SHALL write the ID of each AC and each BC that it adds in the form `AC-<issue>-<n>` or `BC-<issue>-<n>` with that number as `<issue>`, and SHALL leave the IDs that stand in the spec file as they are.
 
 Layer: E2E Test (claude -p)
 
@@ -173,7 +174,7 @@ WHILE the settings ask for a page, IF the page of the spec file is older than th
 Layer: E2E Test (command)
 
 ### 14-AC-1
-IF the ID that `record.sh held` gets carries the number of an issue in front and did not stand before the task, THEN `record.sh held` SHALL record nothing and print a message that holds `A new AC needs red` for an AC and `A new BC needs red` for a BC.
+IF the ID that `record.sh held` gets carries an issue number and did not stand before the task, THEN `record.sh held` SHALL record nothing and print a message that holds `A new AC needs red` for an AC and `A new BC needs red` for a BC.
 
 Layer: E2E Test (command)
 
@@ -198,7 +199,7 @@ ACs in range: AC-12, AC-13, AC-14, AC-19
 ACs out of range: AC-15, AC-16, AC-17, AC-18
 
 ### BC-3 read an ID
-- Precondition: the ID is `AC-<n>` or `BC-<n>`, with or without `<issue>-` in front, where `<n>` and `<issue>` are whole numbers.
+- Precondition: the ID is `AC-<n>` or `BC-<n>`, or `AC-<issue>-<n>` or `BC-<issue>-<n>`, where `<n>` and `<issue>` are each one or more digits.
 - Postcondition: `record.sh` and `check.sh` take the whole ID, with the issue number, as one name.
 - Invariant: two IDs that differ in the issue number, in the letters, or in the number never share a record or a row.
 

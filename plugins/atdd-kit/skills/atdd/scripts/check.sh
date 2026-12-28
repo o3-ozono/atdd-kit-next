@@ -255,14 +255,14 @@ if [ -n "$guard" ]; then
   guard_rows
 else
   spec_table "$spec" > "$tmp/spec"
-  # The ID column is as wide as the longest ID, such as 123-AC-10.
+  # The ID column is as wide as the longest ID, such as AC-123-10.
   id_width="$(cut -f 1 "$tmp/spec" | awk -v w="$id_width" '{ if (length($0) > w) w = length($0) } END { print w }')"
   spec_texts "$spec" > "$tmp/texts"
   base="$(base_file_for "$key")"
   [ -f "$base" ] || base=/dev/null
   echo "Spec file: $(norm_path "$spec")"
   row "ID" "State" "Detail"
-  if ! grep -Eq '^([0-9]+-)?AC-' "$tmp/spec"; then
+  if ! grep -q '^AC-' "$tmp/spec"; then
     row "-" "FAIL" "the spec file has no AC heading such as '### AC-1'"
     problems=$((problems + 1))
   fi

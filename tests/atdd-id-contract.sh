@@ -7,7 +7,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
 . "$root/tests/helpers/cart.sh"
 
-ids="1-AC-1 11-AC-1 1-AC-11 1-BC-1 AC-1 BC-1"
+ids="AC-1-1 AC-11-1 AC-1-11 BC-1-1 AC-1 BC-1 AC-11"
 
 # Each ID has its own test file and its own step. All are red, and only the
 # step of one ID is implemented.

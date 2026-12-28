@@ -87,19 +87,21 @@ shell_quote() {
   printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
 }
 
-# An ID is AC-<n> or BC-<n>, with or without the number of an issue in front,
-# such as 12-AC-1. The whole ID is one name: 12-AC-1, 2-AC-1, and AC-1 differ.
-id_pattern='^([0-9]+-)?(AC|BC)-[0-9]+$'
+# An ID is AC-<n> or BC-<n>, or carries the number of an issue between its
+# letters and its own number, such as AC-12-1. The whole ID is one name: AC-12-1,
+# AC-2-1, AC-12, and AC-1 differ.
+id_pattern='^(AC|BC)-[0-9]+(-[0-9]+)?$'
 is_id() { [[ "$1" =~ $id_pattern ]]; }
 
 # Succeed when a file holds an ID as a whole: no letter, digit, or hyphen right
-# before it, and no digit right after it. So a file that holds only 12-AC-1 does
-# not hold AC-1 or 2-AC-1.
-holds_id() { grep -Eq "(^|[^0-9A-Za-z-])$1([^0-9]|\$)" "$2"; }
+# before it, and neither a digit nor a hyphen with a digit right after it. So a
+# file that holds only AC-12-1 does not hold AC-12, and one that holds only
+# AC-12-10 does not hold AC-12-1.
+holds_id() { grep -Eq "(^|[^0-9A-Za-z-])$1(\$|[^0-9-]|-(\$|[^0-9]))" "$2"; }
 
 # Read a spec file. The first argument selects the output, one line for each
 # AC and BC heading. See spec_table and spec_texts.
-# A heading counts when it starts with the ID, such as "### AC-1" or "### 12-AC-1".
+# A heading counts when it starts with the ID, such as "### AC-1" or "### AC-12-1".
 # Headings inside fenced code blocks do not count.
 spec_scan() {
   awk -v mode="$1" '
@@ -123,7 +125,7 @@ spec_scan() {
       flush()
       s = $0
       sub(/^#+[ \t]+/, "", s)
-      if (match(s, /^([0-9]+-)?(AC|BC)-[0-9]+/)) {
+      if (match(s, /^(AC|BC)-[0-9]+(-[0-9]+)?/)) {
         rest = substr(s, RLENGTH + 1)
         if (rest !~ /^[0-9A-Za-z_-]/) id = substr(s, 1, RLENGTH)
       }
