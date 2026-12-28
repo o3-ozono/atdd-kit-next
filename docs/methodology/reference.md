@@ -1,5 +1,7 @@
 # Reference
 
+[日本語](reference.ja.md)
+
 This file belongs to the [methodology](README.md).
 It describes the spec file, the completion check, and the project settings.
 
