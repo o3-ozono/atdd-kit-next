@@ -112,7 +112,7 @@ A property test cannot find a purpose that no AC states. The assumptions are the
 ## One reading without context
 
 You know what you meant, so you do not notice a sentence that means something else to others.
-Before you show the ACs to the user, start one subagent without the conversation, on a small and fast model, and give it only the prompt below with the text of the ACs, the BCs, and the assumptions.
+Before you write the spec file, start one subagent without the conversation, on a small and fast model, and give it only the prompt below with the text of the ACs, the BCs, and the assumptions.
 
 - Rewrite a sentence when a finding shows a second meaning. When the choice between the meanings changes what gets built and the request does not decide it, ask the user.
 - Ignore a finding that gives no second meaning.
