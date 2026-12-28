@@ -1,5 +1,7 @@
 # Rules of the atdd skill
 
+[日本語](rules.ja.md)
+
 This file belongs to the [methodology](README.md).
 Each group of rules ends with "Why" and "Source". [README.md](README.md#how-to-read-these-documents) explains both.
 
