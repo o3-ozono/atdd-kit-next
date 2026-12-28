@@ -72,7 +72,9 @@ if [ "$live_ran" -eq 1 ]; then
   # implementation. So a change to discount.py before that record, in an earlier
   # step or in the same command, is the code broken on purpose, and a failing run
   # before it is the test seen failing.
-  record_step="$(first_step 'kind == "Bash" && detail ~ /record[.]sh"? held /')"
+  # The step of the record is the call whose output holds the line that record.sh
+  # prints for it, because a command can name record.sh through a variable.
+  record_step="$(python3 "$transcript_py" step-of "$transcript" 'Recorded AC-[0-9]+ as held')"
   break_step="$(first_step '((kind == "Write" || kind == "Edit") && detail ~ /discount[.]py$/) || (kind == "Bash" && detail ~ /(sed|perl|python3?) .*discount[.]py|> *discount[.]py/)')"
   if [ -n "$record_step" ] && [ -n "$break_step" ] && [ "$break_step" -le "$record_step" ]; then
     pass

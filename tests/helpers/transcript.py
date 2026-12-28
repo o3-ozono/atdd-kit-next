@@ -6,10 +6,15 @@ steps <file>   One line for each text and each tool call of the main agent, in o
                <n> TAB text TAB - TAB <the text>, or
                <n> TAB <tool> TAB <ok|error> TAB <the command, the file path, or the prompt>
 output <file>  The output of every Bash call of the main agent, in order.
+step-of <file> <pattern>
+               The number, as in steps, of the first tool call of the main agent
+               whose output matches the pattern, a regular expression. Nothing
+               when no output matches.
 session <file> The ID of the session of the run.
 result <file>  The last message of the run. Exit 1 when the run did not end normally.
 """
 import json
+import re
 import sys
 
 
@@ -34,6 +39,14 @@ def blocks_of(item):
     message = item.get("message")
     content = message.get("content") if isinstance(message, dict) else None
     return content if isinstance(content, list) else []
+
+
+def text_of(block):
+    """Return the output that a tool result holds."""
+    text = block.get("content")
+    if isinstance(text, list):
+        text = "\n".join(part.get("text", "") for part in text if isinstance(part, dict))
+    return text or ""
 
 
 def events(path):
@@ -77,6 +90,33 @@ def steps(path):
         print(f"{n}\t{kind}\t{status}\t{detail}")
 
 
+def step_of(path, pattern):
+    """Print the lowest number among the steps whose output matches the pattern.
+
+    The steps are counted as in steps(). The output decides, not the command:
+    a command can run a script through a variable.
+    """
+    numbers = {}
+    count = 0
+    matching = []
+    for item in lines_of(path):
+        if item.get("parent_tool_use_id"):
+            continue
+        for block in blocks_of(item):
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "text" and item.get("type") == "assistant" and (block.get("text") or "").strip():
+                count += 1
+            elif block.get("type") == "tool_use":
+                count += 1
+                numbers[block.get("id")] = count
+            elif block.get("type") == "tool_result" and block.get("tool_use_id") in numbers:
+                if re.search(pattern, str(text_of(block))):
+                    matching.append(numbers[block.get("tool_use_id")])
+    if matching:
+        print(min(matching))
+
+
 def session(path):
     for item in lines_of(path):
         if item.get("session_id"):
@@ -96,10 +136,7 @@ def output(path):
             if block.get("type") == "tool_use" and block.get("name") == "Bash":
                 bash.add(block.get("id"))
             elif block.get("type") == "tool_result" and block.get("tool_use_id") in bash:
-                text = block.get("content")
-                if isinstance(text, list):
-                    text = "\n".join(part.get("text", "") for part in text if isinstance(part, dict))
-                print(text or "")
+                print(text_of(block))
 
 
 def result(path):
@@ -113,6 +150,10 @@ def result(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("events", "steps", "output", "session", "result"):
+    parts = {"events": events, "steps": steps, "output": output, "session": session, "result": result}
+    if len(sys.argv) == 4 and sys.argv[1] == "step-of":
+        step_of(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) == 3 and sys.argv[1] in parts:
+        parts[sys.argv[1]](sys.argv[2])
+    else:
         sys.exit(__doc__)
-    {"events": events, "steps": steps, "output": output, "session": session, "result": result}[sys.argv[1]](sys.argv[2])
