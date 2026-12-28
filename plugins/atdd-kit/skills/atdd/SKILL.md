@@ -33,7 +33,7 @@ The order of the work and the records of it are what make the result trustworthy
 2. After a test is recorded as red, do not edit that test, its AC, or its BC. If one must change, stop, tell the user the reason, and ask. Criteria that are edited during implementation get fitted to the code.
 3. Do not present an unverified AC as verified. A test that replaces the target itself with a mock, a test whose expected value is copied from the implementation's output, and a test that always passes are not acceptance tests.
 4. Decide completion with `check.sh`, not by reading the code and judging.
-5. Show the ACs to the user as text in your reply before you write the spec file and the first test. The spec file does not replace that text.
+5. Tell the user where to read the ACs before you write the first test: the place of the page, or the path of the spec file when the project builds no page. The user compares the ACs with the request there while you work, so a place that only comes with the report comes too late.
 6. Do not wait for approval. Ask the user only what the user alone can decide, and continue with everything else.
 7. Install nothing without asking.
 8. Give every AC an automated test. Only the user can decide to leave an AC without one, so ask before you write a `Not verified:` line. An agent that decides this alone leaves out the tests that are hard to write.
@@ -100,9 +100,8 @@ Do the parts in this order.
 2. Write the ACs and the BCs. First read `${CLAUDE_SKILL_DIR}/references/ac.md`. It gives the EARS patterns, the BC terms, the ACs for failures, and the questions that find gaps. When the request names an issue, such as `#12`, each ID that you add carries the number of the issue after its letters, such as `AC-12-1`, and the IDs that stand in the spec file stay as they are. The rules for ACs in `ac.md` say how.
 3. Assign each AC to a test layer. First read `${CLAUDE_SKILL_DIR}/references/layers.md`. It also says what to do when the project has no way to verify an AC: no GUI test tool, no test runner, no PBT library, or an AC that no test can decide.
 4. Have one reader without context read the ACs and the BCs once, and rewrite each sentence that has more than one meaning. The section "One reading without context" of `ac.md` gives the prompt.
-5. Show the ACs to the user, as described below. Do this before the tool call that writes the spec file, so that the text is in your reply and the file follows it.
-6. Write the spec file. First read `${CLAUDE_SKILL_DIR}/references/spec-file.md`. `check.sh` reads the headings and the markers of the file, so follow the format exactly.
-7. When you start a new task on the spec file, remove the records of the earlier task, from the project root.
+5. Write the spec file. First read `${CLAUDE_SKILL_DIR}/references/spec-file.md`. `check.sh` reads the headings and the markers of the file, so follow the format exactly.
+6. When you start a new task on the spec file, remove the records of the earlier task, from the project root.
 
    ```bash
    bash "${CLAUDE_SKILL_DIR}/scripts/record.sh" reset <spec-file>
@@ -110,42 +109,15 @@ Do the parts in this order.
 
    The script also writes down which ACs, BCs, and assumptions stood before the task, from those records and from the last commit. `check.sh` then does not ask for red for an AC that an earlier task implemented, and the page can mark what the task adds or changes.
    Do not do this when you resume a task that is under way: an AC whose implementation already exists cannot be recorded as red again.
-8. Unless the settings say `spec_page: none`, build the page of the spec file. First read `${CLAUDE_SKILL_DIR}/references/page.md`. Build the page in a command that writes no test. When the page is built, your next output is one line of text to the user that gives the place of the page. Do not call a tool before that line. The user compares the ACs with the request on that page while you write the tests, so a place that only comes with the report comes too late. While the settings ask for a page, `record.sh` refuses to record an AC or a BC until the page was built from the spec file as it stands, and prints the command that builds it. When you change the spec file later, build the page again.
+7. Unless the settings say `spec_page: none`, build the page of the spec file. First read `${CLAUDE_SKILL_DIR}/references/page.md`. Build the page in a command that writes no test. When the page is built, your next output is one line of text to the user that gives the place of the page. Do not call a tool before that line. The user compares the ACs with the request on that page while you write the tests, so a place that only comes with the report comes too late. While the settings ask for a page, `record.sh` refuses to record an AC or a BC until the page was built from the spec file as it stands, and prints the command that builds it. When you change the spec file later, build the page again.
+8. When the settings say `spec_page: none`, the spec file is where the user reads the ACs. Write the spec file and run `record.sh reset` in commands that write no test. When both are done, your next output is one line of text to the user that gives the path of the spec file. Do not call a tool before that line.
 
 Wait for an answer only in these cases: a point that cannot be decided from the request, a one-time question, an AC that you ask to leave without a test, and a change to a test, an AC, or a BC after red.
-
-### Show the ACs
-
-Once the ACs, the BCs, and the layers are decided, write them to the user in this form, as plain text in your reply and not inside a file or a command.
-The user reads this text while you work, to catch a wrong assumption while it is still cheap to fix. The user does not open the spec file to do that, so neither the file nor its page replaces the text.
-Then write the spec file, build its page, and continue to step 3 in the same turn, without waiting for a reply.
-
-```text
-Task type: <type>
-
-Assumptions:
-- <each point that the request does not state and that you decided yourself>
-
-ACs that I ask to leave without a test:
-- <ID>: <the reason, and what you tried>
-
-ACs:
-- AC-1 <the EARS sentence> (<layer>)
-
-BCs:
-- BC-1 <operation>: <the terms in short>
-
-Behavior that the fix must not change:
-- <behavior>: <the existing test that checks it, or "test to add">
-```
-
-Leave out a part that is empty.
-Write each ID as it will stand in the spec file, such as `AC-12-1` when the request names issue 12.
+In every other case, continue to step 3 in the same turn, without waiting for a reply.
 
 ## Step 3: Write the tests first, then implement
 
-Start this step only after the text of [Show the ACs](#show-the-acs) is in your reply.
-When the task has a page, the line with the place of the page is in your reply before this step, too.
+Start this step only after the line with the place of the page is in your reply, or the line with the path of the spec file when the project builds no page.
 Run the scripts from the project root.
 
 For a bug fix, do [Guard the behavior next to a bug](#guard-the-behavior-next-to-a-bug) after red and before the fix.

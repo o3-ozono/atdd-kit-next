@@ -23,6 +23,12 @@
 - `check.sh` prints one line for each AC and each BC with its ID and its state, such as `earlier`. Its spec file is `specs/completion-check/spec.md`.
 
 - An ID can carry an issue number, such as `AC-12-1`. `specs/completion-check/spec.md` gives the two forms of an ID.
+- The reply is every text that the skill writes to the user during the run, also the texts between its tool calls. The content of a file, the text of a command, and a prompt for a subagent are not part of the reply.
+- The skill tells the user something when a text of its reply holds it.
+- The path of the spec file is its path from the project root, such as `specs/stock/spec.md`.
+- A tool call writes the spec file when it creates the file or changes its content. A tool call writes a test when it creates a test file or changes its content.
+- The skill is not asked to repeat the ACs in its reply. The page shows them, or the spec file where the project builds no page.
+- `tests/skill-spec-place.sh` runs the skill once on a project whose settings say `spec_page: none`. It checks that a text of the reply holds the path of the spec file of the run, after the first tool call that writes the spec file and before the first tool call that writes a test.
 
 ## Acceptance criteria
 
@@ -163,6 +169,11 @@ Layer: E2E Test (claude -p)
 
 ### AC-31
 WHILE `spec_page` is `artifact` or `local`, WHEN the skill has built the page, the skill SHALL tell the user where the page is before it writes the first test.
+
+Layer: E2E Test (claude -p)
+
+### AC-34-1
+WHILE `spec_page` is `none`, WHEN the skill has written the spec file, the skill SHALL tell the user the path of the spec file before it writes the first test.
 
 Layer: E2E Test (claude -p)
 
