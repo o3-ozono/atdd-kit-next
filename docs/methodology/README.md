@@ -1,5 +1,7 @@
 # Methodology
 
+[日本語](README.ja.md)
+
 The documents in this folder define how the skills in this repository work and where each rule comes from.
 The center is the atdd skill, which runs acceptance test-driven development (ATDD) for one task.
 The skills around it (requirements, design, UI and state, running the app, review) are optional.
