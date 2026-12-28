@@ -20,6 +20,7 @@ new_bug two-guards
 guard tests/total.test.sh
 touch works-remove
 add_guard_test remove tests/remove.test.sh
+see_guard_broken remove tests/remove.test.sh
 guard tests/remove.test.sh
 touch impl-1
 run_check "$spec" --all 'sh all.sh'

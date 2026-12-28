@@ -82,6 +82,17 @@ page_hash() {
   sed -n 's/.*<meta name="atdd-kit:spec-hash" content="\([0-9a-f]*\)">.*/\1/p' "$1" | head -n 1
 }
 
+# Succeed when the last commit holds a file with the same content as the file
+# has now. A file that Git does not track, a file with a change that is not
+# committed, and every file of a project without a commit are not in the last
+# commit.
+in_last_commit() {
+  local p
+  p="$(norm_path "$1")"
+  git cat-file -e "HEAD:./$p" 2>/dev/null || return 1
+  git diff --quiet HEAD -- "$p" 2>/dev/null
+}
+
 # Print an argument in single quotes for a command line that a shell can run.
 shell_quote() {
   printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"

@@ -10,6 +10,8 @@
 #   - the spec file gives a reason and steps under the AC (Not verified: / Steps:)
 # Each AC must also hold a sentence with SHALL, and each ID must appear once.
 # Each guard of the spec file must pass now with unchanged test files, in the same sense.
+# The row of a guard says when its tests failed against broken code before the
+# guard was recorded: record.sh broken recorded that run.
 # The command for all tests must pass as well.
 # With --guard, the conditions of a behavior-preserving change are checked instead:
 # the guarding tests were recorded as passing, pass now, and have not changed.
@@ -160,10 +162,11 @@ recorded_cmd() {
 
 # Print one row for each guard in $tmp/guards.
 guard_rows() {
-  local g cmd changes detail
+  local g cmd changes detail seen
   while read -r g <&3; do
     cmd="$(recorded_cmd G "$g")"
     changes="$(awk -F '\t' -v k="$g" '$1 == "K" && $2 == k { print $3 }' "$tmp/rec")"
+    seen="$(awk -F '\t' -v k="$g" '$1 == "B" && $2 == k { print $3 }' "$tmp/rec")"
     run_cached "$cmd"
     compare_files H "$g"
     if [ "$RC" -ne 0 ]; then
@@ -176,7 +179,9 @@ guard_rows() {
       detail="test files unchanged"
       [ -z "$GREW" ] || detail="lines were added to $GREW for another ID"
       [ "$changes" -eq 0 ] || detail="$detail; changed after it was recorded"
-      row "guard-$g" "verified" "passed before the change, passes now, $detail: $cmd"
+      [ -z "$seen" ] || detail="failed against broken code at $seen, passed before the change, passes now, $detail"
+      [ -n "$seen" ] || detail="passed before the change, passes now, $detail"
+      row "guard-$g" "verified" "$detail: $cmd"
     fi
   done 3< "$tmp/guards"
 }
@@ -187,12 +192,15 @@ guard_rows() {
 #   F <ID> <hash> <path>       files of the latest record
 #   G <n> <command>            one guard, with the command of its latest record
 #   K <n> <change count>       approved changes to that guard
+#   B <n> <time>               the run against broken code that the guard was
+#                              recorded after, when record.sh guard found one
 #   H <n> <hash> <path>        files of the latest record of that guard
 rf="$(record_file_for "$key")"
 if [ -f "$rf" ]; then
   awk -F '\t' '
-    $1 == "record" { kind = $2; id = $3; time = $4; cmd = ""; files = ""; open = 1; next }
+    $1 == "record" { kind = $2; id = $3; time = $4; cmd = ""; files = ""; ran = ""; open = 1; next }
     open && $1 == "cmd" { cmd = substr($0, 5); next }
+    open && $1 == "broken" { ran = $2; next }
     open && $1 == "file" { files = files $2 "\t" $3 "\n"; next }
     open && $1 == "end" {
       open = 0
@@ -200,6 +208,7 @@ if [ -f "$rf" ]; then
         g++
         gcmd[g] = cmd
         gfiles[g] = files
+        gran[g] = ran
         next
       }
       if (kind != "red" && kind != "change" && kind != "held") next
@@ -228,6 +237,7 @@ if [ -f "$rf" ]; then
       for (j = 1; j <= g; j++) {
         printf "G\t%d\t%s\n", j, gcmd[j]
         printf "K\t%d\t%d\n", j, gchange[j]
+        if (gran[j] != "") printf "B\t%d\t%s\n", j, gran[j]
         n = split(gfiles[j], lines, "\n")
         for (i = 1; i < n; i++) printf "H\t%d\t%s\n", j, lines[i]
       }

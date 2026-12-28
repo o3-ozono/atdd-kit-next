@@ -10,12 +10,19 @@
 - Lines that were added to a recorded test file are accepted only when they were there when another AC, BC, or guard was recorded. A recorded line that was changed or removed still fails the check.
 - A guard holds tests of behavior that works before a bug fix and must still work after it. The scripts take an argument of `record.sh guard` that holds a slash as a spec file, and any other argument as the name of a behavior-preserving change.
 - A guard counts as recorded before the fix when a test that was recorded as red still fails at that time, or when no test was recorded as red yet.
-- The scripts do not check that a guarding test was seen failing. The procedure asks for it and the report states it.
+- A test file is in the last commit when Git finds the file in the last commit with the same content as the file has now. A file that Git does not track, a file with a change that is not committed, and every file of a project without a commit are not in the last commit.
+- A guarding test counts as added in the task when a test file of its guard is not in the last commit. The scripts cannot tell which lines of a changed test file hold the guarding test, so this also holds when the guarding test stood before the task and the task added another test to its file.
+- The scripts read the last commit at the time of `record.sh guard`. A test file that was committed during the task is in the last commit.
+- `record.sh broken` takes the word `guard` in place of an ID. The run then belongs to the guards of the spec file and has no number, because a guard gets its number when `record.sh guard` records it.
+- `record.sh guard` looks for the run that `record.sh broken` recorded only after it saw that the command passes and after the condition of AC-6. When one of those two refuses the record, `record.sh guard` prints the message of that one.
+- A guard with a name, which `record.sh guard` records for a behavior-preserving change, needs no run of `record.sh broken`.
+- `check.sh` says that the tests of a guard failed against broken code whenever `record.sh guard` found the run of `record.sh broken`, also for a guard whose test files are all in the last commit.
+- After `record.sh change` recorded a change to a guarding test that the user approved, the row of the guard still says that its tests failed against broken code. That run belongs to the test as it was before the change.
 - The tests of the skill run it with `claude -p` on a sample project and judge the files and the transcript of the run. Without the `claude` command they print SKIP and pass. They reuse the verdict of the last run while the plugin, the test, and the model are unchanged.
 - An AC whose implementation existed before its test gets its red record from a run against code that is broken on purpose.
 - An AC whose test passes before the implementation is recorded as `held`, and `check.sh` shows it with that state. This is possible only when the AC stood before the task and the task changed its text. A new AC always needs red, because nothing else shows that its test can fail.
 - A record with `record.sh held` counts as made before the implementation when a test that was recorded as red in the task still fails at that time, or when no test was recorded as red yet.
-- `record.sh broken` records a run of a test that fails against code that the agent broke on purpose. The scripts cannot tell why the test fails. `record.sh held` takes the recorded run as the sign that the test can fail: the same command passes later with the same test files, so the code changed in between.
+- `record.sh broken` records a run of a test that fails against code that the agent broke on purpose. The scripts cannot tell why the test fails. `record.sh held` and `record.sh guard` take the recorded run as the sign that the test can fail: the same command passes later with the same test files, so the code changed in between.
 - A command passes when it exits with 0. A command could not run when it exits with 126 or 127. A command fails when it exits with any other code.
 - Two calls of `record.sh` have the same command when the command is the same string in both. They have the same test files when they name the same paths and each file has the same content in both calls. The order of the paths does not count.
 - `record.sh held` looks for the run that `record.sh broken` recorded after the conditions of AC-15 to AC-18. When one of those conditions refuses the record, `record.sh held` prints the message of that condition.
@@ -82,7 +89,7 @@ WHEN the atdd skill fixes a bug and the fix could break a behavior that works no
 Layer: E2E Test (claude -p)
 
 ### AC-10
-WHEN the atdd skill adds a guarding test, the skill SHALL see that test fail against code that is broken on purpose and list the guarded behavior in the report.
+WHEN the atdd skill adds a guarding test, the skill SHALL break the code on purpose, record the failing run of that test with `record.sh broken`, restore the code, record the guard with `record.sh guard`, and list the guarded behavior in the report.
 
 Layer: E2E Test (claude -p)
 
@@ -201,16 +208,48 @@ IF an AC stood before the task, the task changed its text, the command of its te
 
 Layer: E2E Test (command)
 
+### AC-32-1
+WHEN `record.sh broken` gets the word `guard` in place of an ID and the command that it gets fails, `record.sh broken` SHALL record the run for the guards of the spec file and print a message that contains the text `record.sh guard`.
+
+Layer: E2E Test (command)
+
+### AC-32-2
+IF `record.sh broken` gets the word `guard` in place of an ID and the command that it gets passes, THEN `record.sh broken` SHALL record nothing and say that the test does not fail against the broken code.
+
+Layer: E2E Test (command)
+
+### AC-32-3
+IF `record.sh broken` gets the word `guard` in place of an ID and the command that it gets could not run, THEN `record.sh broken` SHALL record nothing and say that the command could not run.
+
+Layer: E2E Test (command)
+
+### AC-32-4
+WHEN a test file that `record.sh guard` gets for a spec file is not in the last commit, `record.sh broken` recorded a run for the guards of that spec file with the same command and the same test files, and the command passes before the fix, `record.sh guard` SHALL record the guard.
+
+Layer: E2E Test (command)
+
+### AC-32-5
+IF a test file that `record.sh guard` gets for a spec file is not in the last commit, the command passes before the fix, and `record.sh broken` recorded no run for the guards of that spec file with the same command and the same test files, THEN `record.sh guard` SHALL record nothing, name each test file that is not in the last commit, and print a message that contains the text `record.sh broken`.
+
+Layer: E2E Test (command)
+
+### AC-32-6
+WHEN `record.sh guard` recorded a guard for a spec file after `record.sh broken` had recorded a run for the guards of that spec file with the same command and the same test files, `check.sh` SHALL say in the row of that guard that its tests failed against broken code.
+
+Layer: E2E Test (command)
+
 ## Behavior contracts
 
 ### BC-1 record a guard for a spec file
-- Precondition: the command passes, and a test that was recorded as red still fails or none was recorded.
+- Precondition: the command passes, a test that was recorded as red still fails or none was recorded, and either every test file is in the last commit or `record.sh broken` recorded a run for the guards of the spec file with the same command and the same test files.
 - Postcondition: `check.sh` lists one more guard for the spec file.
 - Invariant: after a guarding test was added and recorded, each AC that was `verified` is still `verified`, and no AC without a red record is `verified`.
+- Invariant: for a spec file, `record.sh guard` never records a guard with a test file that is not in the last commit unless `record.sh broken` recorded a run for the guards of that spec file with the same command and the same test files.
+- Invariant: `check.sh` never says that the tests of a guard failed against broken code unless `record.sh guard` found such a run when it recorded the guard.
 
 Check: examples
-ACs in range: AC-4, AC-5, AC-7
-ACs out of range: AC-6
+ACs in range: AC-4, AC-5, AC-7, AC-32-4, AC-32-6
+ACs out of range: AC-6, AC-32-5
 
 ### BC-2 record an AC as held
 - Precondition: the AC stood before the task with another text, `record.sh broken` recorded a run for the AC with the same command and the same test files, the command passes, and a test that was recorded as red in the task still fails or none was recorded.

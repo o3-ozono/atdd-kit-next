@@ -28,6 +28,7 @@ add_ac 1
 reset_records
 touch works-total
 add_guard_test total tests/total.test.sh
+see_guard_broken total tests/total.test.sh
 guard tests/total.test.sh
 assert_eq "first: exit code" 0 "$guard_code"
 
