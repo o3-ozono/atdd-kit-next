@@ -18,6 +18,12 @@ The tests whose names start with `skill-` run the atdd skill with `claude -p` on
 - A skill test that reuses the verdict of its last run, or that prints SKIP, runs no session.
 - When a skill test gets no ID of a session from the output of a run of `claude -p`, for example because the run was stopped, the files of that run stay and the skill test cannot find them. The skill test does not look for them.
 - Whether a skill test that a signal stops removes the files of its sessions is not decided.
+- A skill test exits by itself when it reaches its end, with a pass or a failure. A skill test that a signal stops does not exit by itself.
+- `tests/helpers/live.sh` is the helper that a skill test uses to run `claude -p`. It stops a run that takes longer than `ATDD_TEST_TIMEOUT` seconds (default: 600). For that it starts a `sleep` of that many seconds beside each run.
+- A process of a skill test is a process that the test file or `tests/helpers/live.sh` starts itself: each run of `claude -p`, and the processes that stop a run after the time limit, such as the `sleep`. A process that `claude` starts is no process of the skill test.
+- A skill test leaves a process running when the process still runs after the skill test has exited.
+- `tests/live-no-process.sh` runs a skill test in a process group of its own, with a command in place of `claude` that starts no process and ends at once, and with `ATDD_TEST_TIMEOUT` set to 60. Right after the skill test exits, it lists the processes of that process group. Each process that it lists is a process of the skill test.
+- After the change for AC-31-1, a run of `claude -p` that takes longer than `ATDD_TEST_TIMEOUT` seconds is still stopped, and the skill test still fails. `tests/live-timeout.sh` checks this.
 
 ## Acceptance criteria
 
@@ -33,6 +39,11 @@ Layer: E2E Test (command)
 
 ### AC-20-1
 WHEN the output of one or more tool calls of the main agent matches the pattern, `transcript.py step-of <file> <pattern>` SHALL print the lowest number among the steps of those calls and exit with 0, whether or not the command of a call holds the text that its output matches.
+
+Layer: E2E Test (command)
+
+### AC-31-1
+WHEN a skill test exits by itself, with a pass or a failure, the skill test SHALL leave none of its processes running.
 
 Layer: E2E Test (command)
 
