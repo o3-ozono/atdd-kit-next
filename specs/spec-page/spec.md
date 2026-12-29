@@ -29,6 +29,9 @@
 - A tool call writes the spec file when it creates the file or changes its content. A tool call writes a test when it creates a test file or changes its content.
 - The skill is not asked to repeat the ACs in its reply. The page shows them, or the spec file where the project builds no page.
 - `tests/skill-spec-place.sh` runs the skill once on a project whose settings say `spec_page: none`. It checks that a text of the reply holds the path of the spec file of the run, after the first tool call that writes the spec file and before the first tool call that writes a test.
+- `page.py` names the files that it writes from the path of the spec file, and the page shows that path.
+- The path of a file relative to the current folder names the file from the current folder. It starts with `../` when the file is outside the current folder.
+- An absolute path may name a file inside the current folder without starting with the value of `$PWD`, because the current folder may be reached through a symbolic link. The scripts compare the folders after they resolve the symbolic links.
 
 ## Acceptance criteria
 
@@ -217,6 +220,11 @@ WHEN the spec file holds ACs and BCs whose IDs carry an issue number, such as `A
 
 Layer: E2E Test (command)
 
+### AC-50-3
+WHEN `page.py` gets a spec file as an absolute path, `page.py` SHALL write the files that it writes for the path of the spec file relative to the current folder, with the same names and the same content.
+
+Layer: E2E Test (command)
+
 ## Behavior contracts
 
 ### BC-1 build the page of a spec file
@@ -228,5 +236,5 @@ Layer: E2E Test (command)
 - Invariant: the page shows no state of `check.sh` for an AC or a BC.
 
 Check: examples
-ACs in range: AC-1, AC-2, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-24, AC-25, AC-26, AC-28, AC-29, AC-32, AC-33, AC-34, AC-35, AC-37, AC-38, AC-39
+ACs in range: AC-1, AC-2, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23, AC-24, AC-25, AC-26, AC-28, AC-29, AC-32, AC-33, AC-34, AC-35, AC-37, AC-38, AC-39, AC-50-3
 ACs out of range: AC-5, AC-27

@@ -42,6 +42,9 @@
 - The kind of an ID is `AC` or `BC`. The issue number of an ID is no part of its kind.
 - The folder for temporary files is the folder in which the command `mktemp` creates a file or a folder when it gets no path.
 - An entry directly in a folder is a file or a folder whose parent is that folder. What the test command that the caller passes to `record.sh` creates, or what a process that this command starts creates, is not created by `record.sh`.
+- `record.sh` keeps the records of a spec file in one file in the folder `.atdd-kit/run/`, the record file. The name of the record file comes from the path of the spec file.
+- The path of a file relative to the current folder names the file from the current folder. It starts with `../` when the file is outside the current folder.
+- An absolute path may name a file inside the current folder without starting with the value of `$PWD`, because the current folder may be reached through a symbolic link. The scripts compare the folders after they resolve the symbolic links.
 
 ## Acceptance criteria
 
@@ -247,6 +250,16 @@ Layer: E2E Test (command)
 
 ### AC-48-3
 IF each call of the command `mktemp` fails while `record.sh` runs as `record.sh red`, `record.sh broken`, `record.sh held`, `record.sh guard`, or `record.sh change`, THEN `record.sh` SHALL run no test command, SHALL record nothing, and SHALL exit with a code other than 0.
+
+Layer: E2E Test (command)
+
+### AC-50-1
+WHEN `record.sh` or `check.sh` gets a spec file as an absolute path, the script SHALL read and write the records of the spec file in the same record file as when it gets the path of that spec file relative to the current folder.
+
+Layer: E2E Test (command)
+
+### AC-50-2
+WHEN `record.sh` gets a test file as an absolute path, `record.sh` SHALL write the path of the test file relative to the current folder into the record.
 
 Layer: E2E Test (command)
 
