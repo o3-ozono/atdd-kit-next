@@ -8,11 +8,33 @@ A coding agent that writes tests after it has seen the implementation tends to w
 
 ## What it does
 
-- Classifies the task as a new feature, a behavior change, a bug fix, or a behavior-preserving change, and sets how many ACs to write for that type.
-- Writes each AC in EARS, a fixed sentence pattern such as "WHEN a condition, the system SHALL respond", and writes the preconditions, postconditions, and invariants of an operation as a behavior contract (BC).
-- Writes the acceptance test of each AC first, and records that the test fails before implementing.
-- Decides completion with the script `check.sh`, from the records and the test results.
-- Saves the ACs and the BCs in a spec file and builds a page from it, so that the user can compare them with the request before the implementation.
+The atdd skill takes one task through four steps. The figure shows the four steps, what each step leaves behind, and when the skill waits for an answer from the user.
+
+![The four steps, what each one leaves behind, and when it waits for an answer](docs/methodology/figures/steps.svg)
+
+### 1. Classify the task
+
+The skill classifies the task as a new feature, a behavior change, a bug fix, or a behavior-preserving change, and sets how many ACs to write for that type.
+
+![How the behavior changes in each of the four task types](docs/methodology/figures/task-types.svg)
+
+### 2. Write the ACs and the BCs
+
+The skill writes each AC in EARS, a fixed sentence pattern such as "WHEN a condition, the system SHALL respond". For an operation such as adding an item to a cart, it writes the preconditions, postconditions, and invariants as a behavior contract (BC). An AC says what happens in one situation. A BC says what holds in every situation that meets its preconditions.
+
+![The range of a BC with the situations of AC-1 and AC-2 inside it and AC-3 outside it](docs/methodology/figures/ac-bc.svg)
+
+The skill saves the ACs and the BCs in a spec file and builds a page from it, so that the user can compare them with the request before the implementation.
+
+### 3. Write the tests first, then implement
+
+The skill writes the acceptance test of each AC first, and records that the test fails before implementing. While it implements, it repeats a loop of writing a Unit Test, seeing it fail, and implementing, until the acceptance test passes.
+
+![The outer loop for each AC and the inner loop for each part](docs/methodology/figures/double-loop.svg)
+
+### 4. Check completion and report
+
+The script `check.sh` decides completion from the records of step 3 and the current test results. After the completion check, the skill reports the result for each AC.
 
 ## Install
 
