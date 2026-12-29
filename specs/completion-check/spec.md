@@ -2,10 +2,10 @@
 
 `record.sh` records test results, and `check.sh` decides from the records and the spec file whether a task is complete.
 
-## Assumptions
+## Definitions
 
 - An AC belongs to an earlier task when the last commit before the task holds it with the same text, or when it was recorded as red in the records that `record.sh reset` removes.
-- `record.sh reset` writes down what stood before the task: the ACs, the BCs, and the assumptions of the spec file in the last commit, and the ACs and the BCs that earlier tasks recorded and that are not committed. An AC or a BC that an earlier task recorded is not committed while the last commit does not hold it with the same ID and the same text.
+- `record.sh reset` writes down what stood before the task: the ACs and the BCs of the spec file in the last commit, and the ACs and the BCs that earlier tasks recorded and that are not committed. An AC or a BC that an earlier task recorded is not committed while the last commit does not hold it with the same ID and the same text.
 - `record.sh reset` keeps an AC or a BC of an earlier task that is not committed across later calls only while the spec file holds its ID. The ACs and the BCs in the records that the call itself removes are kept whatever the spec file holds: when the task before was not committed and the current task removes one of its ACs, the page of the current task shows that AC as removed.
 - An AC of an earlier task gets the state `earlier`, not `verified`, because the current task did not see it red. It counts only when the command for all tests passes.
 - An AC whose text changed belongs to the current task and needs a red record.
@@ -20,7 +20,6 @@
 - A guard with a name, which `record.sh guard` records for a behavior-preserving change, needs no run of `record.sh broken`.
 - `check.sh` says that the tests of a guard failed against broken code whenever `record.sh guard` found the run of `record.sh broken`, also for a guard whose test files are all in the last commit.
 - After `record.sh change` recorded a change to a guarding test that the user approved, the row of the guard still says that its tests failed against broken code. That run belongs to the test as it was before the change.
-- The tests of the skill run it with `claude -p` on a sample project and judge the files and the transcript of the run. Without the `claude` command they print SKIP and pass. They reuse the verdict of the last run while the plugin, the test, and the model are unchanged.
 - An AC whose implementation existed before its test gets its red record from a run against code that is broken on purpose.
 - An AC whose test passes before the implementation is recorded as `held`, and `check.sh` shows it with that state. This is possible only when the AC stood before the task and the task changed its text. A new AC always needs red, because nothing else shows that its test can fail.
 - A record with `record.sh held` counts as made before the implementation when a test that was recorded as red in the task still fails at that time, or when no test was recorded as red yet.
@@ -33,12 +32,10 @@
 - An ID does not change after it is given. A later task that changes the text of an AC keeps the ID, and an ID without an issue number gets none later.
 - `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four different IDs.
 - A name with the number of an issue in front, such as `12-AC-1`, is not an ID. A heading that starts with such a name is not the heading of an AC or a BC.
-- The scripts do not check that the issue number is the number of an issue that exists.
 - A test file holds an ID when the ID stands in it as a whole: no letter, digit, or hyphen stands right before it, and neither a digit nor a hyphen with a digit stands right after it.
 - The settings are the file `.atdd-kit/config.yml` in the project root. They ask for a page when they hold `spec_page: local` or `spec_page: artifact`. Any other value, a file without `spec_page`, and a missing file ask for no page.
 - The page of a spec file is the HTML file that `page.py` writes for it under `.atdd-kit/page/`. `page.py` writes the hash of the spec file into the page. The page is current while the spec file still has that hash. Any change to the spec file, also to a line such as `Layer:`, makes the page older than the spec file.
 - `record.sh` looks for the page only when it records a test for an AC or a BC, with `red`, `held`, `broken`, or `change`.
-- `record.sh` does not check whether the user saw the page, nor in which language it was built.
 - The usual conditions of `record.sh` are the ones that apply while the settings ask for no page. For example, `record.sh red` records only a test that fails.
 - Python 3 is missing when the command `python3` is not found. The environment variable `ATDD_KIT_PYTHON` names another command to look for instead.
 - The kind of an ID is `AC` or `BC`. The issue number of an ID is no part of its kind.

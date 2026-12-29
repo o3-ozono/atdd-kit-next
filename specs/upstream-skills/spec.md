@@ -5,7 +5,7 @@ The prd skill decides whether a request needs a PRD, interviews the user, and wr
 The design skill decides whether a task needs a Design Doc or an ADR, and writes them.
 The rules of both skills are in `docs/optional-skills/`.
 
-## Assumptions
+## Definitions
 
 - The prd skill is the skill `prd` of the plugin `atdd-kit-upstream`, and the design skill is the skill `design` of that plugin. A user runs them as `/atdd-kit-upstream:prd <request>` and `/atdd-kit-upstream:design <request>`.
 - A turn starts with a message of the user and ends with the reply of the skill. The reply is the last text that the skill writes in the turn. The first turn starts with the command that runs the skill.
@@ -20,11 +20,8 @@ The rules of both skills are in `docs/optional-skills/`.
 - The PRD of a feature is the file `prd.md` in the feature folder. The Design Doc of a task is the file `design-doc.md` in the feature folder.
 - The five items of a PRD are the headings `## Problem`, `## Goal`, `## Non-goals`, `## What must not happen`, and `## Open points`. The five items of a Design Doc are the headings `## Background`, `## Goals and non-goals`, `## Design`, `## Alternatives`, and `## Open points`. The four items of an ADR are the headings `## Status`, `## Context`, `## Decision`, and `## Consequences`. These headings stay in English in every language.
 - The status of an ADR is one of the words `Proposed`, `Accepted`, and `Superseded`, in English in every language.
-- An ADR is a Markdown file whose name is a number, a hyphen, and a short title, such as `0002-round-half-up.md`. When exactly one folder of the project holds ADRs, the ADR folder is that folder. When no folder of the project holds an ADR, the ADR folder is `docs/adr/`. When two or more folders hold ADRs, the design skill asks the user which one to use, and no AC covers this.
-- When the answer to question 3 for a design record alone is yes and the task holds two or more decisions, the design skill writes a Design Doc and no ADR, and no AC covers this.
+- An ADR is a Markdown file whose name is a number, a hyphen, and a short title, such as `0002-round-half-up.md`. When exactly one folder of the project holds ADRs, the ADR folder is that folder. When no folder of the project holds an ADR, the ADR folder is `docs/adr/`.
 - `spec_language` in `.atdd-kit/config.yml` gives the language of the sentences under the headings of a PRD, a Design Doc, and an ADR. Without the setting, the skills write in the language of the request, ask nothing about the language, and save no setting.
-- The test of AC-43-1 reads the files of the repository and runs no skill.
-- The text of the skills also gives these rules of `docs/optional-skills/`, and no AC covers them: ask one point only when a request needs no PRD and leaves that point open, use the words of the user, present no finished list of candidates, ask once who needs the feature most when the user says it is for everyone, record a change of the problem, the goal, or a non-goal with its reason and its date, rewrite the PRD of a feature that already has one, write no list of features and no user stories, give each rejected option with the reason it lost, and keep no log of decisions.
 
 ## Acceptance criteria
 
