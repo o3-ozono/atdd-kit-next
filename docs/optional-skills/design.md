@@ -11,6 +11,7 @@ This file belongs to the [optional skills](README.md).
 | 3. Are there two or more realistic options, and does the choice change the design of other parts? | If only this question is yes and there is one decision, write an ADR only. |
 
 If the answer to all three is no, write nothing.
+What to write when only question 3 is yes and the task holds two or more decisions is an [open point](open-points.md).
 
 Why: Most tasks need no design record, and a required Design Doc for a small change is waste.
 The three questions pick out the cases where a later reader will need the reasoning.
@@ -41,7 +42,7 @@ This project leaves out the section on cross-cutting concerns and adds open poin
 | Item | Content |
 |---|---|
 | Title | A short name for the decision. |
-| Status | Such as proposed, accepted, or superseded. |
+| Status | One of `Proposed`, `Accepted`, and `Superseded`. |
 | Context | The forces at play. The options that were compared go here. |
 | Decision | The one decision that was made. |
 | Consequences | What becomes easier and what becomes harder. |
@@ -55,21 +56,28 @@ Why: The Design Doc is deleted when the task ends, so the decisions and reasons 
 
 Source: External for the format. [Nygard 2011][nygard] defines the five items and writes that each record describes "a single decision".
 Nygard puts the status after the decision. The order here, with the status second, is the order of the headings in the template of [adr-tools][adrtools].
+Nygard lets a later ADR mark an earlier one as "deprecated" or "superseded". Using superseded alone is original, so that one word names one state.
 External parts for using both: the [GitLab handbook][gitlab] recommends adding ADRs as subpages and linking them from a decision section of the design document.
 
 ## Where design records live and how long
 
 | Record | Place | Lifetime |
 |---|---|---|
-| ADR | One folder for the project, numbered in sequence. Do not reuse a number. | Keep it and do not rewrite it. To reverse a decision, write a new ADR and mark the old one as superseded, with a link. |
-| Design Doc | A working file for the task. No number. | Delete it in the commit that completes the task. State at the top that it is a working file. The Git history keeps it. |
+| ADR | One folder for the project, numbered in sequence. Do not reuse a number. Name the file `<number>-<short-title>.md`, such as `0001-round-half-up.md`. | Keep it and do not rewrite it. To reverse a decision, write a new ADR and mark the old one as superseded, with a link. |
+| Design Doc | The file `design-doc.md` in the folder of the feature. A working file for the task. No number. | Delete it in the commit that completes the task. State at the top that it is a working file. The Git history keeps it. |
 
 If the project already has a place for these records, follow the project.
+
+- When no folder of the project holds an ADR, use `docs/adr/`.
+- When two or more folders hold ADRs, ask the user which one to use.
+- Write the number of the first ADR with four digits. Write a later number with as many digits as the highest number in the folder has.
 
 Why: Decisions cut across features, so ADRs do not go into feature folders.
 After the task, the current state lives in the spec files and the code, and the lasting reasons live in the ADRs. A Design Doc that nobody updates would contradict them.
 
 Source: External for ADRs. [Nygard 2011][nygard] keeps ADRs in the repository under sequential numbers that are not reused, and keeps a reversed decision marked as superseded. [Fowler, ADR][fowleradr] writes that an accepted ADR "should never be reopened or changed - instead it should be superseded".
+The file name of an ADR follows the records that [adr-tools][adrtools] keeps for itself, such as `0001-record-architecture-decisions.md`. Its default folder is `doc/adr`.
+The default folder `docs/adr/`, asking the user when two or more folders hold ADRs, and the place and the name of the Design Doc are original.
 Deleting the Design Doc is original, and the outside sources recommend the opposite. [Ubl 2020][ubl] writes "It is strongly recommended to update the design doc" when the design changes, and observes that in practice "changes are often isolated into new documents". The [GitLab handbook][gitlab] asks to keep the document current because agents use it as context.
 
 ## Connection to the atdd skill
