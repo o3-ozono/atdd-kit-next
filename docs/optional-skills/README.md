@@ -55,7 +55,7 @@ The skills ship in three plugins, so that a project installs only what it uses.
 | Plugin | Skills | State |
 |---|---|---|
 | `atdd-kit` | The atdd skill | Built. |
-| `atdd-kit-upstream` | Interview and PRD, splitting, spike, Design Doc and ADR | Not built yet. |
+| `atdd-kit-upstream` | Interview and PRD, splitting, spike, Design Doc and ADR | The skill `prd` for the interview and the PRD, and the skill `design` for the Design Doc and the ADR, are built. Splitting and spike are not built yet. |
 | `atdd-kit-ui` | Screen map and E2E Tests, state table, mock | Not built yet. |
 
 Why: A project turns a plugin on or off as a whole. The setting that hides one skill does not apply to skills from a plugin that was installed from a marketplace ([Claude Code settings reference][ccsettings]).

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-atdd-kit-next は Claude Code で受け入れテスト駆動開発（ATDD）を行うためのプラグインを配布するリポジトリである。いま配布しているプラグインは `atdd-kit` で、1 つのコーディングのタスクを、受け入れ基準（AC）を書くところから完了の検査まで進める。
+atdd-kit-next は Claude Code で受け入れテスト駆動開発（ATDD）を行うためのプラグインを配布するリポジトリである。いま配布しているプラグインは 2 つある。`atdd-kit` は、1 つのコーディングのタスクを、受け入れ基準（AC）を書くところから完了の検査まで進める。`atdd-kit-upstream` は `atdd-kit` の前に使う任意のプラグインで、PRD（要求のドキュメント）、Design Doc（設計のドキュメント）、ADR（アーキテクチャの決定の記録）を書くスキルが入っている。
 
 コーディングエージェントは実装を見てからテストを書くと、コードがすでに行っている動作を確認するだけのテストを書きやすい。そこで `atdd-kit` はテストを実装より先に書かせ、完了をスクリプトで判定する。
 
@@ -35,9 +35,24 @@ Claude Code のセッションで、依頼を付けて atdd スキルを呼び�
 
 AC を書く言語のようにプロジェクトごとに決まることは、スキルが初めて必要になったときに質問し、答えを `.atdd-kit/config.yml` に保存して、次からは質問しない。
 
+## atdd-kit-upstream
+
+`atdd-kit-upstream` は任意のプラグインで、atdd スキルの前に使うスキルが 2 つ入っている。どちらのスキルも最初に成果物が必要かどうかを判定し、必要でなければファイルを書かない。
+
+| スキル | 動作 |
+|---|---|
+| `/atdd-kit-upstream:prd <依頼>` | 依頼に PRD が必要かどうかを判定する。必要なときは 1 回に 1 つずつ質問し、問題、ゴール、ノンゴール、起きてはならないこと、未決の点を `specs/<機能>/prd.md` に書く。 |
+| `/atdd-kit-upstream:design <タスク>` | タスクに設計の記録が必要かどうかを判定する。必要なときは Design Doc（`specs/<機能>/design-doc.md`）か ADR（既定では `docs/adr/`）、またはその両方を書く。 |
+
+次のコマンドでインストールする。
+
+```bash
+claude plugin install atdd-kit-upstream@atdd-kit-next
+```
+
 ## 仕組み
 
-スキルが従う決まりは、理由と出典を付けて [`docs/methodology/`](docs/methodology/README.ja.md) に書いてある。要求の聞き取りや E2E Test の作成のように、atdd スキルの前後で使う任意のスキルの決まりは [`docs/optional-skills/`](docs/optional-skills/README.md) にある。任意のスキルはまだ実装していない。
+atdd スキルが従う決まりは、理由と出典を付けて [`docs/methodology/`](docs/methodology/README.ja.md) に書いてある。要求の聞き取りや E2E Test の作成のように、atdd スキルの前後で使う任意のスキルの決まりは [`docs/optional-skills/`](docs/optional-skills/README.md) にある。任意のスキルのうち、PRD のスキルと、Design Doc と ADR のスキルは `atdd-kit-upstream` に入っている。そのほかの任意のスキルはまだ実装していない。
 
 ## ライセンス
 
