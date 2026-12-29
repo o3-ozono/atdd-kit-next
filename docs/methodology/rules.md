@@ -431,7 +431,7 @@ Use the functions of the library. Do not write your own random generation, shrin
 | Inputs | Generate the whole range that the precondition allows. Set the range with the options of the generator, not with a filter that discards inputs. |
 | Boundary values | Add them as explicit examples, such as zero, empty, the maximum, and two values that are equal. |
 | Tests that stay in the project | Fix the seed, and use the default number of inputs of the library. Put both in the test configuration, so that a run can override them without an edit to a test. |
-| Search | After implementing and before the completion check, run the properties once without the fixed seed and with 1,000 inputs. |
+| Search | After implementing and before the completion check, run the properties once without the fixed seed and with 1,000 inputs. [After the pull request that added a test](#after-the-pull-request-that-added-a-test) says when a later pull request runs the search again. |
 | State | Generate sequences of operations only when the order of the operations changes the result. Keep the model simpler than the system. |
 
 When a property fails, decide first what is wrong.
@@ -566,6 +566,7 @@ Rules:
 - Split the tests only when the run of every test takes more than 3 minutes. Split them by how long they take, not by layer. Keep the fast tests at every stage, and run the slow tests on the main branch after a merge.
 - After a split, still run the acceptance tests of the ACs of the task before the pull request is merged.
 - Run a test that CI cannot run on the machine of the developer, and write the result in the pull request.
+- Leave this default only for the two kinds of run that [After the pull request that added a test](#after-the-pull-request-that-added-a-test) names.
 
 Why: One command for every stage leaves no question about which test ran at which stage, and a failure shows before the merge.
 A long run makes people wait or skip the run, so the limit says when a split is worth its cost.
@@ -578,6 +579,53 @@ The default of every test at every stage and the limit of 3 minutes are original
 He writes that a failed build of the mainline "needs to be fixed right away", and that the best way is usually to revert the latest commit.
 He also describes a second build with slower tests that runs after the first build.
 [Vocke 2018][vocke] writes that the stages of a pipeline are "not driven by the types of tests but rather by their speed and scope".
+
+### After the pull request that added a test
+
+The acceptance test of an AC and the properties of a BC stay in the project after the pull request that added them is merged.
+From then on they run at the stages of every other test, with two exceptions: a one-time check and the search.
+
+| Test | On a later pull request | On the main branch, after a merge |
+|---|---|---|
+| An acceptance test | Run it. After a split, run it only when it is fast. | Run it. |
+| A one-time check | Do not run it. | Do not run it. |
+| The properties of a BC, with the fixed seed | Run them. After a split, run them only when they are fast. | Run them. |
+| The search with the properties of a BC | Run it once when the pull request changes the code of the operation of the BC. | Do not run it. |
+
+A one-time check is the acceptance test of an AC that states a change that happens once, such as a data migration, and not a behavior that the code keeps.
+After the change is in place, no later change to the code can make the test fail for the reason it was written to detect.
+
+Rules:
+
+- Keep an acceptance test in the runs after its task is complete. From then on it is the regression test of the behavior of its AC.
+- Name a test as a one-time check in the pull request that adds it, and give the reason there. Do not take a test out of the runs after it failed at a later stage. Fix the failure.
+- Do not name a test as a one-time check when the code that it checks can run again, such as a migration that ships to other installations.
+- Let the project choose how the later stages leave out a one-time check. These rules do not decide whether the test file stays in the repository.
+- Run the search once before the merge of each later pull request that changes the code of the operation of a BC, without the fixed seed and with 1,000 inputs.
+- When the search finds a failing input, follow the table for failures in [Check each BC with PBT](#check-each-bc-with-pbt). An input that is added as an explicit example runs at every stage from then on.
+- Do not move a test to a later stage because it fails at random. Take it out of the runs, fix it, and put it back. Set a limit on how long it stays out.
+- Do not move an acceptance test to a later stage because a test at a lower layer checks the same behavior. Keep it at its stage, or replace it with the test at the lower layer.
+- Do not add a run on a schedule for the search or for the slow tests by default.
+
+Why: A later change can break the behavior of an AC, and the acceptance test of that AC is the test that shows it.
+A one-time check cannot fail in that way. A run of it takes time, and a failure of it comes from something else, such as a schema that changed since then.
+A test that is taken out after it failed hides what it found, so the name is given when the test is added.
+The search uses random inputs, so it can fail on a pull request that did not cause the failure.
+On a pull request that changes the code of the operation, the failure reaches the person who changes that code.
+A test that fails at random says nothing at a later stage either.
+A test at a lower layer that checks the same behavior makes the upper test a candidate for replacement, and a later stage would only delay what the upper test finds.
+A run on a schedule is one more stage to set up and to watch, and the rules above place every test without it.
+
+Source: External parts.
+
+- Acceptance tests after the task: Jez Humble and David Farley ("Continuous Delivery: Anatomy of the Deployment Pipeline", InformIT, 2010-09-07) write that "The acceptance test stage also serves as a regression test suite, verifying that no bugs are introduced into existing behavior by new changes."
+- One-time checks: Alberto Vena ("Testing Database Migrations in Ruby on Rails", Nebulab, 2019-03-20) writes of the tests of a data migration that "they can be removed once the migration has been pushed since they do not provide any regression value". He names projects where "that migration could run in the future" as a case for such tests. The GitLab documentation ("Testing Rails migrations at GitLab" and "Migration Squashing", no date shown) lists "Removes associated migration specs" among the steps of the task that squashes old migrations, so such tests can stay until then. It notes that "Migration tests are slow, and they add time to every pipeline that runs them." Both sources are about database migrations in one framework.
+- Fixed seed and search: [Hypothesis, API reference][hypapi] separates "quick deterministic tests on every commit" from "a longer non-deterministic nightly testing run". [Goldstein et al. 2024][pbtpractice] report that fuzz testing at the company they studied is treated "as a separate step and run outside of the standard testing workflow".
+- A search on a change to the code: the ClusterFuzzLite documentation ("Running ClusterFuzzLite", no date shown) describes fuzzing on a code change that is "designed to be fast", and writes "If code change fuzzing can determine which fuzzers are affected, it will run only those fuzzers." This is fuzzing, not PBT, so the rule for the search is an analogy.
+- Tests that fail at random: [Fowler 2011][nondeterminism] writes "Place any non-deterministic test in a quarantined area", and adds "fix quarantined tests quickly". He gives two limits as examples: at most 8 tests in quarantine, and no longer than a week.
+
+Original: the one-time check as a test that runs at no later stage, the rule to name it when it is added, the search on each pull request that changes the code of the operation, and no run on a schedule by default.
+No source that was read takes an acceptance test out of every later stage when the test is added.
 
 [talk]: https://speakerdeck.com/o3/2026-devsumi-ozono "「なぜ「テストが通った」は AI 時代に信用できなくなったのか 〜受け入れテスト駆動開発(ATDD)にたどり着くまで〜」, slides of a talk at Developers Summit 2026 FUKUOKA, 2026-09-11"
 [column]: https://levtech.jp/media/detail_980/ "「AI時代もUnit Testは必要なのか？ E2E Testとの使い分けと新しいテスト設計」, Levtech LAB, 2026-12-09"
@@ -614,3 +662,4 @@ He also describes a second build with slower tests that runs after the first bui
 [bestpractices]: https://code.claude.com/docs/en/best-practices "Claude Code documentation, best practices"
 [harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents "Justin Young, Effective harnesses for long-running agents, Anthropic, 2025-11-26"
 [ci]: https://martinfowler.com/articles/continuousIntegration.html "Martin Fowler, Continuous Integration, 2024-01-18"
+[nondeterminism]: https://martinfowler.com/articles/nonDeterminism.html "Martin Fowler, Eradicating Non-Determinism in Tests, 2011-04-14"

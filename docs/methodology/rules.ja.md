@@ -431,7 +431,7 @@ BC は Unit Test の層で PBT によって検査する。
 | 入力 | 事前条件が許す範囲の全体を生成する。範囲は、入力を捨てるフィルターを使わず、ジェネレーターのオプションで設定する。 |
 | 境界値 | ゼロ、空、最大値、等しい 2 つの値などを、明示的な例として追加する。 |
 | プロジェクトに残すテスト | シードを固定し、入力の数はライブラリの既定値を使う。どちらもテストの設定に書き、テストを編集せずに実行時に上書きできるようにする。 |
-| 探索 | 実装のあと、完了の検査の前に、シードを固定せず入力を 1,000 件にして、プロパティを 1 回実行する。 |
+| 探索 | 実装のあと、完了の検査の前に、シードを固定せず入力を 1,000 件にして、プロパティを 1 回実行する。あとのプルリクエストが探索をもう一度実行する場合は、[テストを追加したプルリクエストのあと](#テストを追加したプルリクエストのあと)で定める。 |
 | 状態 | 操作の列を生成するのは、操作の順序で結果が変わるときだけにする。モデルはシステムより単純に保つ。 |
 
 プロパティが失敗したら、まず何が誤っているかを判断する。
@@ -566,6 +566,7 @@ atdd スキルは報告で終わり、これらの段階を実行しない。こ
 - テストを分割するのは、すべてのテストの実行に 3 分を超える時間がかかるときだけにする。分割は層ではなく、かかる時間で行う。速いテストはすべての段階に残し、遅いテストはマージのあとの main ブランチで実行する。
 - 分割したあとも、タスクの AC の受け入れテストはプルリクエストをマージする前に実行する。
 - CI で実行できないテストは開発者のマシンで実行し、結果をプルリクエストに書く。
+- この既定から外すのは、[テストを追加したプルリクエストのあと](#テストを追加したプルリクエストのあと)に挙げる 2 種類の実行だけにする。
 
 理由: すべての段階で同じ 1 つのコマンドを使えば、どのテストをどの段階で実行したかに疑問が残らず、失敗はマージの前に分かる。
 実行が長いと人は待つか実行を省くので、上限は、分割がその費用に見合うのはいつかを示す。
@@ -578,6 +579,53 @@ main ブランチの失敗はそのブランチから作業を始める全員に
 Fowler は、mainline のビルドが失敗したら "needs to be fixed right away"（すぐに修正する必要がある）と書き、最もよい方法はたいてい最新のコミットを revert することだとも書いている。
 最初のビルドのあとに実行する、より遅いテストを含む 2 番目のビルドも説明している。
 [Vocke 2018][vocke] は、パイプラインの段階は "not driven by the types of tests but rather by their speed and scope"（テストの種類ではなくテストの速さと範囲で決まる）と書いている。
+
+### テストを追加したプルリクエストのあと
+
+AC の受け入れテストと BC のプロパティは、それを追加したプルリクエストがマージされたあともプロジェクトに残る。
+それ以後はほかのすべてのテストと同じ段階で実行する。例外は 1 回だけの確認と探索の 2 つである。
+
+| テスト | あとのプルリクエスト | マージのあと、main ブランチ |
+|---|---|---|
+| 受け入れテスト | 実行する。分割したあとは、速いときだけ実行する。 | 実行する。 |
+| 1 回だけの確認 | 実行しない。 | 実行しない。 |
+| シードを固定した BC のプロパティ | 実行する。分割したあとは、速いときだけ実行する。 | 実行する。 |
+| BC のプロパティの探索 | プルリクエストがその BC の操作のコードを変更するときに 1 回実行する。 | 実行しない。 |
+
+1 回だけの確認とは、コードが持ち続ける動作ではなく、データの移行のように 1 回だけ起きる変更を述べた AC の受け入れテストである。
+その変更が済んだあとは、コードをどう変更しても、そのテストが検出するために書かれた理由で失敗することはない。
+
+決まり:
+
+- 受け入れテストは、タスクが完了したあとも実行を続ける。それ以後はその AC の動作の regression test になる。
+- テストを 1 回だけの確認とするときは、そのテストを追加するプルリクエストでそう明記し、理由も書く。あとの段階で失敗したテストを、失敗したあとで実行から外さない。失敗を修正する。
+- ほかの環境に配布する移行のように、テストが検査するコードがもう一度実行されうるときは、そのテストを 1 回だけの確認としない。
+- あとの段階で 1 回だけの確認を実行しない方法は、プロジェクトが選ぶ。テストファイルをリポジトリに残すかどうかは、この決まりでは決めない。
+- あとのプルリクエストが BC の操作のコードを変更するときは、マージの前に、シードを固定せず入力を 1,000 件にして探索を 1 回実行する。
+- 探索が失敗する入力を見つけたときは、[BC を PBT で検査する](#bc-を-pbt-で検査する)の失敗の表に従う。明示的な例として追加した入力は、それ以後すべての段階で実行される。
+- ランダムに失敗するという理由で、テストをあとの段階へ移さない。実行から外し、修正してから戻す。外しておく期間に上限を決める。
+- 下の層のテストが同じ動作を検査しているという理由で、受け入れテストをあとの段階へ移さない。いまの段階に残すか、下の層のテストに置き換える。
+- 既定では探索や遅いテストのための定期実行を追加しない。
+
+理由: あとの変更は AC の動作を壊すことがあり、それを示すのはその AC の受け入れテストである。
+1 回だけの確認はそのようには失敗しない。実行には時間がかかり、失敗するとしても、原因はその後に変わったスキーマのような別のものである。
+失敗したあとで実行から外したテストは見つけたものを隠してしまうので、1 回だけの確認とするかどうかはテストを追加するときに決める。
+探索はランダムな入力を使うので、失敗の原因ではないプルリクエストで失敗することがある。
+操作のコードを変更するプルリクエストでは、失敗はそのコードを変更する人に伝わる。
+ランダムに失敗するテストはあとの段階でも何も示さない。
+同じ動作を検査する下の層のテストがあるなら上の層のテストは置き換えの候補であり、あとの段階へ移しても、上の層のテストが見つけることが遅れるだけである。
+定期実行は用意して監視する段階を 1 つ増やすものであり、上の決まりは定期実行なしですべてのテストの段階を決めている。
+
+出典: 要素は外部。
+
+- タスクのあとの受け入れテスト: Jez Humble と David Farley（"Continuous Delivery: Anatomy of the Deployment Pipeline"、InformIT、2010-09-07）は、"The acceptance test stage also serves as a regression test suite, verifying that no bugs are introduced into existing behavior by new changes."（受け入れテストの段階は regression test のスイートも兼ねていて、新しい変更が既存の動作にバグを持ち込んでいないことを検証する）と書いている。
+- 1 回だけの確認: Alberto Vena（"Testing Database Migrations in Ruby on Rails"、Nebulab、2019-03-20）は、データの移行のテストについて "they can be removed once the migration has been pushed since they do not provide any regression value"（regression test としての価値が無いので、移行を push したあとは削除できる）と書いている。Vena は "that migration could run in the future"（その移行が将来実行されうる）プロジェクトを、そうしたテストを書く場合として挙げている。GitLab のドキュメント（"Testing Rails migrations at GitLab" と "Migration Squashing"、日付の表示なし）は、古い移行を squash するタスクの手順に "Removes associated migration specs"（関連する移行の spec を削除する）を挙げているので、そうしたテストはそのときまで残りうる。同じドキュメントは "Migration tests are slow, and they add time to every pipeline that runs them."（移行のテストは遅く、それを実行するすべてのパイプラインの時間を増やす）と書いている。どちらの出典も 1 つのフレームワークでのデータベースの移行についてのものである。
+- 固定したシードと探索: [Hypothesis, API reference][hypapi] は、"quick deterministic tests on every commit"（コミットごとの速い決定的なテスト）と "a longer non-deterministic nightly testing run"（夜間の長い非決定的なテストの実行）を分けている。[Goldstein et al. 2024][pbtpractice] は、調査した会社では fuzz testing が "as a separate step and run outside of the standard testing workflow"（別の手順として、標準のテストのワークフローの外で実行される）扱いだと報告している。
+- コードの変更に対する探索: ClusterFuzzLite のドキュメント（"Running ClusterFuzzLite"、日付の表示なし）は、コードの変更に対する fuzzing を "designed to be fast"（速く終わるように設計されている）と説明し、"If code change fuzzing can determine which fuzzers are affected, it will run only those fuzzers."（コードの変更に対する fuzzing は、影響を受ける fuzzer を判定できれば、その fuzzer だけを実行する）と書いている。これは PBT ではなく fuzzing についての記述なので、探索の決まりは類推である。
+- ランダムに失敗するテスト: [Fowler 2011][nondeterminism] は "Place any non-deterministic test in a quarantined area"（非決定的なテストはすべて隔離した場所に置く）と書き、"fix quarantined tests quickly"（隔離したテストは早く修正する）と加えている。上限の例として、隔離するテストは 8 本まで、隔離する期間は 1 週間までの 2 つを挙げている。
+
+独自: 1 回だけの確認をあとのどの段階でも実行しないテストとすること、テストを追加するときにそう明記する決まり、操作のコードを変更するプルリクエストごとの探索、既定では定期実行を追加しないこと。
+読んだ出典の中に、テストを追加する時点で受け入れテストをあとのすべての段階から外すものは無かった。
 
 [talk]: https://speakerdeck.com/o3/2026-devsumi-ozono "「なぜ「テストが通った」は AI 時代に信用できなくなったのか 〜受け入れテスト駆動開発(ATDD)にたどり着くまで〜」, slides of a talk at Developers Summit 2026 FUKUOKA, 2026-09-11"
 [column]: https://levtech.jp/media/detail_980/ "「AI時代もUnit Testは必要なのか？ E2E Testとの使い分けと新しいテスト設計」, Levtech LAB, 2026-12-09"
@@ -614,3 +662,4 @@ Fowler は、mainline のビルドが失敗したら "needs to be fixed right aw
 [bestpractices]: https://code.claude.com/docs/en/best-practices "Claude Code documentation, best practices"
 [harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents "Justin Young, Effective harnesses for long-running agents, Anthropic, 2025-11-26"
 [ci]: https://martinfowler.com/articles/continuousIntegration.html "Martin Fowler, Continuous Integration, 2024-01-18"
+[nondeterminism]: https://martinfowler.com/articles/nonDeterminism.html "Martin Fowler, Eradicating Non-Determinism in Tests, 2011-04-14"
