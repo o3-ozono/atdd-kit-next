@@ -45,6 +45,8 @@
 - `record.sh` keeps the records of a spec file in one file in the folder `.atdd-kit/run/`, the record file. The name of the record file comes from the path of the spec file.
 - The path of a file relative to the current folder names the file from the current folder. It starts with `../` when the file is outside the current folder.
 - An absolute path may name a file inside the current folder without starting with the value of `$PWD`, because the current folder may be reached through a symbolic link. The scripts compare the folders after they resolve the symbolic links.
+- `check.sh` keeps its temporary files in a folder that it creates with one call of the command `mktemp`.
+- `check.sh` exits with the code 2 when it stops before it judges the task, as it does for wrong arguments. In that case it writes no line that starts with `Result:`.
 
 ## Acceptance criteria
 
@@ -260,6 +262,11 @@ Layer: E2E Test (command)
 
 ### AC-50-2
 WHEN `record.sh` gets a test file as an absolute path, `record.sh` SHALL write the path of the test file relative to the current folder into the record.
+
+Layer: E2E Test (command)
+
+### AC-52-1
+IF the call of the command `mktemp` with which `check.sh` creates its folder for temporary files fails, THEN `check.sh` SHALL run no recorded command, SHALL NOT run the command for all tests, SHALL write to the standard error a line that starts with `check.sh:` and holds the text `cannot create a folder for temporary files`, SHALL write no line that starts with `Result:`, and SHALL exit with the code 2.
 
 Layer: E2E Test (command)
 

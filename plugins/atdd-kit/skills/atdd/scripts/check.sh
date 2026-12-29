@@ -15,7 +15,8 @@
 # The command for all tests must pass as well.
 # With --guard, the conditions of a behavior-preserving change are checked instead:
 # the guarding tests were recorded as passing, pass now, and have not changed.
-# Exit 0 when complete, 1 when not complete, 2 on a usage error.
+# Exit 0 when complete, 1 when not complete, 2 on a usage error or when the
+# folder for temporary files cannot be created.
 # Run this script from the project root.
 set -u
 
@@ -79,7 +80,11 @@ else
   key="$spec"
 fi
 
-tmp="$(mktemp -d)"
+# Without the folder for temporary files, no command runs and no answer is given.
+if ! tmp="$(mktemp -d)"; then
+  echo "check.sh: cannot create a folder for temporary files. No command was run." >&2
+  exit 2
+fi
 trap 'rm -rf "$tmp"' EXIT
 : > "$tmp/index"
 : > "$tmp/failed"
