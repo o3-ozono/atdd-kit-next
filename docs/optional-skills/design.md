@@ -54,6 +54,7 @@ Rules:
 Why: The Design Doc is deleted when the task ends, so the decisions and reasons that must last go into ADRs.
 
 Source: External for the format. [Nygard 2011][nygard] defines the five items and writes that each record describes "a single decision".
+Nygard puts the status after the decision. The order here, with the status second, is the order of the headings in the template of [adr-tools][adrtools].
 External parts for using both: the [GitLab handbook][gitlab] recommends adding ADRs as subpages and linking them from a decision section of the design document.
 
 ## Where design records live and how long
@@ -69,7 +70,7 @@ Why: Decisions cut across features, so ADRs do not go into feature folders.
 After the task, the current state lives in the spec files and the code, and the lasting reasons live in the ADRs. A Design Doc that nobody updates would contradict them.
 
 Source: External for ADRs. [Nygard 2011][nygard] keeps ADRs in the repository under sequential numbers that are not reused, and keeps a reversed decision marked as superseded. [Fowler, ADR][fowleradr] writes that an accepted ADR "should never be reopened or changed - instead it should be superseded".
-Deleting the Design Doc is original. Outside sources differ on this point: [Ubl 2020][ubl] observes that in practice later changes go into new documents, and the [GitLab handbook][gitlab] asks to keep the document current because agents use it as context.
+Deleting the Design Doc is original, and the outside sources recommend the opposite. [Ubl 2020][ubl] writes "It is strongly recommended to update the design doc" when the design changes, and observes that in practice "changes are often isolated into new documents". The [GitLab handbook][gitlab] asks to keep the document current because agents use it as context.
 
 ## Connection to the atdd skill
 
@@ -83,5 +84,6 @@ Source: Original.
 [costa]: https://www.lucasfcosta.com/blog/design-docs "Lucas Fernandes da Costa, Design docs considered harmful, 2026-02-17"
 [rustrfc]: https://rust-lang.github.io/rfcs/ "The Rust RFC Book, Introduction"
 [nygard]: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions "Michael Nygard, Documenting Architecture Decisions, 2011-11-15"
-[fowleradr]: https://martinfowler.com/bliki/ArchitectureDecisionRecord.html "Martin Fowler, Architecture Decision Record"
+[fowleradr]: https://martinfowler.com/bliki/ArchitectureDecisionRecord.html "Martin Fowler, Architecture Decision Record, 2026-03-24"
 [gitlab]: https://handbook.gitlab.com/handbook/engineering/architecture/workflow "GitLab handbook, Architecture Design Workflow"
+[adrtools]: https://github.com/npryce/adr-tools "npryce, ADR Tools, a command-line tool for working with a log of Architecture Decision Records"
