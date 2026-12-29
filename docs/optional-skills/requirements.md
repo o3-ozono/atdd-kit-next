@@ -61,7 +61,7 @@ Source: Original.
 
 ## Where a PRD lives
 
-- Put the PRD in the folder of its feature, in a file separate from the spec file.
+- Put the PRD in the folder of its feature, in the file `prd.md`, separate from the spec file.
 - Keep the PRD after the task ends. Rewrite it when the next PRD for that feature is written.
 
 Why: The PRD and the spec file of a feature are read together, and both describe the current state.

@@ -9,3 +9,4 @@ This file belongs to the [optional skills](README.md).
 | A page that shows the result and the screen for each AC, as the default form of the report | Not decided. Plain text for now. |
 | Exclusive use of a simulator when several sessions run tests | To be decided when the test tools are built. |
 | How to proceed after a large request is split, and where a list of tasks without a PRD lives | To be decided when the skills are designed. |
+| What to write when only question 3 for a design record is yes and the task holds two or more decisions | Not decided. The design skill writes a Design Doc and no ADR for now. |
