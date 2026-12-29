@@ -9,7 +9,7 @@ Read this file in step 2 before writing the ACs.
 - [BC](#bc)
 - [ACs for failures](#acs-for-failures)
 - [Finding gaps](#finding-gaps)
-- [Assumptions](#assumptions)
+- [Open points and definitions](#open-points-and-definitions)
 - [One reading without context](#one-reading-without-context)
 
 ## EARS patterns
@@ -101,18 +101,19 @@ Ask these questions while writing. The reader in the last section checks only wh
 - For an object that has states, what does the same trigger do in each state? If the project has a state table, check each pair of state and trigger against it. A pair that the table does not answer is a gap.
 
 Leave the search for counterexamples to the property tests of the BCs.
-A property test cannot find a purpose that no AC states. The assumptions are the place to catch that.
+A property test cannot find a purpose that no AC states. The questions to the user are the place to catch that.
 
-## Assumptions
+## Open points and definitions
 
-- List as assumptions the points that the request does not state and that you decided yourself.
-- If an AC would change when an assumption turns out wrong, ask the user and do not assume.
-- Show the assumptions above the ACs, keep them in the spec file, and repeat them in the report.
+- A point is open when the request, the code, and the documents of the project do not decide it. Read them first.
+- Ask the user about each open point whose answer changes what gets built. Ask before you write the ACs, and do not decide such a point yourself.
+- Do not list assumptions, in the spec file or in the report. An open point whose answer changes nothing that gets built needs no record.
+- Define under the heading "Definitions" of the spec file each word that an AC or a BC uses and that the request, the code, and the documents of the project do not explain. Write what the word means, and no decision.
 
 ## One reading without context
 
 You know what you meant, so you do not notice a sentence that means something else to others.
-Before you write the spec file, start one subagent without the conversation, on a small and fast model, and give it only the prompt below with the text of the ACs, the BCs, and the assumptions.
+Before you write the spec file, start one subagent without the conversation, on a small and fast model, and give it only the prompt below with the text of the definitions, the ACs, and the BCs.
 
 - Rewrite a sentence when a finding shows a second meaning. When the choice between the meanings changes what gets built and the request does not decide it, ask the user.
 - Ignore a finding that gives no second meaning.
@@ -139,5 +140,5 @@ Answer with one table and nothing else:
 | ID | Quote | Reason (1, 2, or 3) | The possible meanings | A sentence with one meaning |
 
 Text:
-<the assumptions, the ACs, and the BCs>
+<the definitions, the ACs, and the BCs>
 ```

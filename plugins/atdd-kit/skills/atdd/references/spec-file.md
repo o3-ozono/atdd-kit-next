@@ -27,9 +27,9 @@ These parts stay in English in every language, because `check.sh` and readers us
 ```markdown
 # <feature>
 
-## Assumptions
+## Definitions
 
-- <a point that the request does not state and that you decided yourself>
+- <a word that the ACs or the BCs use, and what it means>
 
 ## Acceptance criteria
 
@@ -86,6 +86,7 @@ Layer: Unit Test
 - Give each BC a line `ACs in range:`, and a line `ACs out of range:` when an AC describes a call that does not satisfy the preconditions. Write AC IDs with commas between them. No script can tell from the sentences which BC an AC belongs to, so these lines say it.
 - List an AC once, under the BC whose operation it describes. Leave out an AC that describes no operation with a BC, such as one about the size of a text.
 - Update these lines when you add or remove an AC. They are not part of the terms, so a change to them needs no new red.
-- Leave out the "Assumptions" section when there are none. Remove an assumption when the user confirms it or when it becomes an AC.
+- Write no level-2 heading other than "Definitions", "Acceptance criteria", and "Behavior contracts".
+- Under "Definitions", write what a word of the ACs or the BCs means, and nothing else. Write no assumption and no decision there: ask the user about a point that the request leaves open, as `ac.md` says. Leave out the section when no word needs a definition.
 - Leave out the "Behavior contracts" section when the task type needs no BC.
 - Do not put headings that begin with an ID inside the text for any other purpose.

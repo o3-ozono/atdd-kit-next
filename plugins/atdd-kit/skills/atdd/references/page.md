@@ -4,7 +4,7 @@ Read this file in step 2 before you build the page.
 
 The page serves one decision: whether the ACs and the BCs match the request. The user makes it right after the ACs are written, before the implementation, and should need no more than three minutes for it.
 The page shows the points that the user checks for that decision, and no more than 5 of them. You choose them and write them in a sheet for the task: each point as a table, as the output of a command, or as steps.
-Below the points, one folded part holds the full text of the ACs and the BCs that the task adds or changes, with their IDs. The page shows no other AC or BC, and no assumption of the spec file.
+Below the points, one folded part holds the full text of the ACs and the BCs that the task adds or changes, with their IDs. The page shows no other AC or BC, and no definition of the spec file.
 It shows no result of a test. The tests and CI show the results, so do not update the page after the completion check.
 A script builds the page from the spec file and the sheet, and refuses a sheet with more than 5 points.
 Do not write or edit the HTML yourself.

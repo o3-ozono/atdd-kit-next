@@ -145,9 +145,9 @@ PY
   cat > specs/stock/spec.md <<'MD'
 # stock
 
-## Assumptions
+## Definitions
 
-- A count is a whole number.
+- A count is a whole number of units.
 
 ## Acceptance criteria
 

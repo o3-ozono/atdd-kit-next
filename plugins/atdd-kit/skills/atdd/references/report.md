@@ -9,6 +9,7 @@ Keep the two apart, and copy the states from the output of `check.sh` without ra
 ## Form
 
 Use these parts in this order. Leave out a part that has nothing to say, except the first two.
+Add no part for assumptions or for points that you decided yourself. A point that the request left open was settled with the user before the ACs were written.
 
 1. Result. One or two lines: the task type, the feature, and the last line of `check.sh` (`complete` or `not complete`). If no AC was verified by a test, say so here.
 2. Result for each AC. One row for each AC: the ID, the AC in a few words, the layer, and the state from `check.sh`.
@@ -23,7 +24,6 @@ Use these parts in this order. Leave out a part that has nothing to say, except 
    - each BC that was checked with examples and not with PBT
    - that nobody read the ACs without context, or that the text of the page was not checked, when a step of the procedure could not run
 6. Tests that changed after they were recorded. Each ID that `check.sh` marks with "red recorded N times", "changed after red", or "changed after it was recorded", the reason, and what the user answered.
-7. Assumptions. Repeat the assumptions from the spec file.
 
 For a task that is not complete, say what is missing and what would complete it.
 
@@ -47,7 +47,4 @@ New feature "bill-split": complete.
 
 Not verified by tests:
 - BC-1 was checked with examples, not with PBT. The project has no PBT library (`pbt_library: none`).
-
-Assumptions:
-- The remainder goes to the first shares, one unit each.
 ```

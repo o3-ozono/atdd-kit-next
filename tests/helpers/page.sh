@@ -2,7 +2,7 @@
 page="$root/plugins/atdd-kit/skills/atdd/scripts/page.py"
 page_text="$root/tests/helpers/page_text.py"
 
-# new_page <name>: a project with one assumption, an AC for a test, an AC for a
+# new_page <name>: a project with one definition, an AC for a test, an AC for a
 # person, and a BC in its spec file, which is written in English.
 new_page() {
   new_cart "$1"
@@ -13,9 +13,9 @@ new_page() {
 
 The cart holds the items of one user.
 
-## Assumptions
+## Definitions
 
-- Prices are in one currency.
+- A price is an amount in yen.
 
 ## Acceptance criteria
 

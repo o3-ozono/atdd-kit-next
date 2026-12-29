@@ -33,7 +33,7 @@ assert_contains "AC-7: a changed AC is listed" "$page_out" "untranslated: WHEN s
 assert_contains "AC-7: an added AC is listed" "$page_out" "untranslated: WHEN step 3 runs, the system SHALL show 3."
 assert_not_contains "AC-7: an AC that stood is not listed" "$page_out" "untranslated: WHEN step 4 runs"
 assert_not_contains "AC-7: a BC that stood is not listed" "$page_out" "untranslated: the total grows by the price."
-assert_not_contains "AC-7: an assumption is not listed" "$page_out" "untranslated: Prices are in one currency."
+assert_not_contains "AC-7: a definition is not listed" "$page_out" "untranslated: A price is an amount in yen."
 assert_not_contains "AC-7: the description is not listed" "$page_out" "untranslated: The cart holds the items of one user."
 assert_eq "AC-7: no entry for an AC that stood" "none" "$(entry "WHEN step 4 runs, the system SHALL show 4.")"
 

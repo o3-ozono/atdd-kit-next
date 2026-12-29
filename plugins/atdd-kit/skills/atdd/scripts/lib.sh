@@ -200,46 +200,9 @@ spec_table() { spec_scan table "$1"; }
 # out, because a change to them does not change what the AC or the BC asks for.
 spec_texts() { spec_scan texts "$1"; }
 
-# Print the assumptions of a spec file, one line each: "assumption<TAB>text".
-# An assumption is a list item under the heading "Assumptions". A line without
-# a list mark continues the item before it. page.py reads them the same way.
-spec_assumptions() {
-  awk '
-    function flush() {
-      if (text != "") printf "assumption\t%s\n", text
-      text = ""
-    }
-    /^[ \t]*(```|~~~)/ { fence = !fence; next }
-    fence { next }
-    /^[ \t]*#+[ \t]/ {
-      flush()
-      line = $0
-      sub(/^[ \t]*#+[ \t]+/, "", line)
-      sub(/[ \t]+$/, "", line)
-      inside = (line == "Assumptions")
-      next
-    }
-    !inside { next }
-    {
-      line = $0
-      sub(/^[ \t]+/, "", line)
-      sub(/[ \t]+$/, "", line)
-    }
-    line == "" { next }
-    line ~ /^[-*][ \t]/ {
-      flush()
-      text = substr(line, 2)
-      sub(/^[ \t]+/, "", text)
-      next
-    }
-    text != "" { text = text " " line }
-    END { flush() }
-  ' "$1"
-}
-
-# Write down which ACs, BCs, and assumptions stood before the current task.
+# Write down which ACs and BCs stood before the current task.
 # The sources are:
-#   - the spec file in the last commit, which also gives the assumptions
+#   - the spec file in the last commit
 #   - the ACs and BCs that were red or held in the records of the earlier task
 #   - the ACs and BCs that an earlier call kept, of which the spec file still
 #     holds the ID
@@ -258,7 +221,7 @@ write_base() {
   list="$(mktemp)" || return 1
   head="$(mktemp)" || { rm -f "$list"; return 1; }
   if git show "HEAD:./$(norm_path "$1")" > "$list" 2>/dev/null; then
-    { spec_texts "$list"; spec_assumptions "$list"; } > "$head"
+    spec_texts "$list" > "$head"
   fi
   : > "$list"
   [ ! -f "$1" ] || spec_texts "$1" | cut -f 1 > "$list"
