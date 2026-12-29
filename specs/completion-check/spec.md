@@ -40,6 +40,8 @@
 - The usual conditions of `record.sh` are the ones that apply while the settings ask for no page. For example, `record.sh red` records only a test that fails.
 - Python 3 is missing when the command `python3` is not found. The environment variable `ATDD_KIT_PYTHON` names another command to look for instead.
 - The kind of an ID is `AC` or `BC`. The issue number of an ID is no part of its kind.
+- The folder for temporary files is the folder in which the command `mktemp` creates a file or a folder when it gets no path.
+- An entry directly in a folder is a file or a folder whose parent is that folder. What the test command that the caller passes to `record.sh` creates, or what a process that this command starts creates, is not created by `record.sh`.
 
 ## Acceptance criteria
 
@@ -235,6 +237,16 @@ Layer: E2E Test (command)
 
 ### AC-32-6
 WHEN `record.sh guard` recorded a guard for a spec file after `record.sh broken` had recorded a run for the guards of that spec file with the same command and the same test files, `check.sh` SHALL say in the row of that guard that its tests failed against broken code.
+
+Layer: E2E Test (command)
+
+### AC-48-1
+WHEN `record.sh` runs as `record.sh red`, `record.sh broken`, `record.sh held`, `record.sh guard`, or `record.sh change`, `record.sh` SHALL create no entry directly in the folder for temporary files other than the entries that the command `mktemp` creates, and SHALL leave no entry that it created there when it exits.
+
+Layer: E2E Test (command)
+
+### AC-48-3
+IF each call of the command `mktemp` fails while `record.sh` runs as `record.sh red`, `record.sh broken`, `record.sh held`, `record.sh guard`, or `record.sh change`, THEN `record.sh` SHALL run no test command, SHALL record nothing, and SHALL exit with a code other than 0.
 
 Layer: E2E Test (command)
 

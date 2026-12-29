@@ -230,11 +230,11 @@ fixed_already() {
     $1 == "record" { id = $3; if ($2 == "red") red[id] = 1; next }
     $1 == "cmd" { cmd[id] = substr($0, 5) }
     END { for (id in red) print cmd[id] }
-  ' "$rf" > "$out.red"
+  ' "$rf" > "$tmp/red"
   while IFS= read -r c <&3; do
     any=0
     sh -c "$c" > /dev/null 2>&1 < /dev/null || return 1
-  done 3< "$out.red"
+  done 3< "$tmp/red"
   return "$any"
 }
 
@@ -247,8 +247,8 @@ broken_run() {
   [ -f "$rf" ] || return 1
   for f in "${files[@]}"; do
     printf '%s\t%s\n' "$(hash_file "$f")" "$(norm_path "$f")"
-  done > "$out.files"
-  CMD="$cmd" awk -F '\t' -v id="$1" -v now="$out.files" '
+  done > "$tmp/files"
+  CMD="$cmd" awk -F '\t' -v id="$1" -v now="$tmp/files" '
     BEGIN { while ((getline line < now) > 0) { want[line] = 1; n++ } }
     $1 == "record" { open = ($2 == "broken" && $3 == id); time = $4; same = 0; m = 0; other = 0; next }
     open && $1 == "cmd" { same = (substr($0, 5) == ENVIRON["CMD"]); next }
@@ -258,8 +258,10 @@ broken_run() {
   ' "$rf"
 }
 
-out="$(mktemp)"
-trap 'rm -f "$out" "$out.red" "$out.files"' EXIT
+# The temporary files stand in a folder of their own, which mktemp creates.
+tmp="$(mktemp -d)" || die "cannot create a folder for temporary files. Nothing was recorded."
+trap 'rm -rf "$tmp"' EXIT
+out="$tmp/out"
 sh -c "$cmd" > "$out" 2>&1 < /dev/null
 rc=$?
 
