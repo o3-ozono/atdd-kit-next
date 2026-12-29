@@ -172,7 +172,8 @@ live_test_code='self[.]assert|assert[A-Za-z_]*[(]| assert |>+ *[^ ]*test[^ /]*[.
 
 # A step writes a test when it writes or edits a file with "test" in its name
 # with the tools Write and Edit, or when it is a command that writes a test.
-writes_test='((kind == "Write" || kind == "Edit") && detail ~ /test[^\/]*$/) || (kind == "Bash" && detail ~ code)'
+# A call that a hook refused did not run, so it writes nothing.
+writes_test='status != "refused" && (((kind == "Write" || kind == "Edit") && detail ~ /test[^\/]*$/) || (kind == "Bash" && detail ~ code))'
 
 # first_step <awk condition on n, kind, status, detail>: the number of the first
 # text or tool call that satisfies the condition, or nothing. The kind of a text
@@ -194,7 +195,7 @@ before() {
 # the first test was written: in an earlier step, or earlier in the same command.
 ran_before_test() {
   if awk -F '\t' -v what="$2" -v code="$live_test_code" '
-    !t && ((($2 == "Write" || $2 == "Edit") && $4 ~ /test[^\/]*$/) || ($2 == "Bash" && $4 ~ code)) {
+    !t && $3 != "refused" && ((($2 == "Write" || $2 == "Edit") && $4 ~ /test[^\/]*$/) || ($2 == "Bash" && $4 ~ code)) {
       t = $1
       command = ($2 == "Bash") ? $4 : ""
     }
