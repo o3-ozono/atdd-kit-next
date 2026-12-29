@@ -537,7 +537,7 @@ The separate list of unverified ACs and BCs and the line about the search are or
 | Tell the user where the ACs are, without waiting | Yes | Yes | Yes | No |
 | Write the acceptance test first and confirm red | Yes | Yes | Red with the reported symptom | Guarding tests pass before the change |
 | Write properties for the BC first | Yes | Only the terms that change | Only when a BC was written | No |
-| Search once with random inputs | Yes | Only the terms that change | Only when a BC was written | No |
+| Search once with random inputs | Yes | Only the terms that change, and when the code of the operation of a BC changes | Only when a BC was written or the code of the operation of a BC changes | Only when the code of the operation of a BC changes |
 | Guard behavior that works now | No | The tests of the ACs that stay | Name it, record its tests before the fix | Yes, before the change |
 | Implement from the inner tests | Yes | Yes | Yes | Yes |
 | Make every existing test pass | Yes | Yes | Yes | Yes |
