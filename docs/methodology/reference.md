@@ -12,7 +12,7 @@ It describes the spec file, the completion check, and the project settings.
 | Unit | One file for each feature. Keep the file after the task ends, and rewrite it at the next change. |
 | Place | `specs/<feature>/spec.md`. The `spec_dir` setting changes the folder. |
 | AC IDs | Each AC and each BC starts with a heading that begins with its ID, such as `### AC-1`, or `### AC-12-1` with the number of the issue that introduced it. Each test names the ID of the AC that it verifies. The completion check reads this mapping, and takes the whole ID as one name: `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four IDs. |
-| Assumptions | The points that the request does not state and that the agent decided itself are listed at the top of the file. |
+| Definitions | The words that the ACs and the BCs use, and that the request, the code, and the documents of the project do not explain, are defined at the top of the file. The section holds no decision. |
 | Layer | An AC that a test verifies carries a `Layer:` line with the name of the test layer. The line says so when the GUI is not verified. |
 | Not verified | An AC that no test verifies carries a `Not verified:` line with the reason and a `Steps:` line with the steps for a person to verify it. The agent writes these lines only after the user agreed to leave the AC without a test. |
 | BC check | A BC carries a `Check:` line: `PBT`, or `examples` in the two cases in [Check each BC with PBT](rules.md#check-each-bc-with-pbt). |
@@ -26,9 +26,9 @@ The file has this form.
 ```markdown
 # <feature>
 
-## Assumptions
+## Definitions
 
-- <a point that the request does not state>
+- <a word that the ACs or the BCs use, and what it means>
 
 ## Acceptance criteria
 

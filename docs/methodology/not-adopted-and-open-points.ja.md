@@ -13,7 +13,7 @@
 | atdd スキルの中でのリスクの階層の判定 | 入れないことで atdd スキルを薄く保つ。 |
 | atdd スキルから `/verify` や `/code-review` を呼び出すこと | 報告で atdd スキルは終わる。[Running the app and review](../optional-skills/running-and-review.md) を参照。 |
 | 人が検証するためのチェックリストと、プルリクエストとマージの手順 | 報告は検証しなかったものを挙げる。それをどう扱うかはプロジェクトが決める。 |
-| 判断のログ | 前提は AC と一緒に書き、報告にも書く。採用しなかった案は、[When to write a Design Doc or an ADR](../optional-skills/design.md#when-to-write-a-design-doc-or-an-adr) の問いに当てはまるときだけ ADR に書く。 |
+| 判断のログ | 依頼から決まらない点は AC を書く前にユーザーに尋ねるので、エージェントが記録する自分の決定は無い。採用しなかった案は、[When to write a Design Doc or an ADR](../optional-skills/design.md#when-to-write-a-design-doc-or-an-adr) の問いに当てはまるときだけ ADR に書く。 |
 
 出典: 独自。
 
