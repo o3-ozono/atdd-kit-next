@@ -78,6 +78,10 @@ If the page at that address is gone, create a new one and replace the address in
 Then write one line of text to the user that gives the place of the page: the address, or the path of the HTML file.
 Write that line before you call the next tool, and before the first test exists. Then go on without waiting for an answer.
 
+The hooks of the skill hold you to this order. After `page.py` has built a page, they refuse each call of Write, Edit, or Bash until a text of your reply holds the place of that page.
+They do not refuse a call that translates, checks, publishes, or rebuilds a page: a call of Write or Edit on a file under `.atdd-kit` or on the spec file of the page, and a Bash command that holds `page.py` or `.atdd-kit/page/`.
+When a call is refused, write the line with the place and make the call again.
+
 ## Build the page again
 
 Build the page again each time the spec file changes during the task, so that the page never shows an older AC.

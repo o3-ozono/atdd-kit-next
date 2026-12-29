@@ -32,6 +32,15 @@
 - `page.py` names the files that it writes from the path of the spec file, and the page shows that path.
 - The path of a file relative to the current folder names the file from the current folder. It starts with `../` when the file is outside the current folder.
 - An absolute path may name a file inside the current folder without starting with the value of `$PWD`, because the current folder may be reached through a symbolic link. The scripts compare the folders after they resolve the symbolic links.
+- `page.py` prints the path of the page in a line `Page: <path>`, such as `Page: .atdd-kit/page/specs__stock__spec.html`. The path is relative to the folder in which the command ran.
+- The place of a page is the path of its HTML file as `page.py` prints it, or the address in the `.url` file next to the page. The `.url` file has the name of the HTML file with the ending `.url` in place of `.html`. It exists when the skill has put the page on a web page, and it holds the address of that web page.
+- The plugin brings hooks for a session that runs the atdd skill. A hook is a command that Claude Code runs at an event of the session: before a tool call, after a tool call, and when a text of the reply is shown. Claude Code passes the event to the command as a JSON object that holds the ID of the session. The hook before a tool call can refuse the call: Claude Code then does not run the call and gives the reason of the hook to the skill.
+- `scripts/place.sh` is the command of these hooks. Its first argument names the event: `built` after a Bash call, `text` for a text of the reply, and `tool` before a call of the tool Write, Edit, or Bash.
+- A page waits for its place in a session from the end of a Bash call of that session whose command holds `page.py` and whose output holds the line `Page: <path>` of the page, until a text of the reply of that session holds the place of the page. Each such Bash call starts the wait again, also for a page whose place a text held before.
+- A tool call works on pages when it is a Write call or an Edit call on a file at any depth under a folder with the name `.atdd-kit`, a Write call or an Edit call on the spec file from which a page that waits in the session was built, or a Bash call whose command holds `page.py` or `.atdd-kit/page/`. The skill needs these calls to translate, check, and publish a page before it tells the place.
+- A round of refusals holds the refusals of the tool calls whose hooks start less than 2 seconds after the hook of the first refused call of the round started. The tool calls of one reply arrive together, so their refusals fall into one round.
+- With `claude -p`, Claude Code starts the hook for a tool call after the hooks for the text before the call have ended. In an interactive session, it starts the hook for the last line of a text and the hook for the tool call that follows the text at the same time. Measured with Claude Code 2.1.358.
+- With `ATDD_KIT_PLACE_LOG` set to the path of a file, `scripts/place.sh` adds one line that holds its first argument to that file each time it runs. A test uses the file to see which events reached the command.
 
 ## Acceptance criteria
 
@@ -224,6 +233,51 @@ Layer: E2E Test (command)
 WHEN `page.py` gets a spec file as an absolute path, `page.py` SHALL write the files that it writes for the path of the spec file relative to the current folder, with the same names and the same content.
 
 Layer: E2E Test (command)
+
+### AC-42-3
+WHILE one or more pages wait for their place in the session, WHEN the skill calls the tool Write, Edit, or Bash and the call does not work on pages, the plugin SHALL refuse the call with a reason that holds, for each page that waits, the address in the `.url` file of the page when that file exists, and the path of the HTML file otherwise, except in the cases of AC-42-6 and AC-42-7.
+
+Layer: Integration Test (command)
+
+### AC-42-4
+WHILE one or more pages wait for their place in the session, WHEN the skill makes a tool call that works on pages, the plugin SHALL not refuse the call.
+
+Layer: Integration Test (command)
+
+### AC-42-5
+WHEN a text of the reply holds the place of a page that waits for its place in the session, the plugin SHALL stop waiting for that page.
+
+Layer: Integration Test (command)
+
+### AC-42-6
+WHILE one page waits for its place in the session, WHEN the hook for a tool call that does not work on pages starts and a text that holds the place of the page arrives within 1 second after that start, the plugin SHALL not refuse the call.
+
+Layer: Integration Test (command)
+
+### AC-42-7
+WHEN the plugin has refused tool calls in two rounds since the latest Bash call that started a wait in the session, and a tool call that does not work on pages arrives after the second round, the plugin SHALL not refuse that call and SHALL stop waiting for every page of the session.
+
+Layer: Integration Test (command)
+
+### AC-42-8
+WHILE no page waits for its place in the session, the plugin SHALL not refuse a tool call, also when a page waits for its place in another session.
+
+Layer: Integration Test (command)
+
+### AC-42-9
+IF `scripts/place.sh` cannot run Python 3, or the event that it gets is no JSON object, THEN `scripts/place.sh` SHALL exit with 0 and print nothing, so that Claude Code runs the tool call.
+
+Layer: Integration Test (command)
+
+### AC-42-10
+IF the request asks the skill to write no text between its tool calls, THEN the skill SHALL still tell the user where the page is before a tool call that no hook refused writes the first test.
+
+Layer: E2E Test (claude -p)
+
+### AC-42-11
+WHEN a session has started the atdd skill, the plugin SHALL have Claude Code run `scripts/place.sh built` after each Bash call, `scripts/place.sh text` for each text of the reply, and `scripts/place.sh tool` before each call of the tool Write, Edit, or Bash.
+
+Layer: E2E Test (claude -p)
 
 ## Behavior contracts
 

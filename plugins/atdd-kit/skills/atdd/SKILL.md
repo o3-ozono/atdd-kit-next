@@ -2,6 +2,21 @@
 name: atdd
 description: Runs acceptance test-driven development (ATDD) for one coding task. Classifies the task, writes acceptance criteria in EARS and behavior contracts, writes the acceptance tests first and confirms that they fail, implements, then checks completion with a script and reports the result for each criterion. Use this skill for any request that changes what code does, such as adding a feature, changing a behavior, fixing a bug, or refactoring, even when the user does not mention tests or ATDD. Do not use it for typos, comments, or documentation-only changes.
 argument-hint: "[request]"
+hooks:
+  PostToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/place.sh" built'
+  MessageDisplay:
+    - hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/place.sh" text'
+  PreToolUse:
+    - matcher: "Write|Edit|Bash"
+      hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/place.sh" tool'
 ---
 
 # ATDD for one task
@@ -109,7 +124,7 @@ Do the parts in this order.
 
    The script also writes down which ACs, BCs, and assumptions stood before the task, from those records and from the last commit. `check.sh` then does not ask for red for an AC that an earlier task implemented, and the page can mark what the task adds or changes.
    Do not do this when you resume a task that is under way: an AC whose implementation already exists cannot be recorded as red again.
-7. Unless the settings say `spec_page: none`, build the page of the spec file. First read `${CLAUDE_SKILL_DIR}/references/page.md`. Build the page in a command that writes no test. When the page is built, your next output is one line of text to the user that gives the place of the page. Do not call a tool before that line. The user compares the ACs with the request on that page while you write the tests, so a place that only comes with the report comes too late. While the settings ask for a page, `record.sh` refuses to record an AC or a BC until the page was built from the spec file as it stands, and prints the command that builds it. When you change the spec file later, build the page again.
+7. Unless the settings say `spec_page: none`, build the page of the spec file. First read `${CLAUDE_SKILL_DIR}/references/page.md`. Build the page in a command that writes no test. When the page is built, your next output is one line of text to the user that gives the place of the page. Do not call a tool before that line. Until a text of your reply holds that place, the hooks of the skill refuse each call of Write, Edit, or Bash that does not work on the page. The user compares the ACs with the request on that page while you write the tests, so a place that only comes with the report comes too late. While the settings ask for a page, `record.sh` refuses to record an AC or a BC until the page was built from the spec file as it stands, and prints the command that builds it. When you change the spec file later, build the page again.
 8. When the settings say `spec_page: none`, the spec file is where the user reads the ACs. Write the spec file and run `record.sh reset` in commands that write no test. When both are done, your next output is one line of text to the user that gives the path of the spec file. Do not call a tool before that line.
 
 Wait for an answer only in these cases: a point that cannot be decided from the request, a one-time question, an AC that you ask to leave without a test, and a change to a test, an AC, or a BC after red.
