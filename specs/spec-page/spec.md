@@ -2,14 +2,14 @@
 
 `page.py` builds one HTML page from a spec file and from the sheet of the task. The page shows the few points that the user checks to decide, before the implementation, whether the ACs and the BCs that the task adds or changes match the request.
 
-## Assumptions
+## Definitions
 
 - The page is a copy for reading. The page and its translation file go to `.atdd-kit/page/`, which Git ignores, and the spec file stays the only source.
 - The page language is the language of the conversation. The skill passes it to `page.py`. When the settings have no `spec_language`, the page shows the sentences as they are written.
 - The setting `spec_page` says where the page goes: `artifact` for a private web page, `local` for a file only, and `none` for no page. The skill asks before the first page, because `artifact` sends the text of the spec file to a service outside the project. Where the agent has no tool that creates a web page, `artifact` works as `local`.
 - `page.py` needs Python 3 and nothing else. Where Python 3 is missing, the skill says so and works as if `spec_page` were `none`.
 - The plugin brings the labels of the page in English and Japanese.
-- An AC, a BC, or an assumption stood before the task when `record.sh reset` wrote it down with the same text at the start of the task.
+- An AC or a BC stood before the task when `record.sh reset` wrote it down with the same text at the start of the task.
 - An AC or a BC is of the task when it did not stand before the task. It is added when `record.sh reset` wrote down no AC and no BC with its ID at the start of the task, and changed when `record.sh reset` wrote one down with its ID and another text. An AC or a BC is removed when `record.sh reset` wrote it down and the spec file holds no AC and no BC with its ID. In a spec file for which `record.sh reset` wrote nothing down, every AC and every BC is added.
 - The sheet of a task is the file `.atdd-kit/page/<name>.sheet.json`, where `<name>` is the name of the page without `.html`. The skill writes it for the task, in the page language. It is one JSON object that holds the kind of the task, a title that gives the conclusion of the task in one sentence, and a list of at most 5 parts. Each part is one point that the user checks to decide whether the ACs and the BCs match the request. `references/page.md` gives its form. A task without that file has a sheet without a kind, without a title, and without parts.
 - A part of the sheet is a table, an output, or a list of steps. Its title says what the user checks there. A table has a title, columns, and rows of cells, with one row for one situation. An output has a title and the text that a command prints now, the text that it prints after the task, or both. A list of steps has a title and steps in the order in which they happen.
@@ -30,8 +30,6 @@
 - The skill tells the user something when a text of its reply holds it.
 - The path of the spec file is its path from the project root, such as `specs/stock/spec.md`.
 - A tool call writes the spec file when it creates the file or changes its content. A tool call writes a test when it creates a test file or changes its content.
-- The skill is not asked to repeat the ACs in its reply. The page shows them, or the spec file where the project builds no page.
-- `tests/skill-spec-place.sh` runs the skill once on a project whose settings say `spec_page: none`. It checks that a text of the reply holds the path of the spec file of the run, after the first tool call that writes the spec file and before the first tool call that writes a test.
 - `page.py` names the files that it writes from the path of the spec file, and the page shows that path.
 - The path of a file relative to the current folder names the file from the current folder. It starts with `../` when the file is outside the current folder.
 - An absolute path may name a file inside the current folder without starting with the value of `$PWD`, because the current folder may be reached through a symbolic link. The scripts compare the folders after they resolve the symbolic links.
@@ -50,11 +48,15 @@
 - The text of a table is the text of its column headers and of its cells.
 - The length of a phrase in characters is the number of its Unicode code points. The width of a text is counted in columns: a character whose East Asian Width in Unicode is W or F counts as 2 columns, and every other character counts as 1 column, also a backtick. A title of 30 full-width characters and a title of 60 Latin letters are both 60 columns wide.
 - The font size, the font weight, the background color, and the top border of an element are the values that a browser computes for it. The tests read them in a headless Chrome, in a frame 360 px wide and in a frame 720 px wide. The background color of a step is the computed background color of the nearest element around the text of the step that has a background color.
+- A definition of a spec file is a list item under its level-2 heading `Definitions`. It says what a word means that the ACs or the BCs of the file use.
+- A level-2 heading of a spec file is a line that starts with `## ` and that stands outside a fenced code block. Its name is the text of the line after `## `, without the spaces at its ends. Names are compared as they are written, with regard to the case of their letters.
+- The report is the last text of the reply in a task.
+- The text of a line of the report is what is left of the line after these steps in this order: remove each character `#`, `*`, and `_` and each backtick, remove the spaces at both ends, and remove one colon at the end. Texts are compared without regard to the case of their letters.
 
 ## Acceptance criteria
 
 ### AC-1
-WHEN `page.py` runs on a spec file, `page.py` SHALL write one HTML page that holds the full text of each AC and each BC of the task, and holds no assumption of the spec file and no AC and no BC that stood before the task.
+WHEN `page.py` runs on a spec file, `page.py` SHALL write one HTML page that holds the full text of each AC and each BC of the task, and holds no definition of the spec file and no AC and no BC that stood before the task.
 
 Layer: E2E Test (command)
 
@@ -150,11 +152,6 @@ Layer: E2E Test (claude -p)
 
 ### AC-34
 WHEN an AC of the task has a `Not verified:` line, `page.py` SHALL show the label "No test", the reason, and the steps in the full text of that AC.
-
-Layer: E2E Test (command)
-
-### AC-36
-WHEN `record.sh reset` runs on a spec file, `record.sh` SHALL write down each assumption that the spec file holds in the last commit as an assumption that stood before the task.
 
 Layer: E2E Test (command)
 
@@ -317,6 +314,16 @@ Layer: E2E Test (headless Chrome)
 WHEN the title of a part is wider than 60 columns, `page.py` SHALL write a line to standard output that holds `long:` and the title.
 
 Layer: E2E Test (command)
+
+### AC-74-1
+WHEN the atdd skill writes a spec file, the spec file SHALL hold no level-2 heading with a name other than `Definitions`, `Acceptance criteria`, and `Behavior contracts`.
+
+Layer: E2E Test (claude -p)
+
+### AC-74-2
+WHEN the atdd skill writes the report of a task, the report SHALL hold no line whose text is `Assumptions`.
+
+Layer: E2E Test (claude -p)
 
 ## Behavior contracts
 

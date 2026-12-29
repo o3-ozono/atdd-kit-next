@@ -22,7 +22,7 @@ for part in "AC-1" "WHEN step 1 runs, the system SHALL show 1." "unit" \
 done
 assert_contains "AC-1: the full text of the AC" "$(shown full-ac-1)" "WHEN step 1 runs"
 assert_contains "AC-1: the full text of the BC" "$(shown full-bc-1)" "the total grows by the price."
-assert_not_contains "AC-1: no assumption" "$all" "Prices are in one currency."
+assert_not_contains "AC-1: no definition" "$all" "A price is an amount in yen."
 
 # In a second task, the page holds the ACs of that task only.
 second_task
@@ -34,6 +34,6 @@ assert_contains "AC-1: an added AC" "$all" "WHEN step 3 runs, the system SHALL s
 assert_not_contains "AC-1: an AC that stood" "$all" "WHEN step 4 runs"
 assert_not_contains "AC-1: an AC without a test that stood" "$all" "easy to read"
 assert_not_contains "AC-1: a BC that stood" "$all" "the total grows by the price."
-assert_not_contains "AC-1: no assumption in a second task" "$all" "Prices are in one currency."
+assert_not_contains "AC-1: no definition in a second task" "$all" "A price is an amount in yen."
 
 finish
