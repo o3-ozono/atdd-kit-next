@@ -9,4 +9,4 @@ This branch holds working files only. Do not push it and do not merge it.
 - `renum.py` shifts the unit numbers of `.tr` files after a unit was added to or removed from the English file.
 - `methodology/<name>/*.tr` hold the Japanese sentences of `docs/methodology/<name>.md`.
 
-State: issue 39 is merged. The `.tr` files follow the English files as changed for issue 44. That issue removed the page of sources, so the work folder `methodology/sources` is gone. `cold-reader-findings.md` lists the findings that were left because the English files are written in the same way.
+State: issue 39 is merged. The `.tr` files follow the English files as changed for issue 61. That issue removed the page of sources, so the work folder `methodology/sources` is gone. `cold-reader-findings.md` lists the findings that were left because the English files are written in the same way.
