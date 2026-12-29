@@ -69,6 +69,12 @@ base_file_for() {
   printf '%s/%s.base' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
 }
 
+# Print the kept file for a key. It holds the text of each AC and BC that an
+# earlier task recorded and that the last commit does not hold.
+kept_file_for() {
+  printf '%s/%s.kept' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
+}
+
 # Print the path of the kept copy of a recorded test file with this hash.
 copy_of() {
   printf '%s/files/%s' "$RUN_DIR" "$1"
@@ -233,29 +239,49 @@ spec_assumptions() {
 
 # Write down which ACs, BCs, and assumptions stood before the current task.
 # The sources are:
-#   - the base of the earlier task
-#   - the ACs and BCs that were red or held in the records of the earlier task
 #   - the spec file in the last commit, which also gives the assumptions
-# None of them holds an AC of the current task that skipped red, also when this
-# runs late in the task.
+#   - the ACs and BCs that were red or held in the records of the earlier task
+#   - the ACs and BCs that an earlier call kept, of which the spec file still
+#     holds the ID
+# An AC or a BC of the last two sources is kept for the next call, in the kept
+# file, while the last commit does not hold it with the same ID and the same
+# text. The base of an earlier call is no source: it would bring back what a
+# commit removed or reworded since then.
+# None of the sources holds an AC of the current task that skipped red, also
+# when this runs late in the task.
 write_base() {
-  local base records list
+  local base kept records list head
   base="$(base_file_for "$1")"
+  kept="$(kept_file_for "$1")"
   records="$(record_file_for "$1")"
   ensure_run_dir || return 1
   list="$(mktemp)" || return 1
+  head="$(mktemp)" || { rm -f "$list"; return 1; }
+  if git show "HEAD:./$(norm_path "$1")" > "$list" 2>/dev/null; then
+    { spec_texts "$list"; spec_assumptions "$list"; } > "$head"
+  fi
+  : > "$list"
+  [ ! -f "$1" ] || spec_texts "$1" | cut -f 1 > "$list"
   {
-    [ ! -f "$base" ] || cat "$base"
     [ ! -f "$records" ] || awk -F '\t' '
       $1 == "record" { id = $3; next }
       $1 == "text" { text[id] = $2 }
       END { for (id in text) printf "%s\t%s\n", id, text[id] }
     ' "$records"
-    if git show "HEAD:./$(norm_path "$1")" > "$list" 2>/dev/null; then
-      spec_texts "$list"
-      spec_assumptions "$list"
-    fi
-  } | sort -u > "$base.new"
-  rm -f "$list"
+    [ ! -f "$kept" ] || awk -F '\t' -v ids="$list" '
+      BEGIN { while ((getline id < ids) > 0) now[id] }
+      $1 in now
+    ' "$kept"
+  } | awk -v committed="$head" '
+    BEGIN { while ((getline line < committed) > 0) held[line] }
+    !($0 in held)
+  ' | sort -u > "$kept.new"
+  sort -u "$head" "$kept.new" > "$base.new"
+  rm -f "$list" "$head"
+  if [ -s "$kept.new" ]; then
+    mv "$kept.new" "$kept"
+  else
+    rm -f "$kept.new" "$kept"
+  fi
   mv "$base.new" "$base"
 }
