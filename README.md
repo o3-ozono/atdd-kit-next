@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-atdd-kit-next distributes plugins for acceptance test-driven development (ATDD) with Claude Code. It holds one plugin now, `atdd-kit`, which takes one coding task from writing the acceptance criteria (ACs) to the completion check.
+atdd-kit-next distributes plugins for acceptance test-driven development (ATDD) with Claude Code. It holds two plugins now. `atdd-kit` takes one coding task from writing the acceptance criteria (ACs) to the completion check. `atdd-kit-upstream` is an optional plugin to use before `atdd-kit`. Its skills write a PRD (a document of the requirements), a Design Doc (a document of the design), and ADRs (records of architecture decisions).
 
 A coding agent that writes tests after it has seen the implementation tends to write tests that only confirm what the code already does. So `atdd-kit` has the agent write the tests before the implementation, and a script decides completion.
 
@@ -35,9 +35,24 @@ The skill takes the task through the steps in "What it does". It saves the ACs a
 
 The skill asks about a point that is fixed for the project, such as the language of the ACs, when it first needs the answer. It saves the answer in `.atdd-kit/config.yml` and does not ask again.
 
+## atdd-kit-upstream
+
+`atdd-kit-upstream` is an optional plugin with two skills to use before the atdd skill. Each skill first decides whether its output is needed, and writes no file when it is not.
+
+| Skill | What it does |
+|---|---|
+| `/atdd-kit-upstream:prd <request>` | Decides whether the request needs a PRD. If it does, asks one question at a time and writes the problem, the goal, the non-goals, what must not happen, and the open points to `specs/<feature>/prd.md`. |
+| `/atdd-kit-upstream:design <task>` | Decides whether the task needs a design record. If it does, writes a Design Doc (`specs/<feature>/design-doc.md`), ADRs (in `docs/adr/` by default), or both. |
+
+Install it with this command:
+
+```bash
+claude plugin install atdd-kit-upstream@atdd-kit-next
+```
+
 ## How it works
 
-[`docs/methodology/`](docs/methodology/README.md) gives the rules that the skill follows, each with its reason and its source. [`docs/optional-skills/`](docs/optional-skills/README.md) gives the rules for optional skills that are used before and after the atdd skill, such as an interview about the request or writing E2E Tests. The optional skills are not built yet.
+[`docs/methodology/`](docs/methodology/README.md) gives the rules that the atdd skill follows, each with its reason and its source. [`docs/optional-skills/`](docs/optional-skills/README.md) gives the rules for optional skills that are used before and after the atdd skill, such as an interview about the request or writing E2E Tests. Of the optional skills, the skill for a PRD and the skill for a Design Doc and ADRs are in `atdd-kit-upstream`. The other optional skills are not built yet.
 
 ## License
 
