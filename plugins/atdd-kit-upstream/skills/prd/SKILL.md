@@ -82,10 +82,12 @@ When an answer is vague, that is, when it does not state the item that the quest
 
 ### Where it lives
 
-- Write the file `<spec_dir>/<feature>/prd.md`. `spec_dir` comes from `.atdd-kit/config.yml` in the project root and defaults to `specs`.
-- `<feature>` is a short name in lowercase letters, digits, and hyphens, such as `loyalty-points`. If a folder of the feature exists, use it.
-- If the feature already has a `prd.md`, rewrite that file. Do not start a second PRD for the same feature.
-- Keep the PRD separate from the spec file `spec.md` of the feature. Do not write or change the spec file.
+- Write the file `docs/issues/<issue>/prd.md`.
+- When the request names an issue, with `#` and its number or with a link to the issue, `<issue>` is that number: `docs/issues/12/prd.md` for `#12`.
+- When the request names no issue, `<issue>` is a short name of the request, such as `loyalty-points`. Start it with a letter from `a` to `z`, and use only those letters, digits, and hyphens. Do not ask for an issue.
+- If the folder already holds a `prd.md`, rewrite that file. It is the PRD of this request.
+- Do not change the PRD of another request. A PRD stays as the record of its request, and a later request gets a PRD in a folder of its own.
+- Keep the PRD separate from the spec files. Do not write or change a spec file.
 
 ### Language
 
@@ -132,4 +134,4 @@ Rules:
 
 - Do not ask for approval of the PRD, and do not ask whether to continue.
 - If the PRD has an open point that only the user can answer, ask about one open point, as in step 2.
-- Otherwise end with a reply that gives the path of the PRD from the project root, such as `specs/loyalty-points/prd.md`, and says that the atdd skill reads it as input. This reply holds no question and no question mark.
+- Otherwise end with a reply that gives the path of the PRD from the project root, such as `docs/issues/12/prd.md`, and says that the atdd skill reads it as input. This reply holds no question and no question mark.

@@ -16,8 +16,9 @@ The rules of both skills are in `docs/optional-skills/`.
 - The interview is the turns of the prd skill on a request that needs a PRD, up to the turn in which the skill writes the PRD or stops the interview. An answer is vague when it does not state the point that the question asked about. An answer that says there is none states the point.
 - A spike tries something with code that is thrown away, to learn what to build.
 - The three questions for a design record are: (1) Does the task create or change a module boundary, a data shape, or a connection to an outside system? (2) Does the task include a decision that is hard to reverse later? (3) Are there two or more realistic options, and does the choice change the design of other parts?
-- The feature folder is `<spec_dir>/<feature>/`. `spec_dir` comes from `.atdd-kit/config.yml` and defaults to `specs`. `<feature>` is a short name in lowercase letters, digits, and hyphens. The skill uses the folder of the feature when one exists, and chooses the name otherwise.
-- The PRD of a feature is the file `prd.md` in the feature folder. The Design Doc of a task is the file `design-doc.md` in the feature folder.
+- A request names an issue when it holds the character `#` followed by the number of the issue, such as `#12`, or a URL whose path ends with `/issues/` and that number. The number of an issue is written in the digits `0` to `9`, without a zero in front.
+- The issue folder of a request that names an issue is `docs/issues/<number>/`, where `<number>` is the number of that issue. The issue folder of a request that names no issue is `docs/issues/<name>/`, where the skill chooses `<name>`.
+- The PRD of a request is the file `prd.md` in the issue folder of the request. The task of the design skill is what the request to the skill asks for. The Design Doc of a task is the file `design-doc.md` in the issue folder of that request.
 - The five items of a PRD are the headings `## Problem`, `## Goal`, `## Non-goals`, `## What must not happen`, and `## Open points`. The five items of a Design Doc are the headings `## Background`, `## Goals and non-goals`, `## Design`, `## Alternatives`, and `## Open points`. The four items of an ADR are the headings `## Status`, `## Context`, `## Decision`, and `## Consequences`. These headings stay in English in every language.
 - The status of an ADR is one of the words `Proposed`, `Accepted`, and `Superseded`, in English in every language.
 - An ADR is a Markdown file whose name is a number, a hyphen, and a short title, such as `0002-round-half-up.md`. When exactly one folder of the project holds ADRs, the ADR folder is that folder. When no folder of the project holds an ADR, the ADR folder is `docs/adr/`.
@@ -46,7 +47,7 @@ WHEN the prd skill ends a turn of the interview with a question to the user, the
 Layer: E2E Test (claude -p)
 
 ### AC-43-5
-WHEN the request and the answers of the user together state the problem, the goal, the non-goals, and what must not happen, the prd skill SHALL write the PRD of the feature with the five items of a PRD as its only level-2 headings, in the order Problem, Goal, Non-goals, What must not happen, Open points.
+WHEN the request and the answers of the user together state the problem, the goal, the non-goals, and what must not happen, the prd skill SHALL write the PRD of the request with the five items of a PRD as its only level-2 headings, in the order Problem, Goal, Non-goals, What must not happen, Open points.
 
 Layer: E2E Test (claude -p)
 
@@ -111,12 +112,32 @@ WHEN the design skill has written a Design Doc or an ADR in the first turn and t
 Layer: E2E Test (claude -p)
 
 ### AC-43-18
-The prd skill SHALL write no file other than the PRD of the feature.
+The prd skill SHALL write no file other than the PRD of the request.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-19
 The design skill SHALL write no file other than the Design Doc of the task and the ADRs in the ADR folder.
+
+Layer: E2E Test (claude -p)
+
+### AC-76-1
+WHEN the prd skill writes a PRD for a request that names an issue, the prd skill SHALL write the PRD to the file `docs/issues/<number>/prd.md`, where `<number>` is the number of that issue.
+
+Layer: E2E Test (claude -p)
+
+### AC-76-2
+WHEN the prd skill writes a PRD for a request that names no issue, the prd skill SHALL write the PRD to a file `docs/issues/<name>/prd.md`, where `<name>` starts with a letter from `a` to `z` and holds only the letters `a` to `z`, the digits `0` to `9`, and hyphens.
+
+Layer: E2E Test (claude -p)
+
+### AC-76-3
+WHEN the design skill writes a Design Doc for a request that names an issue, the design skill SHALL write the Design Doc to the file `docs/issues/<number>/design-doc.md`, where `<number>` is the number of that issue.
+
+Layer: E2E Test (claude -p)
+
+### AC-76-4
+WHEN the design skill writes a Design Doc for a request that names no issue, the design skill SHALL write the Design Doc to a file `docs/issues/<name>/design-doc.md`, where `<name>` starts with a letter from `a` to `z` and holds only the letters `a` to `z`, the digits `0` to `9`, and hyphens.
 
 Layer: E2E Test (claude -p)
 

@@ -10,7 +10,7 @@ Decide whether one task needs a design record. If it does, write a Design Doc, a
 The task is: $ARGUMENTS
 
 If no task is given above, use the task in the conversation.
-If a PRD exists for the task, read it as input.
+If a PRD exists for the task, read it as input. The prd skill writes it to `docs/issues/<issue>/prd.md`.
 
 A Design Doc describes the boundaries that a task changes. It is a working file that lives only during the task.
 An ADR is an architecture decision record: one decision with its context and its consequences. It stays in the repository.
@@ -104,8 +104,10 @@ Skip this step when the task needs no Design Doc.
 
 ### Where it lives
 
-- Write the file `<spec_dir>/<feature>/design-doc.md`. `spec_dir` comes from `.atdd-kit/config.yml` in the project root and defaults to `specs`.
-- `<feature>` is a short name in lowercase letters, digits, and hyphens, such as `receipt-storage`. If a folder of the feature exists, use it.
+- Write the file `docs/issues/<issue>/design-doc.md`.
+- When the task names an issue, with `#` and its number or with a link to the issue, `<issue>` is that number: `docs/issues/12/design-doc.md` for `#12`.
+- When the task names no issue, `<issue>` is a short name of the task, such as `receipt-storage`. Start it with a letter from `a` to `z`, and use only those letters, digits, and hyphens. Do not ask for an issue.
+- If a folder of the task already exists, for example with its PRD, use it.
 - The Design Doc has no number. It is deleted in the commit that completes the task, and the Git history keeps it.
 
 ### Format
