@@ -18,11 +18,39 @@ hash_file() {
   fi
 }
 
-# Print a path relative to the current directory when the path is inside it.
+# Print the path of a file relative to the current directory.
+# A relative path stays as it is, without "./" at its start.
+# An absolute path is compared with the current directory after the symbolic
+# links in both are resolved, so that one file gets one path. The path of a file
+# outside the current directory starts with "../".
+# An absolute path whose folder does not exist only loses $PWD at its start.
 norm_path() {
-  local p="$1"
+  local p="$1" dir base here up=""
   case "$p" in
-    "$PWD"/*) p="${p#"$PWD"/}" ;;
+    /*)
+      dir="${p%/*}"
+      base="${p##*/}"
+      if [ -n "$base" ] && dir="$(cd -P -- "${dir:-/}" 2>/dev/null && pwd -P)"; then
+        here="$(pwd -P)"
+        [ "$dir" != / ] || dir=""
+        [ "$here" != / ] || here=""
+        p="$dir/$base"
+        if [ "$p" = "$here" ]; then
+          p=.
+        else
+          # Go up from the current directory until it holds the file.
+          while [ -n "$here" ] && [ "${p#"$here"/}" = "$p" ]; do
+            here="${here%/*}"
+            up="../$up"
+          done
+          p="$up${p#"$here"/}"
+        fi
+      else
+        case "$p" in
+          "$PWD"/*) p="${p#"$PWD"/}" ;;
+        esac
+      fi
+      ;;
   esac
   while [ "${p#./}" != "$p" ]; do
     p="${p#./}"
