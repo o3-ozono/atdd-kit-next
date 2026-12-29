@@ -5,6 +5,8 @@
 ## Assumptions
 
 - An AC belongs to an earlier task when the last commit before the task holds it with the same text, or when it was recorded as red in the records that `record.sh reset` removes.
+- `record.sh reset` writes down what stood before the task: the ACs, the BCs, and the assumptions of the spec file in the last commit, and the ACs and the BCs that earlier tasks recorded and that are not committed. An AC or a BC that an earlier task recorded is not committed while the last commit does not hold it with the same ID and the same text.
+- `record.sh reset` keeps an AC or a BC of an earlier task that is not committed across later calls only while the spec file holds its ID. The ACs and the BCs in the records that the call itself removes are kept whatever the spec file holds: when the task before was not committed and the current task removes one of its ACs, the page of the current task shows that AC as removed.
 - An AC of an earlier task gets the state `earlier`, not `verified`, because the current task did not see it red. It counts only when the command for all tests passes.
 - An AC whose text changed belongs to the current task and needs a red record.
 - Lines that were added to a recorded test file are accepted only when they were there when another AC, BC, or guard was recorded. A recorded line that was changed or removed still fails the check.
@@ -267,6 +269,16 @@ Layer: E2E Test (command)
 
 ### AC-52-1
 IF the call of the command `mktemp` with which `check.sh` creates its folder for temporary files fails, THEN `check.sh` SHALL run no recorded command, SHALL NOT run the command for all tests, SHALL write to the standard error a line that starts with `check.sh:` and holds the text `cannot create a folder for temporary files`, SHALL write no line that starts with `Result:`, and SHALL exit with the code 2.
+
+Layer: E2E Test (command)
+
+### AC-69-1
+WHEN an AC or a BC stood at the start of any earlier task, the last commit holds the spec file without it, and `record.sh reset` starts a new task, `page.py` SHALL not count that AC or BC as removed and SHALL not show its ID on the page.
+
+Layer: E2E Test (command)
+
+### AC-69-2
+WHEN a task changes the text of an AC to a text that the AC had in any commit before the last commit, the last commit holds the AC with another text, and `record.sh reset` starts the task, `check.sh` SHALL show the AC as `FAIL` with the words "text changed" in its row.
 
 Layer: E2E Test (command)
 
