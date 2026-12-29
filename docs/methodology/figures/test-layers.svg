@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 394" width="760" height="394" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 800" width="472" height="800" role="img" aria-labelledby="t d">
 <title id="t">The three test layers</title>
-<desc id="d">Each bar covers the parts of the application that run. An E2E Test runs the whole application, from the GUI or from an HTTP API or a command. An Integration Test runs several parts, such as a function and the database. A Unit Test runs one function or a library API. An acceptance test of an AC takes the lowest layer that can verify the AC, and only the main user flows go through the GUI. PBT of a BC is a Unit Test.</desc>
+<desc id="d">The same drawing appears three times, once for each layer. It shows an application with a way in (a GUI, an HTTP API, or a command) and three functions, and outside the application a database and another service that the functions use. A dashed frame marks what runs in a test of the layer, and a tag with an arrow marks where the test calls the application. An E2E Test calls the way in, and the frame holds the whole application with the database and the other service. An Integration Test calls a function and runs several parts. In the example the frame holds two functions and the real database, and a mock stands where the other service would be. Which parts are real differs from test to test. A Unit Test calls one function or module, and the frame holds only that function. An acceptance test of an AC takes the lowest layer that can verify the AC, and only the main user flows go through the GUI. PBT of a BC is a Unit Test.</desc>
 <style>
 svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
@@ -8,45 +8,96 @@ text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end
 .bg{fill:var(--bg)}.full{fill:var(--teal)}.tint{fill:var(--tint)}.warm{fill:var(--warm)}
 .box{fill:var(--bg);stroke:var(--teal);stroke-width:2}.frame{fill:none;stroke:var(--teal);stroke-width:4}.dash{fill:var(--bg);stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}.wait{fill:var(--bg);stroke:var(--hot);stroke-width:2;stroke-dasharray:6 5}.bad{fill:var(--warm);stroke:var(--hot);stroke-width:2.5}
 .line{fill:none;stroke:var(--teal);stroke-width:3}.thin{fill:none;stroke:var(--rule);stroke-width:2}.tip{fill:var(--teal)}.white{fill:none;stroke:var(--on);stroke-width:3}.hot{fill:none;stroke:var(--hot);stroke-width:3}
+.in{fill:var(--tint);stroke:var(--teal);stroke-width:2}.dim{fill:var(--bg);stroke:var(--rule);stroke-width:2}.scope{fill:none;stroke:var(--teal);stroke-width:3;stroke-dasharray:9 6}.app{fill:none;stroke:var(--mute);stroke-width:1.5}.link{fill:none;stroke:var(--rule);stroke-width:3}.x{font-size:13px}.x2{font-size:12px}
 </style>
-<rect class="bg" width="760" height="394" rx="10"/>
-<text x="20" y="34" class="b">Layer</text>
-<text x="646" y="34" class="b">Used for</text>
-<rect x="176" y="14" width="100" height="330" rx="6" class="tint"/>
-<text x="226" y="34" class="b m s">GUI</text>
-<rect x="284" y="14" width="120" height="330" rx="6" class="tint"/>
-<text x="344" y="34" class="b m s">HTTP API,</text>
-<text x="344" y="52" class="b m s">command</text>
-<rect x="412" y="14" width="120" height="330" rx="6" class="tint"/>
-<text x="472" y="34" class="b m s">Function,</text>
-<text x="472" y="52" class="b m s">library API</text>
-<rect x="540" y="14" width="84" height="330" rx="6" class="tint"/>
-<text x="582" y="34" class="b m s">Database</text>
-<rect x="184" y="66" width="432" height="48" rx="8" class="full"/>
-<path style="fill:var(--on)" d="M196 81L210 90L196 99Z"/>
-<text x="220" y="95" class="s on">starts here</text>
-<text x="646" y="86" class="s">AC: main user</text>
-<text x="646" y="105" class="s">flows only</text>
-<rect x="292" y="132" width="324" height="48" rx="8" class="full"/>
-<path style="fill:var(--on)" d="M304 147L318 156L304 165Z"/>
-<text x="328" y="161" class="s on">starts here</text>
-<text x="646" y="161" class="s">AC</text>
-<rect x="420" y="206" width="196" height="48" rx="8" class="full"/>
-<path style="fill:var(--on)" d="M432 221L446 230L432 239Z"/>
-<text x="456" y="235" class="s on">starts here</text>
-<text x="646" y="235" class="s">AC</text>
-<rect x="420" y="280" width="104" height="48" rx="8" class="full"/>
-<path style="fill:var(--on)" d="M432 295L446 304L432 313Z"/>
-<text x="456" y="309" class="s on">one part</text>
-<text x="646" y="300" class="s">AC, and the</text>
-<text x="646" y="319" class="s">PBT of BCs</text>
-<text x="20" y="116" class="b">E2E Test</text>
-<text x="20" y="136" class="s mute">the whole</text>
-<text x="20" y="154" class="s mute">application</text>
-<text x="20" y="226" class="b">Integration Test</text>
-<text x="20" y="246" class="s mute">several parts</text>
-<text x="20" y="300" class="b">Unit Test</text>
-<text x="20" y="320" class="s mute">one function</text>
-<path class="thin" d="M20 193H740M20 267H740"/>
-<text x="20" y="374" class="s">Take the lowest layer that can verify the AC. A test of an API can belong to any layer.</text>
+<rect class="bg" width="472" height="800" rx="10"/>
+<text x="20" y="34"><tspan class="b">E2E Test</tspan><tspan class="s mute" dx="10">the whole application</tspan></text>
+<text x="20" y="54" class="x">Used for: AC. Through the GUI, main user flows only</text>
+<path class="link" d="M138 154H152M208 154H218M274 154H284M340 154H353M366 126H353V182H366"/>
+<rect x="22" y="112" width="324" height="84" rx="10" class="app"/>
+<rect class="bg" x="32" y="188" width="82" height="16"/>
+<text x="38" y="200" class="x mute">application</text>
+<rect x="28" y="126" width="110" height="56" rx="8" class="in"/>
+<text x="83" y="151" class="m x ">GUI, HTTP API,</text>
+<text x="83" y="168" class="m x ">or command</text>
+<rect x="152" y="126" width="56" height="56" rx="8" class="in"/>
+<text x="180" y="158" class="m x2 ">function</text>
+<rect x="218" y="126" width="56" height="56" rx="8" class="in"/>
+<text x="246" y="158" class="m x2 ">function</text>
+<rect x="284" y="126" width="56" height="56" rx="8" class="in"/>
+<text x="312" y="158" class="m x2 ">function</text>
+<path class="in" d="M366 112a38 6 0 0 1 76 0V140a38 6 0 0 1 -76 0Z"/>
+<path class="in" style="fill:none" d="M366 112a38 6 0 0 0 76 0"/>
+<text x="404" y="134" class="m x ">database</text>
+<rect x="366" y="162" width="76" height="40" rx="8" class="in"/>
+<text x="404" y="187" class="m x ">service</text>
+<rect x="12" y="98" width="438" height="112" rx="12" class="scope"/>
+<rect x="59" y="66" width="48" height="22" rx="11" class="full"/>
+<text x="83" y="81" class="m x b on">test</text>
+<path class="line" d="M83 88V116"/>
+<path class="tip" d="M76 115L83 126L90 115Z"/>
+<path class="thin" d="M12 230H460"/>
+<text x="20" y="258"><tspan class="b">Integration Test</tspan><tspan class="s mute" dx="10">several parts</tspan></text>
+<text x="20" y="278" class="x">Used for: AC</text>
+<path class="link" d="M138 378H152M208 378H218M274 378H284M340 378H353M366 350H353V406H366"/>
+<rect x="22" y="336" width="324" height="84" rx="10" class="app"/>
+<rect class="bg" x="32" y="412" width="82" height="16"/>
+<text x="38" y="424" class="x mute">application</text>
+<rect x="28" y="350" width="110" height="56" rx="8" class="dim"/>
+<text x="83" y="375" class="m x mute">GUI, HTTP API,</text>
+<text x="83" y="392" class="m x mute">or command</text>
+<rect x="152" y="350" width="56" height="56" rx="8" class="dim"/>
+<text x="180" y="382" class="m x2 mute">function</text>
+<rect x="218" y="350" width="56" height="56" rx="8" class="in"/>
+<text x="246" y="382" class="m x2 ">function</text>
+<rect x="284" y="350" width="56" height="56" rx="8" class="in"/>
+<text x="312" y="382" class="m x2 ">function</text>
+<path class="in" d="M366 336a38 6 0 0 1 76 0V364a38 6 0 0 1 -76 0Z"/>
+<path class="in" style="fill:none" d="M366 336a38 6 0 0 0 76 0"/>
+<text x="404" y="358" class="m x ">database</text>
+<rect x="366" y="386" width="76" height="40" rx="8" class="bad"/>
+<text x="404" y="411" class="m x b ht">mock</text>
+<rect x="212" y="322" width="238" height="112" rx="12" class="scope"/>
+<rect x="222" y="290" width="48" height="22" rx="11" class="full"/>
+<text x="246" y="305" class="m x b on">test</text>
+<path class="line" d="M246 312V340"/>
+<path class="tip" d="M239 339L246 350L253 339Z"/>
+<path class="thin" d="M12 454H460"/>
+<text x="20" y="482"><tspan class="b">Unit Test</tspan><tspan class="s mute" dx="10">one function or module</tspan></text>
+<text x="20" y="502" class="x">Used for: AC, and the PBT of BCs</text>
+<path class="link" d="M138 602H152M208 602H218M274 602H284M340 602H353M366 574H353V630H366"/>
+<rect x="22" y="560" width="324" height="84" rx="10" class="app"/>
+<rect class="bg" x="32" y="636" width="82" height="16"/>
+<text x="38" y="648" class="x mute">application</text>
+<rect x="28" y="574" width="110" height="56" rx="8" class="dim"/>
+<text x="83" y="599" class="m x mute">GUI, HTTP API,</text>
+<text x="83" y="616" class="m x mute">or command</text>
+<rect x="152" y="574" width="56" height="56" rx="8" class="dim"/>
+<text x="180" y="606" class="m x2 mute">function</text>
+<rect x="218" y="574" width="56" height="56" rx="8" class="in"/>
+<text x="246" y="606" class="m x2 ">function</text>
+<rect x="284" y="574" width="56" height="56" rx="8" class="dim"/>
+<text x="312" y="606" class="m x2 mute">function</text>
+<path class="dim" d="M366 560a38 6 0 0 1 76 0V588a38 6 0 0 1 -76 0Z"/>
+<path class="dim" style="fill:none" d="M366 560a38 6 0 0 0 76 0"/>
+<text x="404" y="582" class="m x mute">database</text>
+<rect x="366" y="610" width="76" height="40" rx="8" class="dim"/>
+<text x="404" y="635" class="m x mute">service</text>
+<rect x="212" y="566" width="68" height="72" rx="10" class="scope"/>
+<rect x="222" y="514" width="48" height="22" rx="11" class="full"/>
+<text x="246" y="529" class="m x b on">test</text>
+<path class="line" d="M246 536V564"/>
+<path class="tip" d="M239 563L246 574L253 563Z"/>
+<path class="thin" d="M12 682H460"/>
+<rect x="20" y="695" width="30" height="20" rx="5" class="scope"/>
+<text x="60" y="710" class="x">runs in the test</text>
+<rect x="262" y="695" width="30" height="20" rx="5" class="dim"/>
+<text x="302" y="710" class="x">does not run</text>
+<rect x="20" y="723" width="30" height="20" rx="5" class="bad"/>
+<text x="60" y="738" class="x">a mock in place of the real part</text>
+<rect x="258" y="723" width="38" height="20" rx="10" class="full"/>
+<text x="277" y="737" class="m x2 b on">test</text>
+<text x="302" y="738" class="x">where the test calls</text>
+<text x="20" y="768" class="x">Take the lowest layer that can verify the AC.</text>
+<text x="20" y="786" class="x">A test of an API can belong to any layer.</text>
 </svg>
