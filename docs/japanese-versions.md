@@ -46,6 +46,7 @@ This file gives the rules for writing and updating the Japanese files.
 | term of a BC | 項目 |
 | situation of an AC, range of a BC | 場面、範囲 |
 | assumption | 前提 |
+| definition of a word, a point that the request does not decide | 定義、依頼から決まらない点 |
 | gap in the ACs | 抜け |
 | reader without context | 文脈の無い読み手 |
 | path to the same outcome, entry point | ルート、入口 |

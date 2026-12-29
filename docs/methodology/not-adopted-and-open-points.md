@@ -13,7 +13,7 @@ This file belongs to the [methodology](README.md).
 | A risk-tier judgment inside the atdd skill | Leaving it out keeps the atdd skill thin. |
 | Calling `/verify` or `/code-review` from the atdd skill | The report ends the atdd skill. See [Running the app and review](../optional-skills/running-and-review.md). |
 | A checklist for human verification and steps for pull requests and merging | The report lists what was not verified. The project decides what to do with it. |
-| A log of decisions | Assumptions go with the ACs and into the report. A rejected option goes into an ADR only when it meets the questions in [When to write a Design Doc or an ADR](../optional-skills/design.md#when-to-write-a-design-doc-or-an-adr). |
+| A log of decisions | A point that the request leaves open is a question to the user before the ACs are written, so the agent has no decision of its own to log. A rejected option goes into an ADR only when it meets the questions in [When to write a Design Doc or an ADR](../optional-skills/design.md#when-to-write-a-design-doc-or-an-adr). |
 
 Source: Original.
 

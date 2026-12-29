@@ -125,6 +125,7 @@ Rules:
 - Give each AC an ID, such as `AC-1`. When the request names an issue, put the number of the issue after the letters and count from 1 for that issue, such as `AC-12-1`. Give a BC its ID in the same way, such as `BC-12-1`.
 - Never change an ID after it is given, also when a later task rewrites the sentence.
 - If a file in the project defines the names of screens or states, read it and use those names in the ACs. Work without such a file when there is none.
+- Define in the spec file each word that an AC or a BC uses and that the request, the code, and the documents of the project do not explain. A definition says what the word means and holds no decision.
 - Split an AC that does not fit in one EARS sentence.
 - For a behavior change, rewrite the ACs that change and name the ACs that stay.
 - For a bug fix, turn the steps to reproduce into one AC. Name the behavior that works now and that the fix could break. It gets no AC, because its test cannot be red. See [Step 3](#step-3-write-the-tests-first-then-implement).
@@ -138,6 +139,7 @@ AC-3 If the user adds an item with the quantity 0, then the system shall reject 
 
 Why: A fixed pattern puts the condition, the actor, and the response into every AC.
 An AC that says "the behavior does not change" reads the same for every change and adds no information.
+A reader who takes a word of an AC in another sense writes another test. A decision that stands among the definitions has no test.
 Whether a behavior-preserving change can be verified depends on the tests that guard it.
 
 Source: External for the patterns ([Mavin, EARS][mavin]).
@@ -145,6 +147,7 @@ The original paper is Mavin et al., "Easy Approach to Requirements Syntax (EARS)
 Writing ACs in EARS is a choice of this project.
 [Kiro][kiroreq] writes system behaviors in EARS in its requirements documents.
 The rules for each task type are original.
+The rule for definitions is original.
 The rules for IDs are original. A spec file lives across many tasks, and its tests and records name an AC by its ID. A number that restarts in each file, or an ID that changes with its sentence, would point a test at another AC. The number of the issue also leads from an AC back to the request that introduced it.
 
 ### Write a BC for each operation
@@ -210,26 +213,27 @@ Requiring failure ACs per task type is original.
 
 - List the other paths that reach the same outcome: another entry point, another role, another setting value. Decide for each path whether it needs an AC. If the project has a screen map, use its list of entry points.
 - For an object that has states, write what the same trigger does in each state. If the project has a state table, check each pair of state and trigger against it. A pair that the table does not answer is a gap.
-- Leave the search for counterexamples to PBT. See [Check each BC with PBT](#check-each-bc-with-pbt). PBT cannot find a purpose that no AC states. The list of assumptions below is the place to catch that.
-- List as assumptions the points that the request does not state and that you decided yourself. If an AC would change when an assumption turns out wrong, ask the user and do not assume.
+- Leave the search for counterexamples to PBT. See [Check each BC with PBT](#check-each-bc-with-pbt). PBT cannot find a purpose that no AC states. The questions to the user below are the place to catch that.
+- Ask the user about each point that the request does not decide and whose answer changes what gets built. Ask before writing the ACs. Do not decide such a point yourself, and do not keep a list of assumptions.
 
 This project does not have another model look for gaps in the ACs.
 
 Why: A separate review costs tokens and time on every task, and no measurement shows what it finds.
 Asking the same questions while writing costs two questions and a few lines of output.
 Whether this finds as many gaps as a separate review has not been checked.
+A point whose answer changes what gets built is a requirement, and only the user can decide it. A list of such points next to the ACs reads as settled, although the user decided none of them. A point whose answer changes nothing that gets built needs no record.
 The reader in the next section answers a different question: whether a sentence has one meaning.
 
 Source: External parts.
 The unwanted behaviour pattern is in [Mavin][mavin].
 [Hendrickson 2008][h08] gives example questions that draw out acceptance criteria while discussing a requirement.
 [Wynne 2015][exmap] describes Example Mapping: a question that nobody present can answer goes on a card, and many question cards mean that much is still unknown about the story.
-Applying that idea to a list of assumptions is this project's reading. Example Mapping is a conversation among people.
+This project takes an open point as such a question: the agent asks the user and does not answer it itself. Example Mapping is a conversation among people, so applying it to an agent and a user is this project's reading.
 The combination is original.
 
 ### Have one reader check what the sentences mean
 
-- After writing the ACs and the BCs, have one reader without context read them once, before the user sees them. The reader is a subagent that gets only the assumptions, the ACs, the BCs, and the definitions of the terms.
+- After writing the ACs and the BCs, have one reader without context read them once, before the user sees them. The reader is a subagent that gets only the definitions of the spec file, the ACs, and the BCs.
 - The reader reports a sentence only when it has more than one meaning, uses a name that nothing explains, or contradicts another sentence. The reader does not suggest ACs.
 - Rewrite each sentence that has a second meaning. Ask the user when the choice between the meanings changes what gets built and the request does not decide it.
 - Do this once for each task, and do not have the result read again.
@@ -344,7 +348,7 @@ The author's [Talk][talk] (slide 18) puts human involvement in the upstream stag
 - Choose the points that would cost most to find wrong after the implementation: what the user sees or gets that differs from now, what the task removes or stops doing, a case next to the change that stays as it is, and what happens when something goes wrong.
 - Show each point as a table with one row for one situation, as the output of a command before and after the task, or as a numbered list of steps. Write phrases, not sentences. Mark only what the task changes.
 - Give each point a title that names what the user checks, and keep the title within two lines on a phone. The script reports a title that is wider than 60 columns, where a full-width character counts as 2 columns. Show the title larger than the text of the tables and the steps, with a label and the number of the point above it, and draw a line above each point.
-- Below the points, fold the full text of the ACs and the BCs that the task adds or changes. Show their IDs and their counts only there. Leave the other ACs and BCs of the spec file off the page, and its assumptions too.
+- Below the points, fold the full text of the ACs and the BCs that the task adds or changes. Show their IDs and their counts only there. Leave the other ACs and BCs of the spec file off the page, and its definitions too.
 - The agent writes the points of the task in a sheet. A script builds the page from the sheet and the spec file, and refuses a sheet with more than 5 points. Nobody edits the page.
 - Show no result of a test on the page. The tests and CI show the results.
 - When the user speaks another language than the spec file, write the points in the language of the user, and show a translation of each sentence in the folded part. A translation belongs to the exact text of a sentence. When the sentence changes, show the original until it is translated again.
@@ -359,7 +363,7 @@ An agent that writes the sheet leans toward covering every AC, so the script hol
 In a table, the reader finds the row of one situation without reading the other rows. A printed output shows the change as the user will see it.
 A title that looks like a step of a list, or that runs over several lines, does not show where a point starts. The size and the line set the titles apart, and the script reports a long title because an agent tends to write a sentence as the title.
 An ID helps to find an AC in the spec file and says nothing about the behavior, so it stays with the full text.
-The page has no list of assumptions. An assumption that would change an AC is a question to the user before the ACs are written (see [Find gaps while writing](#find-gaps-while-writing)), and the other assumptions stay in the spec file and the report.
+The page has no list of points that the agent decided itself. A point that the request leaves open is a question to the user before the ACs are written (see [Find gaps while writing](#find-gaps-while-writing)).
 A page that is written by hand, or generated once, stops matching the file.
 In a spec file with thirty ACs of which a task changes two, the reader needs to find the two.
 A wrong translation would hide a changed AC, so a sentence without a current translation stays in the original.
@@ -509,7 +513,6 @@ Rules:
 - List separately, with reasons, the ACs and BCs that tests did not verify. Include each BC that was not checked with PBT, with the case, and each AC whose GUI layer was not verified. For a behavior-preserving change, list the code that no test guards.
 - For a bug fix, list the guarded behavior, and say for which added tests `record.sh broken` recorded a failing run against code broken on purpose.
 - For a BC that was checked with PBT, give the search: the number of inputs, and whether it found a failure.
-- Repeat the assumptions in the report.
 - End the atdd skill with the report. Completion is decided by the test result of each AC, not by running the app and not by review comments.
 
 Why: A check that returns pass or fail lets the agent find and fix its own gaps before it reports.
