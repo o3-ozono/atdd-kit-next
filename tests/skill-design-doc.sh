@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# AC-43-10, AC-43-11, AC-43-17, and AC-43-19 of specs/upstream-skills/spec.md:
-# for a task that changes a module boundary and holds no decision that is hard
-# to reverse, the design skill writes a Design Doc with its five items, and no ADR.
+# AC-43-10, AC-43-11, AC-43-17, AC-43-19, and AC-76-4 of
+# specs/upstream-skills/spec.md: for a task that changes a module boundary and
+# holds no decision that is hard to reverse, the design skill writes a Design Doc
+# with its five items, and no ADR. The request names no issue, so the Design Doc
+# goes into a folder of docs/issues/ with a short name.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -17,10 +19,11 @@ run_upstream design "Split receipt.py into two modules. pricing.py keeps total(i
 if [ "$live_ran" -eq 1 ]; then
   doc="$(doc_of_sample)"
   if [ -z "$doc" ]; then
-    fail "AC-43-10: no Design Doc at specs/<feature>/design-doc.md"
+    fail "AC-43-10: no Design Doc in a folder of docs/issues/ (the files design-doc.md of the sample: $(found_in_sample design-doc.md))"
     fail "AC-43-11: no Design Doc whose items the test can read"
     fail "AC-43-17: no reply after a Design Doc was written"
     fail "AC-43-19: no Design Doc to compare the written files with"
+    fail "AC-76-4: no Design Doc in a folder of docs/issues/ (the files design-doc.md of the sample: $(found_in_sample design-doc.md))"
   else
     assert_eq "AC-43-10: the ADRs of the sample" "" "$(numbered_of_sample)"
     assert_eq "AC-43-11: the level-2 headings of the Design Doc" "Background | Goals and non-goals | Design | Alternatives | Open points" "$(headings "$doc" 2)"
@@ -33,6 +36,8 @@ if [ "$live_ran" -eq 1 ]; then
     assert_contains "AC-43-17: the reply" "$report" "${doc#"$proj"/}"
     assert_eq "AC-43-17: the question marks in the reply" "0" "$(marks "$report")"
     assert_eq "AC-43-19: the files that the skill wrote" "?? ${doc#"$proj"/}" "$(written)"
+    # AC-76-4: the request names no issue, so the folder has a short name.
+    named_folder "${doc#"$proj"/}" 'design-doc[.]md' && pass || fail "AC-76-4: the Design Doc of a request that names no issue is ${doc#"$proj"/}"
   fi
 fi
 

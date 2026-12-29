@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# AC-43-3, AC-43-4, AC-43-5, AC-43-6, AC-43-7, and AC-43-18 of
+# AC-43-3, AC-43-4, AC-43-5, AC-43-6, AC-43-7, AC-43-18, and AC-76-2 of
 # specs/upstream-skills/spec.md: for a request that needs a PRD, the prd skill
 # asks one question in a turn, then writes the PRD with its five items in the
-# language of the settings, and ends without a question.
+# language of the settings, and ends without a question. The request names no
+# issue, so the PRD goes into a folder of docs/issues/ with a short name.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -24,7 +25,7 @@ if [ "$live_ran" -eq 1 ]; then
   assert_eq "AC-43-3: the files that the skill wrote in the first turn" "" "$(written)"
   [ "$(marks "$report")" -ge 1 ] && pass || fail "AC-43-3: the reply of the first turn holds no question mark"
   # Answer while the skill asks. A turn that asks holds one question mark.
-  while [ "$live_ran" -eq 1 ] && [ "$fails" -eq 0 ] && [ -z "$(prd_of_sample)" ] && [ "$turns" -lt 3 ]; do
+  while [ "$live_ran" -eq 1 ] && [ "$fails" -eq 0 ] && [ -z "$(found_in_sample prd.md)" ] && [ "$turns" -lt 3 ]; do
     assert_eq "AC-43-4: the question marks in the reply of a turn that asks" "1" "$(marks "$report")"
     answer_skill "$facts"
     turns=$((turns + 1))
@@ -35,10 +36,11 @@ if [ "$live_ran" -eq 1 ]; then
   prd="$(prd_of_sample)"
   if [ -z "$prd" ]; then
     fail "AC-43-4: the test got no turn that asks before a PRD was written"
-    fail "AC-43-5: no PRD at specs/<feature>/prd.md after $turns answers"
+    fail "AC-43-5: no PRD in a folder of docs/issues/ after $turns answers (the files prd.md of the sample: $(found_in_sample prd.md))"
     fail "AC-43-6: no PRD whose language the test can read"
     fail "AC-43-7: no reply after a PRD was written"
     fail "AC-43-18: no PRD to compare the written files with"
+    fail "AC-76-2: no PRD in a folder of docs/issues/ (the files prd.md of the sample: $(found_in_sample prd.md))"
   else
     assert_eq "AC-43-5: the level-2 headings of the PRD" "Problem | Goal | Non-goals | What must not happen | Open points" "$(headings "$prd" 2)"
     for item in "Problem" "Goal" "Non-goals" "What must not happen"; do
@@ -47,6 +49,8 @@ if [ "$live_ran" -eq 1 ]; then
     assert_contains "AC-43-7: the reply after the PRD was written" "$report" "${prd#"$proj"/}"
     assert_eq "AC-43-7: the question marks in the reply after the PRD was written" "0" "$(marks "$report")"
     assert_eq "AC-43-18: the files that the skill wrote" "?? ${prd#"$proj"/}" "$(written)"
+    # AC-76-2: the request names no issue, so the folder has a short name.
+    named_folder "${prd#"$proj"/}" 'prd[.]md' && pass || fail "AC-76-2: the PRD of a request that names no issue is ${prd#"$proj"/}"
   fi
 fi
 

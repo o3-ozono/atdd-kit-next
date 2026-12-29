@@ -95,6 +95,19 @@ sys.exit(0 if re.search("[\u3041-\u3096\u30a1-\u30fa]", sys.stdin.read()) else 1
 }
 
 # The PRD, the Design Doc, and the numbered Markdown files of the sample.
-prd_of_sample() { ls "$proj"/specs/*/prd.md 2>/dev/null | head -n 1; }
-doc_of_sample() { ls "$proj"/specs/*/design-doc.md 2>/dev/null | head -n 1; }
+prd_of_sample() { ls "$proj"/docs/issues/*/prd.md 2>/dev/null | head -n 1; }
+doc_of_sample() { ls "$proj"/docs/issues/*/design-doc.md 2>/dev/null | head -n 1; }
 numbered_of_sample() { find "$proj" -name '[0-9]*-*.md' -not -path '*/.git/*' | sort; }
+
+# found_in_sample <file name>: the paths of the files of the sample with that
+# name, from the root of the sample, joined with a space.
+found_in_sample() {
+  (cd "$proj" && find . -name "$1" -not -path './.git/*' | sed 's#^[.]/##' | sort | tr '\n' ' ' | sed 's/ $//')
+}
+
+# named_folder <path> <file name as a pattern>: succeed when the path is that
+# file in a folder of docs/issues/ whose name starts with a lowercase letter and
+# holds only lowercase letters, digits, and hyphens.
+named_folder() {
+  printf '%s' "$1" | LC_ALL=C grep -Eq "^docs/issues/[a-z][a-z0-9-]*/$2\$"
+}
