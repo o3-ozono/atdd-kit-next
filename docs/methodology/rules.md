@@ -343,6 +343,7 @@ The author's [Talk][talk] (slide 18) puts human involvement in the upstream stag
 - Show at most 5 points on the page. A point is one thing that the user checks to make the decision. Do not cover every AC and BC of the task with the points.
 - Choose the points that would cost most to find wrong after the implementation: what the user sees or gets that differs from now, what the task removes or stops doing, a case next to the change that stays as it is, and what happens when something goes wrong.
 - Show each point as a table with one row for one situation, as the output of a command before and after the task, or as a numbered list of steps. Write phrases, not sentences. Mark only what the task changes.
+- Give each point a title that names what the user checks, and keep the title within two lines on a phone. The script reports a title that is wider than 60 columns, where a full-width character counts as 2 columns. Show the title larger than the text of the tables and the steps, with a label and the number of the point above it, and draw a line above each point.
 - Below the points, fold the full text of the ACs and the BCs that the task adds or changes. Show their IDs and their counts only there. Leave the other ACs and BCs of the spec file off the page, and its assumptions too.
 - The agent writes the points of the task in a sheet. A script builds the page from the sheet and the spec file, and refuses a sheet with more than 5 points. Nobody edits the page.
 - Show no result of a test on the page. The tests and CI show the results.
@@ -356,6 +357,7 @@ A page with one purpose tells its reader what to do with it. A page that also sh
 A page that shows every AC of the task gives the user the spec file again in another form. The user decides with a few points, and reads the full text only to look up one AC.
 An agent that writes the sheet leans toward covering every AC, so the script holds the limit.
 In a table, the reader finds the row of one situation without reading the other rows. A printed output shows the change as the user will see it.
+A title that looks like a step of a list, or that runs over several lines, does not show where a point starts. The size and the line set the titles apart, and the script reports a long title because an agent tends to write a sentence as the title.
 An ID helps to find an AC in the spec file and says nothing about the behavior, so it stays with the full text.
 The page has no list of assumptions. An assumption that would change an AC is a question to the user before the ACs are written (see [Find gaps while writing](#find-gaps-while-writing)), and the other assumptions stay in the spec file and the report.
 A page that is written by hand, or generated once, stops matching the file.
@@ -368,7 +370,7 @@ Laura Bucchieri ("Tired of Reviewing Markdown? Make Yourself an HTML Spec Dashbo
 The table follows Kelley et al. ("A 'Nutrition Label' for Privacy", SOUPS 2009). In their laboratory study with 24 participants, a label in the form of a table let the participants find information more quickly and accurately than policies in natural language.
 A page that is checked before the work goes on follows the pattern "Check answers" of the GOV.UK Design System, which gives users "a second chance to notice and correct errors before submitting data".
 The counts of what the task adds, changes, and removes follow the last line that `terraform plan` prints, such as "Plan: 4 to add, 0 to change, 0 to destroy" (HashiCorp, the Terraform tutorial on the plan).
-The single purpose of the page, the limit of 5 points, the choice of the points, the folded full text with the IDs, the translations, and the writing check are original.
+The single purpose of the page, the limit of 5 points, the choice of the points, the form of the title of a point and its limit of 60 columns, the folded full text with the IDs, the translations, and the writing check are original.
 
 ## Step 3: Write the tests first, then implement
 
