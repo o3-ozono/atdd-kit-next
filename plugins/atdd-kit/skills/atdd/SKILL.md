@@ -217,13 +217,17 @@ Such a behavior works already, so its test passes from the start and cannot be r
 
 - For each BC whose `Check:` line says `PBT`, first read `${CLAUDE_SKILL_DIR}/references/pbt.md`, and follow it from the first test of the BC to the search before `check.sh`. It asks for one property for each postcondition and each invariant, the boundary values as explicit examples, an empty implementation of the operation before `record.sh red` with the BC ID, a fixed seed in the test configuration, and one search with 1,000 inputs after the implementation.
 - For a BC whose `Check:` line says `examples`, write its example-based tests before the implementation and record them as red in the same way, with the BC ID. Derive them from the BC, not from the implementation.
+- When the task changes the code of the operation of a BC that stood in the spec file before the task and whose `Check:` line says `PBT`, run the search of that BC before `check.sh`, also when the task leaves the BC as it is. The tests that stay run with a fixed seed, so only the search checks the changed code with new inputs. The section "A BC that stood before the task" of `${CLAUDE_SKILL_DIR}/references/pbt.md` says how.
 - For a bug fix, confirm that the reproduction test is red with the reported symptom before fixing. A test that fails for a different reason does not show that the reported bug is fixed.
 - Make every existing test pass.
 - When a test, an AC, or a BC must change after red, stop and ask the user, with the reason. After the user agrees, go back to step 2 for that AC: update the spec file and the test, build the page again when the task has one, then record the test again. Use `record.sh red` when the changed test fails. Use `record.sh change` with the same arguments when it already passes because the implementation exists. `check.sh` shows both cases, and the report repeats them. The same holds for a guarding test: ask first, then use `record.sh change <spec-file> guard-<n>`.
 
 ## Step 4: Check the completion conditions and report
 
-When a BC of the task was checked with PBT, run the search first. `${CLAUDE_SKILL_DIR}/references/pbt.md` describes it.
+Run the search first in each of these cases. `${CLAUDE_SKILL_DIR}/references/pbt.md` describes it.
+
+- A BC of the task was checked with PBT.
+- The task changed the code of the operation of a BC that stood in the spec file before the task and whose `Check:` line says `PBT`.
 
 Then run the check.
 
@@ -265,10 +269,11 @@ Whether the change can be verified depends on the tests that guard the code.
    ```
 
 4. Make the change. Do not rewrite the guarding tests. If the behavior must change, choose another task type and go back to step 1.
-5. Run the check, and fix the implementation until it answers `Result: complete`.
+5. Look in the spec files for a BC whose heading names a function or a method that you changed. If its `Check:` line says `PBT`, run the search of that BC: its property tests once, without the fixed seed and with 1,000 inputs. The tests that stay run with a fixed seed, so only the search checks the changed code with new inputs. The section "A BC that stood before the task" of `${CLAUDE_SKILL_DIR}/references/pbt.md` says how, and what to do when the search fails.
+6. Run the check, and fix the implementation until it answers `Result: complete`.
 
    ```bash
    bash "${CLAUDE_SKILL_DIR}/scripts/check.sh" --guard <name> --all '<command that runs every test of the project>'
    ```
 
-6. Report the results of the guarding tests, the added tests, and the existing tests. List the code that no test guards. The form is in `${CLAUDE_SKILL_DIR}/references/report.md`.
+7. Report the results of the guarding tests, the added tests, and the existing tests, and the search when you ran it. List the code that no test guards. The form is in `${CLAUDE_SKILL_DIR}/references/report.md`.
