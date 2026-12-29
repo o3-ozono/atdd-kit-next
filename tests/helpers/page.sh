@@ -83,11 +83,31 @@ print("[" + words[sys.argv[2]] + "]" if sys.argv[2] in words else "none")
 PY
 }
 
-# frame_of <anchor>: the ids of the frames around a row of the page, on one line.
-frame_of() { python3 "$page_text" frames "$html_file" "$1" 2>&1 | paste -sd ' ' -; }
+# The sheet of the task, next to the page of the spec file.
+sheet_file=".atdd-kit/page/specs__cart__spec.sheet.json"
 
-# links_in <anchor>: the targets of the links inside an element, on one line.
-links_in() { python3 "$page_text" links "$html_file" "$1" 2>&1 | paste -sd ' ' -; }
+# write_sheet: write standard input as the sheet of the task.
+write_sheet() {
+  mkdir -p .atdd-kit/page
+  cat > "$sheet_file"
+}
+
+# count_of <anchor>: how many elements of the page have that id.
+count_of() { python3 "$page_text" count "$html_file" "$1" 2>&1; }
+
+# folded <anchor>: "yes" when the element is in a part of the page that stays
+# closed until the reader opens it, and "no" otherwise.
+folded() { python3 "$page_text" folded "$html_file" "$1" 2>&1; }
+
+# second_task: the first task ends with a commit. The second task changes AC-1
+# and adds AC-3. AC-2, AC-4, and BC-1 stand unchanged.
+second_task() {
+  add_ac 4
+  commit_all "first task"
+  sed 's/step 1 runs/step 1 ends/' "$spec" > spec.new && mv spec.new "$spec"
+  add_ac 3
+  reset_records
+}
 
 # in_order <name> <text> <part>...: the text holds the parts in this order.
 in_order() {

@@ -83,7 +83,7 @@ Layer: Unit Test
 - Give each AC that a test verifies a `Layer:` line with `E2E Test`, `Integration Test`, or `Unit Test`. For an E2E Test, add what the test uses, such as `E2E Test (command)`. Say there when the GUI is not verified.
 - Only after the user agreed to leave an AC without a test, give that AC a `Not verified:` line with the reason and a `Steps:` line with the steps for a person to verify it. An AC needs both lines. Keep each on one line.
 - Give each BC a `Check:` line: `PBT`, or `examples` when the project has no PBT library. A BC that no test checks gets a `Not verified:` line with the reason.
-- Give each BC a line `ACs in range:`, and a line `ACs out of range:` when an AC describes a call that does not satisfy the preconditions. Write AC IDs with commas between them. The page needs these lines to place each AC, because no script can tell from the sentences which BC an AC belongs to.
+- Give each BC a line `ACs in range:`, and a line `ACs out of range:` when an AC describes a call that does not satisfy the preconditions. Write AC IDs with commas between them. No script can tell from the sentences which BC an AC belongs to, so these lines say it.
 - List an AC once, under the BC whose operation it describes. Leave out an AC that describes no operation with a BC, such as one about the size of a text.
 - Update these lines when you add or remove an AC. They are not part of the terms, so a change to them needs no new red.
 - Leave out the "Assumptions" section when there are none. Remove an assumption when the user confirms it or when it becomes an AC.

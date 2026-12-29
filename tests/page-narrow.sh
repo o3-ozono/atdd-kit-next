@@ -32,12 +32,30 @@ PY
   "$browser" "${flags[@]}" --dump-dom "file://$work/frame.html" 2>/dev/null | sed -n 's#.*<title>\(needs=[0-9]* frame=[0-9]*\)</title>.*#\1#p' | head -n 1
 }
 
-# The page holds a long path, a long sentence, and a BC with an AC in and out of its range.
+# The spec file holds a long path, a long sentence, and a BC with an AC in and out of its range.
 new_page narrow
 add_ac 3
 sed 's#show 3#write `plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh` and https://example.com/a/very/long/address/without/any/space/in/it#' "$spec" > spec.new && mv spec.new "$spec"
 list_acs 'ACs in range: AC-1' 'ACs out of range: AC-3'
 reset_records
+# The sheet holds a table with three columns, an output, and steps, each with a long text without a space.
+write_sheet <<'JSON'
+{
+  "kind": "New feature #7",
+  "title": "The cart writes `plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh`",
+  "parts": [
+    {"table": "Steps of the cart", "columns": ["A-column-with-a-long-name-that-has-no-space", "Now", "After"],
+     "rows": [["plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh", "Shows nothing",
+               {"text": "https://example.com/a/very/long/address/without/any/space/in/it", "not": "a-phrase-with-a-long-name-that-has-no-space", "note": "a-note-with-a-long-name-that-has-no-space-in-it-at-all"}],
+              ["Step 2", {"same": true}, {"same": true}]],
+     "note": "a-note-with-a-long-name-that-has-no-space-in-it-at-all-and-goes-on-and-on"},
+    {"output": "What the cart prints", "now": "$ cart plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh --and-a-long-option-without-a-space",
+     "after": "[[https://example.com/a/very/long/address/without/any/space/in/it/and/some/more/of/it]]"},
+    {"steps": "How the cart runs", "items": [
+      {"text": "plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh", "change": "added", "note": "a-note-with-a-long-name-that-has-no-space-in-it-at-all"}]}
+  ]
+}
+JSON
 run_page
 assert_eq "AC-29: exit code of page.py" "0" "$page_code"
 # A scrollbar can take a part of the 360 px, as it does on Linux, so the frame

@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""Build a page that shows the ACs and the BCs of a spec file, for comparing them with the request.
+"""Build a page with the points that the user checks to decide whether the ACs and the BCs of a task match the request.
 
 Usage:
   page.py <spec-file> [--lang <language>]
 
-Run it from the project root. The files go to .atdd-kit/page/, which Git ignores:
+Run it from the project root. The files are in .atdd-kit/page/, which Git ignores:
   <name>.html         the page, one file that loads nothing else
   <name>.txt          the text of the page, for a writing check
+  <name>.sheet.json   the sheet of the task, which the skill writes before it runs this script
   <name>.<lang>.json  the translations, when the page needs some
 
+The sheet holds at most 5 parts. Each part is one point that the user checks,
+shown as a table with one row for one situation, as the output that a command
+prints before and after the task, or as a list of steps. references/page.md
+gives its form. The script refuses a sheet in another form or with more parts,
+and prints "long: <phrase>" for each phrase of the sheet that is longer than 80
+characters.
+
+Below the points, one folded part holds the full text of the ACs and the BCs of
+the task: the ones that record.sh reset did not write down with the same text
+at the start of the task. It also counts the added, the changed, the removed,
+and the unchanged ones. The IDs of the ACs and the BCs stand in that part only.
+
 --lang is the language of the page, such as ja. The default is spec_language of
-.atdd-kit/config.yml. A sentence is translated when the translations hold its
-exact text, so a sentence that changes is shown in the original again.
-The script prints each sentence that has no translation. Fill it in in the
-translation file and run the script again. Write the translation of an AC as
-"<condition> → <response>", because the page shows the two parts side by side.
+.atdd-kit/config.yml. Write the sheet in the language of the page. A sentence
+of the spec file is translated when the translations hold its exact text, so a
+sentence that changes is shown in the original again. The script prints each
+sentence that has no translation. Fill it in in the translation file and run
+the script again.
 
-A BC lists its ACs in the lines "ACs in range:" and "ACs out of range:" of the
-spec file. The page places each AC in the frame that these lines give.
-
-The page shows no result of a test. It marks the ACs and the BCs that the task
-added or changed, beside those that stood before the task.
+The page shows no result of a test.
 """
 import argparse
 import datetime
@@ -43,7 +52,20 @@ LISTS = ("ACs in range", "ACs out of range")
 # in the same way.
 AC_ID = r"AC-\d+(?:-\d+)?"
 ANY_ID = r"(?:AC|BC)-\d+(?:-\d+)?"
-ARROW = " → "
+# A phrase of the sheet that is longer than this is reported.
+LONG = 80
+# A sheet with more parts than this is refused: the page is for a few points.
+MOST = 5
+KINDS = ("table", "output", "steps")
+KEYS = {
+    "sheet": {"kind", "title", "parts"},
+    "table": {"table", "columns", "rows", "note"},
+    "output": {"output", "now", "after", "note"},
+    "steps": {"steps", "items", "note"},
+    "cell": {"text", "not", "same", "note"},
+    "step": {"text", "change", "note"},
+}
+CHANGES = ("added", "changed")
 
 
 def is_ac(found):
@@ -72,9 +94,9 @@ def write(path, text):
 # ---- Input
 
 def parse_spec(text):
-    """Return the feature, the description, the assumptions, and the ACs and BCs."""
-    spec = {"feature": "", "description": "", "assumptions": [], "items": []}
-    section, item, fence = "", None, False
+    """Return the feature and the ACs and BCs of a spec file."""
+    spec = {"feature": "", "items": []}
+    item, fence = None, False
     for line in text.splitlines():
         s = line.strip()
         if re.match(r"```|~~~", s):
@@ -91,8 +113,6 @@ def parse_spec(text):
                 spec["items"].append(item)
             elif len(heading[1]) == 1:
                 spec["feature"] = heading[2]
-            else:
-                section = heading[2]
             continue
         if item is not None:
             listed = re.match(rf"(?:[-*]\s+)?({'|'.join(LISTS)}):\s*(.*)", s)
@@ -104,22 +124,14 @@ def parse_spec(text):
                 item["fields"].setdefault(field[1], []).append(field[2])
             else:
                 item["text"] = f"{item['text']} {s}".strip()
-        elif section == "Assumptions":
-            if re.match(r"[-*]\s", s):
-                spec["assumptions"].append(s[1:].strip())
-            elif spec["assumptions"]:
-                spec["assumptions"][-1] += f" {s}"
-        elif not section:
-            spec["description"] = f"{spec['description']} {s}".strip()
     return spec
 
 
-def frames(items):
-    """Return the ACs of each BC as (BC, ACs in range, ACs out of range), and the ACs that no BC lists."""
-    acs = {i["id"]: i for i in items if is_ac(i["id"])}
-    groups, placed = [], set()
+def check_lists(items):
+    """Refuse a line `ACs in range:` or `ACs out of range:` that lists something else than ACs of the spec file, each once."""
+    acs = {i["id"] for i in items if is_ac(i["id"])}
+    placed = set()
     for bc in (i for i in items if not is_ac(i["id"])):
-        found = {name: set() for name in LISTS}
         for name in LISTS:
             for value in bc["fields"].get(name, []):
                 line = f"{bc['id']}: the line '{name}: {value}'"
@@ -131,26 +143,6 @@ def frames(items):
                     if ac in placed:
                         die(f"{line} lists {ac} again. List an AC once, under one BC.")
                     placed.add(ac)
-                    found[name].add(ac)
-        groups.append((bc, *([acs[i] for i in acs if i in found[name]] for name in LISTS)))
-    return groups, [ac for i, ac in acs.items() if i not in placed]
-
-
-def divide(text):
-    """Return the condition and the response of an EARS sentence.
-
-    The condition is empty when the sentence has none, and None when the sentence
-    has one that cannot be told from the response.
-    """
-    if not re.match(r"(WHEN|WHILE|IF|WHERE)(?![A-Za-z])", text):
-        return "", text
-    shall = re.search(r"(?<![A-Za-z])SHALL(?![A-Za-z])", text)
-    head = text[:shall.start()] if shall else ""
-    then = re.search(r"[,、]?\s*(?<![A-Za-z])THEN(?![A-Za-z])\s*", head)
-    if then:
-        return text[:then.start()], text[then.end():]
-    comma = max(head.rfind(","), head.rfind("、"))
-    return (text[:comma], text[comma + 1:].strip()) if comma > 0 else (None, text)
 
 
 def shell(function, path):
@@ -160,14 +152,16 @@ def shell(function, path):
     return done.stdout.decode("utf-8")
 
 
-def before_task(path, assumptions):
-    """Return what stood with the same text before the task: the IDs of the ACs and BCs, and the assumptions."""
+def before_task(path):
+    """Return the IDs that stood with the same text before the task, and every ID that record.sh reset wrote down, in its order."""
     base = shell("base_file_for", path)
     if not os.path.isfile(base):
-        return set(), set()
-    stood = set(read(base).splitlines())
-    ids = {line.split("\t")[0] for line in shell("spec_texts", path).splitlines() if line in stood}
-    return ids, {text for text in assumptions if f"assumption\t{text}" in stood}
+        return set(), []
+    lines = read(base).splitlines()
+    stood = set(lines)
+    known = [line.split("\t")[0] for line in lines if re.fullmatch(ANY_ID, line.split("\t")[0])]
+    same = {line.split("\t")[0] for line in shell("spec_texts", path).splitlines() if line in stood}
+    return same, list(dict.fromkeys(known))
 
 
 class Words:
@@ -208,6 +202,121 @@ class Words:
         return self.look_up(text) if self.translate and text else None
 
 
+class Sheet:
+    """The sheet of a task: its kind, its title, and its parts, as references/page.md gives them."""
+
+    def __init__(self, path):
+        self.path = path
+        self.kind = self.title = ""
+        self.parts, self.phrases = [], []
+        if not os.path.exists(path):
+            return
+        try:
+            sheet = json.loads(read(path))
+        except ValueError as e:
+            self.wrong(f"it is not valid JSON: {e}")
+        if not isinstance(sheet, dict):
+            self.wrong("it must hold one JSON object with the keys `kind`, `title`, and `parts`.")
+        self.keys(sheet, "sheet", "the sheet")
+        self.kind = self.phrase(sheet, "kind", "the sheet")
+        self.title = self.phrase(sheet, "title", "the sheet")
+        parts = sheet.get("parts", [])
+        if not isinstance(parts, list):
+            self.wrong("`parts` must be a list of tables, outputs, and lists of steps.")
+        if len(parts) > MOST:
+            self.wrong(f"it holds {len(parts)} parts. A sheet with more than {MOST} parts is refused: keep the points that the user most needs to check.")
+        self.parts = [self.part(p, f"part {n}") for n, p in enumerate(parts, 1)]
+
+    def wrong(self, problem):
+        die(f"the sheet '{self.path}': {' '.join(str(problem).split())}")
+
+    def keys(self, found, kind, where):
+        for key in found:
+            if key not in KEYS[kind]:
+                self.wrong(f"{where} has the unknown key `{key}`. The keys are: {', '.join(sorted(KEYS[kind]))}.")
+
+    def text(self, found, key, where, needed=False):
+        value = found.get(key)
+        if value is None and not needed:
+            return ""
+        if not isinstance(value, str) or (needed and not value.strip()):
+            self.wrong(f"{where} needs `{key}` as a text." if needed else f"{where}: `{key}` must be a text.")
+        return value
+
+    def phrase(self, found, key, where, needed=False):
+        value = self.text(found, key, where, needed)
+        if value:
+            self.phrases.append(value)
+        return value
+
+    def part(self, found, where):
+        if not isinstance(found, dict) or sum(k in found for k in KINDS) != 1:
+            self.wrong(f"{where} must be an object with one of the keys `table`, `output`, and `steps`.")
+        kind = next(k for k in KINDS if k in found)
+        self.keys(found, kind, where)
+        part = {"kind": kind, "title": self.phrase(found, kind, where, needed=True), "note": self.phrase(found, "note", where)}
+        if kind == "table":
+            columns = found.get("columns")
+            if not isinstance(columns, list) or len(columns) < 2 or not all(isinstance(c, str) for c in columns):
+                self.wrong(f"{where} needs `columns` as a list of two or more texts.")
+            self.phrases += columns
+            rows = found.get("rows")
+            if not isinstance(rows, list):
+                self.wrong(f"{where} needs `rows` as a list of rows.")
+            part["columns"] = columns
+            part["rows"] = [self.row(r, len(columns), f"{where}, row {n}") for n, r in enumerate(rows, 1)]
+        elif kind == "output":
+            part["now"] = self.text(found, "now", where)
+            part["after"] = self.text(found, "after", where)
+            if not part["now"] and not part["after"]:
+                self.wrong(f"{where}: an output needs `now`, `after`, or both.")
+        else:
+            items = found.get("items")
+            if not isinstance(items, list):
+                self.wrong(f"{where} needs `items` as a list of steps.")
+            part["items"] = [self.step(s, f"{where}, step {n}") for n, s in enumerate(items, 1)]
+        return part
+
+    def row(self, found, width, where):
+        if not isinstance(found, list) or len(found) != width:
+            count = len(found) if isinstance(found, list) else 0
+            self.wrong(f"{where} has {count} cells, and the table has {width} columns.")
+        return [self.cell(c, f"{where}, cell {n}") for n, c in enumerate(found, 1)]
+
+    def cell(self, found, where):
+        if isinstance(found, str):
+            found = {"text": found}
+        if not isinstance(found, dict):
+            self.wrong(f"{where} must be a text or an object.")
+        self.keys(found, "cell", where)
+        if found.get("same", False) not in (True, False):
+            self.wrong(f"{where}: `same` must be true or false.")
+        return {
+            "text": self.phrase(found, "text", where),
+            "not": self.phrase(found, "not", where),
+            "note": self.phrase(found, "note", where),
+            "same": bool(found.get("same", False)),
+        }
+
+    def step(self, found, where):
+        if isinstance(found, str):
+            found = {"text": found}
+        if not isinstance(found, dict):
+            self.wrong(f"{where} must be a text or an object.")
+        self.keys(found, "step", where)
+        change = found.get("change")
+        if change is not None and change not in CHANGES:
+            self.wrong(f"{where}: `change` must be `added` or `changed`.")
+        return {
+            "text": self.phrase(found, "text", where, needed=True),
+            "note": self.phrase(found, "note", where),
+            "change": change,
+        }
+
+    def long(self):
+        return [p for p in dict.fromkeys(self.phrases) if len(p) > LONG]
+
+
 # ---- Page
 
 def rich(text):
@@ -215,13 +324,15 @@ def rich(text):
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
 
 
+def printed(text):
+    """Escape the text of an output and mark the parts between [[ and ]]."""
+    return re.sub(r"\[\[(.+?)\]\]", r"<mark>\1</mark>", html.escape(text), flags=re.S)
+
+
 class Builder:
-    def __init__(self, spec, spec_path, words, lang, stood, assumed, placed):
+    def __init__(self, spec, spec_path, words, lang, sheet, task, counts, removed):
         self.spec, self.path, self.words, self.lang = spec, spec_path, words, lang
-        self.stood, self.assumed = stood, assumed
-        self.items = spec["items"]
-        self.groups, self.rest = placed
-        self.undivided = {}
+        self.sheet, self.task, self.counts, self.removed = sheet, task, counts, removed
         # record.sh compares this hash with the spec file to tell an older page.
         with open(spec_path, "rb") as f:
             self.spec_hash = hashlib.sha256(f.read()).hexdigest()
@@ -235,186 +346,136 @@ class Builder:
             return rich(text)
         return f'<span lang="{html.escape(self.words.spec_lang)}">{rich(text)}</span>'
 
-    def say(self, text):
-        """The translation of a sentence of the spec file, or the sentence itself."""
+    def say(self, text, tag="p", kind=""):
+        """A sentence of the spec file: its translation with the original after it, or the original alone."""
+        attr = f' class="{kind}"' if kind else ""
         translated = self.words.translation(text)
-        return rich(translated) if translated else self.original(text)
+        if not translated:
+            return f"<{tag}{attr}>{self.original(text)}</{tag}>"
+        return f'<{tag}{attr}>{rich(translated)}</{tag}><{tag} class="orig" data-skip>{self.original(text)}</{tag}>'
 
-    def value(self, key, text):
-        return self.label(key).replace("{v}", self.say(text))
+    def fact(self, key, text, sentence):
+        """A label with a value of the spec file in it, such as the layer. A translated sentence keeps its original."""
+        translated = self.words.translation(text)
+        line = self.label(key).replace("{v}", rich(translated) if translated else self.original(text))
+        kept = f'<p class="orig" data-skip>{self.original(text)}</p>' if translated and sentence else ""
+        return f'<p class="fact">{line}</p>{kept}'
 
-    def sources(self, *texts):
-        """The sentences as the spec file has them. The text file leaves them out."""
-        return "".join(f"<p data-skip>{self.original(t)}</p>" for t in dict.fromkeys(texts) if t)
+    # -- The parts of the sheet
 
-    def translated(self, texts):
-        return [t for t in texts if self.words.translation(t)]
+    def table(self, part, anchor):
+        width = len(part["columns"])
+        shares = {2: (42, 58), 3: (28, 28, 44)}.get(width, [100 // width] * width)
+        cols = "".join(f'<col style="width:{share}%">' for share in shares)
+        head = "".join(f"<th>{rich(c)}</th>" for c in part["columns"])
+        rows = "".join(
+            f'<tr id="{anchor}-row-{n}">{"".join(self.cell(c, m == 0, m == width - 1) for m, c in enumerate(row))}</tr>'
+            for n, row in enumerate(part["rows"], 1)
+        )
+        return f"<table><colgroup>{cols}</colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
 
-    def fold(self, title, content):
-        """Details that stay closed until the reader opens them."""
-        return f'<details><summary data-skip>{self.label(title)}</summary>{content}</details>' if content else ""
+    def cell(self, cell, first, last):
+        """A cell. The last column is what the user checks, so it carries the color unless the task leaves it as it is."""
+        parts = []
+        if cell["not"]:
+            parts.append(f'<span class="tag no">✕ {rich(cell["not"])}</span>')
+        if cell["text"]:
+            parts.append(rich(cell["text"]))
+        if cell["same"]:
+            parts.append(f'<span class="tag same">{self.label("unchanged")}</span>')
+        note = f'<small>{rich(cell["note"])}</small>' if cell["note"] else ""
+        kind = "same" if cell["same"] else ("new" if last else "")
+        tag = "th" if first else "td"
+        return f'<{tag} class="{kind}">{" ".join(parts)}{note}</{tag}>'
 
-    def marks(self, item):
-        """The marks of a row: an AC or a BC of the task, and an AC without a test."""
-        found = []
-        if self.stood and item["id"] not in self.stood:
-            found.append("task")
-        if is_ac(item["id"]) and item["fields"].get("Not verified"):
-            found.append("no_test")
-        return "".join(f'<span class="mark {key}">{self.label(key)}</span>' for key in found)
+    def output(self, part, anchor):
+        panes = []
+        for key in ("now", "after"):
+            if part[key]:
+                panes.append(f'<div class="pane {key}"><p class="when">{self.label(key)}</p><pre data-skip>{printed(part[key])}</pre></div>')
+        return "".join(panes)
+
+    def steps(self, part, anchor):
+        items = []
+        for n, step in enumerate(part["items"], 1):
+            tag = f' <span class="tag {step["change"]}">{self.label(step["change"])}</span>' if step["change"] else ""
+            note = f'<small>{rich(step["note"])}</small>' if step["note"] else ""
+            kind = ' class="new"' if step["change"] else ""
+            items.append(f'<li id="{anchor}-step-{n}"{kind}><div>{rich(step["text"])}{tag}{note}</div></li>')
+        return f'<ol>{"".join(items)}</ol>'
+
+    def part(self, part, n):
+        anchor = f"part-{n}"
+        body = getattr(self, part["kind"])(part, anchor)
+        note = f'<p class="note">{rich(part["note"])}</p>' if part["note"] else ""
+        number = f'<span class="no" id="{anchor}-number">{n}</span>'
+        return f'<section class="part" id="{anchor}"><h3>{number}<span>{rich(part["title"])}</span></h3>{body}{note}</section>'
+
+    # -- The full text of an AC or a BC
 
     def facts(self, item):
         """How the item is checked: the layer, or the reason and the steps for a person."""
         lines = []
         for field, key in (("Not verified", "why"), ("Steps", "steps"), ("Layer", "layer"), ("Check", "check")):
-            lines += [self.value(key, x) for x in item["fields"].get(field, [])]
-        return "".join(f"<p>{line}</p>" for line in lines)
+            lines += [self.fact(key, x, sentence=key in ("why", "steps")) for x in item["fields"].get(field, [])]
+        return "".join(lines)
 
-    def checked_by(self, item):
-        return [x for f in ("Not verified", "Steps", "Layer", "Check") for x in item["fields"].get(f, [])]
+    def terms(self, bc):
+        groups = []
+        for term in TERMS:
+            texts = bc["fields"].get(term)
+            if texts:
+                groups.append(f'<dt>{self.label(term)}</dt>{"".join(self.say(t, "dd") for t in texts)}')
+        return f'<dl>{"".join(groups)}</dl>' if groups else ""
 
-    # -- One AC: situation, ID and marks, expected behavior
+    def entry(self, item):
+        no_test = is_ac(item["id"]) and item["fields"].get("Not verified")
+        mark = f' <span class="tag no">{self.label("no_test")}</span>' if no_test else ""
+        head = f'<p class="eid">{item["id"]}{mark}</p>'
+        if is_ac(item["id"]):
+            body = self.say(item["text"] or item["name"])
+        else:
+            body = (self.say(item["name"], kind="op") if item["name"] else "") + (self.say(item["text"]) if item["text"] else "") + self.terms(item)
+        return f'<div class="entry" id="full-{item["id"].lower()}">{head}{body}{self.facts(item)}</div>'
 
-    def parts(self, text):
-        """The condition and the response as HTML. The condition is None when the text stays in one part."""
-        translated = self.words.translation(text)
-        if not translated:
-            condition, response = divide(text)
-            return (self.original(condition) if condition else condition), self.original(response)
-        if ARROW in translated:
-            condition, response = translated.split(ARROW, 1)
-            return rich(condition), rich(response)
-        if divide(text)[0] == "":
-            return "", rich(translated)
-        self.undivided[text] = True
-        return None, rich(translated)
+    # -- The page
 
-    def ac_row(self, item):
-        text = item["text"] or item["name"]
-        condition, response = self.parts(text)
-        failure = text.startswith("IF ")
-        kinds = "".join(k for k, on in ((" odd", failure), (" whole", condition is None)) if on)
-        case = f'<p class="case">{self.label("failure_case")}</p>' if failure else ""
-        when = "" if condition is None else f'<div class="when">{case}<p>{condition or self.label("always")}</p></div>'
-        more = self.fold(
-            "more_hand" if item["fields"].get("Steps") else "more_test",
-            self.facts(item) + self.sources(text, *self.translated(self.checked_by(item))),
+    def top(self, feature):
+        kind = f'<p class="kind" id="kind">{rich(self.sheet.kind)}</p>' if self.sheet.kind else ""
+        headline = f'<h2 id="headline">{rich(self.sheet.title)}</h2>' if self.sheet.title else ""
+        return f'<header id="top"><h1>{self.label("title", feature=feature)}</h1>{kind}{headline}</header>'
+
+    def points(self):
+        """The parts of the sheet: the points that the user checks."""
+        if not self.sheet.parts:
+            return ""
+        parts = "".join(self.part(p, n) for n, p in enumerate(self.sheet.parts, 1))
+        return f'<section id="points"><p class="lead">{self.label("points")}</p>{parts}</section>'
+
+    def full(self):
+        """The folded part: the counts, the full text of each AC and BC of the task, and the IDs that the task removed."""
+        counts = "".join(
+            f'<span class="count" id="count-{key}">{self.label(key)} <span class="n">{n}</span></span>' for key, n in self.counts
         )
+        removed = ""
+        if self.removed:
+            ids = "".join(f'<span class="acid">{html.escape(i)}</span>' for i in self.removed)
+            removed = f'<p id="removed"><span class="lead">{self.label("removed")}</span>{ids}</p>'
         return (
-            f'<li class="flow{kinds}" id="{item["id"].lower()}">{when}'
-            f'<div class="mid"><div class="id">{item["id"]}</div><div class="arrow"></div><div class="marks">{self.marks(item)}</div></div>'
-            f'<div class="then">{case if condition is None else ""}<p>{response}</p>{more}</div></li>'
+            f'<details id="full"><summary>{self.label("full", n=len(self.task))}</summary>'
+            f'<p class="counts" id="counts">{counts}</p>{"".join(self.entry(i) for i in self.task)}{removed}</details>'
         )
-
-    def ac_rows(self, items):
-        if not items:
-            return ""
-        heads = f'<div class="heads" data-skip><div>{self.label("situation")}</div><div></div><div>{self.label("behavior")}</div></div>'
-        return f'{heads}<ol class="flows">{"".join(self.ac_row(i) for i in items)}</ol>'
-
-    # -- One BC: preconditions, operation, postconditions, and the invariants
-
-    def operation(self, bc):
-        return self.say(bc["name"]) if bc["name"] else bc["id"]
-
-    def terms(self, bc, term):
-        texts = bc["fields"].get(term)
-        if not texts:
-            return ""
-        lines = "".join(f"<p>{self.say(t)}</p>" for t in texts)
-        return f'<div class="{term.lower()}"><h3>{self.label(term)}</h3>{lines}</div>'
-
-    def bc_row(self, bc):
-        arrow = '<div class="arrow"></div>'
-        steps = [self.terms(bc, "Precondition"), f'<div class="op">{self.operation(bc)}</div>', self.terms(bc, "Postcondition")]
-        said = [bc["name"], bc["text"], *(x for t in TERMS for x in bc["fields"].get(t, [])), *self.checked_by(bc)]
-        text = f'<p>{self.say(bc["text"])}</p>' if bc["text"] else ""
-        more = self.fold("more_bc", self.facts(bc) + self.sources(*self.translated(said)))
-        return (
-            f'<div class="bc" id="{bc["id"].lower()}"><div class="tab"><div class="id">{bc["id"]}</div>{self.marks(bc)}</div>'
-            f'{text}<div class="rule">{arrow.join(s for s in steps if s)}</div>{self.terms(bc, "Invariant")}{more}</div>'
-        )
-
-    def bc_section(self, bc, inside, outside):
-        out = ""
-        if outside:
-            title = self.label("out_of_range", id=bc["id"])
-            out = f'<div class="frame none" id="frame-out-{bc["id"].lower()}"><h3>{title}</h3>{self.ac_rows(outside)}</div>'
-        return (
-            f'<section class="band"><h2>{self.operation(bc)}</h2>'
-            f'<div class="frame" id="frame-{bc["id"].lower()}">{self.bc_row(bc)}{self.ac_rows(inside)}</div>{out}</section>'
-        )
-
-    def rest_title(self):
-        given = all(any(bc["fields"].get(name) for name in LISTS) for bc, _, _ in self.groups)
-        return self.label("no_bc" if given else "bc_not_given")
-
-    def rest_section(self):
-        if not self.rest:
-            return ""
-        return f'<section class="band"><div class="frame none" id="frame-none"><h2>{self.rest_title()}</h2>{self.ac_rows(self.rest)}</div></section>'
-
-    # -- The top and the assumptions
-
-    def task_links(self):
-        """Links to the ACs and the BCs of the task, when others stood before it."""
-        if not self.stood:
-            return ""
-        new = [i["id"] for i in self.items if i["id"] not in self.stood]
-        new.sort(key=lambda found: not is_ac(found))
-        links = "".join(f'<a href="#{found.lower()}">{found}</a>' for found in new)
-        return f'<p class="links" id="task"><span>{self.label("task_links")}</span>{links}</p>' if links else ""
-
-    def assumption_section(self):
-        texts = self.spec["assumptions"]
-        if not texts:
-            return ""
-        earlier = [text for text in texts if text in self.assumed]
-        new = [text for text in texts if text not in self.assumed]
-        parts = []
-        if new:
-            parts.append(f'<p class="note">{self.label("assumptions_note", n=len(new))}</p>{self.assumption_list(new)}')
-        if earlier:
-            title = self.label("earlier_assumptions", n=len(earlier))
-            parts.append(f'<details id="earlier-assumptions"><summary>{title}</summary>{self.assumption_list(earlier)}</details>')
-        return "".join(parts) + self.fold("original", self.sources(*self.translated(texts)))
-
-    def assumption_list(self, texts):
-        lines = []
-        for text in texts:
-            shown = self.words.translation(text) or text
-            first = re.match(r"(.+?(?:。|[.!?](?=\s+[A-Z`])))\s*(.+)", shown)
-            show = rich if self.words.translation(text) else self.original
-            rest = f'<p class="more">{show(first[2])}</p>' if first else ""
-            lines.append(f"<li><p>{show(first[1] if first else shown)}</p>{rest}</li>")
-        return f'<ol class="assumptions">{"".join(lines)}</ol>'
 
     def footer(self):
         now = f"{datetime.datetime.now():%Y-%m-%d %H:%M}"
         source = self.label("source").replace("{path}", f"<code>{html.escape(self.path)}</code>")
-        return f'<p>{source}</p><p>{self.label("built", time=now)}</p>'
+        return f'<footer><p>{source}</p><p>{self.label("built", time=now)}</p></footer>'
 
     def page(self):
         feature = self.spec["feature"] or os.path.basename(os.path.dirname(self.path))
-
-        def section(key, content):
-            return f'<section class="band" id="{key}"><h2>{self.label(key)}</h2>{content}</section>' if content else ""
-
-        read_note = " ".join(self.label(k) for k in (("read_bc", "read_ac") if self.groups else ("read_ac",)))
-        sections = "".join((
-            section("assumptions", self.assumption_section()),
-            f'<section class="band"><p class="note">{read_note}</p></section>',
-            *(self.bc_section(*group) for group in self.groups),
-            self.rest_section(),
-        ))
-        description = self.spec["description"]
-        lead = f'<p class="lead">{self.say(description)}</p>' if description else ""
-        source = self.fold("original", self.sources(*self.translated([description])))
         about = (
-            f"Acceptance criteria and behavior contracts of the feature {feature}, drawn as figures, "
-            "for comparing them with the request before the implementation. "
-            "A solid frame is the range of one behavior contract, and an arrow leads from each situation to the expected behavior. "
-            "Read which assumptions were made and which criteria the task added or changed."
+            f"The points to check in the acceptance criteria and behavior contracts that a task adds or changes in the feature {feature}, "
+            "for comparing them with the request before the implementation."
         )
         return f"""<!DOCTYPE html>
 <html lang="{html.escape(self.lang)}"><head><meta charset="utf-8"><title>{self.label("title", feature=feature)}</title>
@@ -423,10 +484,7 @@ class Builder:
 <meta name="atdd-kit:spec-hash" content="{self.spec_hash}">
 <style>
 {read(os.path.join(HERE, "page.css"))}</style></head><body>
-<header class="band top"><h1>{self.label("title", feature=feature)}</h1>
-<p class="purpose" id="purpose">{self.label("purpose")}</p>{lead}{source}{self.task_links()}</header>
-<main>{sections}</main>
-<footer class="band">{self.footer()}</footer>
+<main>{self.top(feature)}{self.points()}{self.full()}{self.footer()}</main>
 </body></html>
 """
 
@@ -434,8 +492,8 @@ class Builder:
 class Text(HTMLParser):
     """The text of a page, one block on each line, without the parts marked data-skip."""
 
-    BLOCKS = {"p", "h1", "h2", "h3", "li", "div", "section", "article", "small", "details", "header", "footer"}
-    VOID = {"meta", "br"}
+    BLOCKS = {"p", "h1", "h2", "h3", "li", "div", "section", "small", "details", "summary", "header", "footer", "th", "td", "dt", "dd", "pre"}
+    VOID = {"meta", "br", "col"}
 
     def __init__(self, page):
         super().__init__(convert_charrefs=True)
@@ -482,16 +540,26 @@ def main():
     if not os.path.isfile(args.spec):
         die(f"no spec file at '{args.spec}'")
     spec = parse_spec(read(args.spec))
-    if not any(is_ac(i["id"]) for i in spec["items"]):
+    items = spec["items"]
+    if not any(is_ac(i["id"]) for i in items):
         die(f"'{args.spec}' has no AC. Write a heading such as '### AC-1' first.")
-    placed = frames(spec["items"])
+    check_lists(items)
 
     path = shell("norm_path", args.spec)
     stem = os.path.join(PAGE_DIR, os.path.splitext(path.replace("/", "__"))[0])
     words_path = f"{stem}.{lang}.json"
     words = Words(lang, spec_lang, words_path)
-    stood, assumed = before_task(args.spec, spec["assumptions"])
-    builder = Builder(spec, path, words, lang, stood, assumed, placed)
+
+    # The ACs and the BCs of the task did not stand with the same text before it.
+    same, known = before_task(args.spec)
+    task = [i for i in items if i["id"] not in same]
+    added = sum(i["id"] not in known for i in task)
+    held = {i["id"] for i in items}
+    removed = [i for i in known if i not in held]
+    counts = (("added", added), ("changed", len(task) - added), ("removed", len(removed)), ("unchanged", len(items) - len(task)))
+
+    sheet = Sheet(f"{stem}.sheet.json")
+    builder = Builder(spec, path, words, lang, sheet, task, counts, removed)
     page = builder.page()
 
     os.makedirs(PAGE_DIR, exist_ok=True)
@@ -501,16 +569,16 @@ def main():
     write(f"{stem}.html", page)
     write(f"{stem}.txt", str(Text(page)))
     if words.missing:
-        added = {text: "" for text in words.missing if text not in words.known}
-        write(words_path, json.dumps({**words.known, **added}, ensure_ascii=False, indent=2) + "\n")
+        new = {text: "" for text in words.missing if text not in words.known}
+        write(words_path, json.dumps({**words.known, **new}, ensure_ascii=False, indent=2) + "\n")
     print(f"Page: {stem}.html")
     print(f"Text: {stem}.txt")
     if os.path.exists(words_path):
         print(f"Translations: {words_path}")
+    for phrase in sheet.long():
+        print(f"long: {phrase}")
     for text in words.missing:
         print(f"untranslated: {text}")
-    for text in builder.undivided:
-        print(f"undivided: {text}")
 
 
 if __name__ == "__main__":
