@@ -24,6 +24,7 @@
 - Write commit messages, code comments, and script output in English.
 - Write issues and pull requests in Japanese, in the plain style (da/dearu, not desu/masu).
 - Start an issue or a pull request from its template in `.github/`. Format the title as `<type>: <description>`, with the types of commit messages.
+- Keep the headings of an issue or a pull request in English, as its template has them. The Japanese templates and the English templates have the same headings.
 - The templates whose names end in `en.md` are for people who write in English. When you change a Japanese template, change its English template to match.
 
 ## English style
