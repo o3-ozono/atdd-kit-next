@@ -24,6 +24,8 @@ The tests whose names start with `skill-` run the atdd skill with `claude -p` on
 - A skill test leaves a process running when the process still runs after the skill test has exited.
 - `tests/live-no-process.sh` runs a skill test in a process group of its own, with a command in place of `claude` that starts no process and ends at once, and with `ATDD_TEST_TIMEOUT` set to 60. Right after the skill test exits, it lists the processes of that process group. Each process that it lists is a process of the skill test.
 - After the change for AC-31-1, a run of `claude -p` that takes longer than `ATDD_TEST_TIMEOUT` seconds is still stopped, and the skill test still fails. `tests/live-timeout.sh` checks this.
+- `tests/helpers/probe.sh` holds shell functions for the tests of `tests/helpers/live.sh`. `new_probe` creates one folder with `mktemp -d` each time a test calls it. `remove_probes` removes the folders that `new_probe` created in the same test.
+- The folder for temporary files is the folder in which the command `mktemp` creates a file or a folder when it gets no path.
 
 ## Acceptance criteria
 
@@ -46,6 +48,11 @@ Layer: E2E Test (command)
 WHEN a skill test exits by itself, with a pass or a failure, the skill test SHALL leave none of its processes running.
 
 Layer: E2E Test (command)
+
+### AC-48-2
+IF the path of the folder for temporary files holds a space, THEN `remove_probes` SHALL remove every folder that `new_probe` created in the test, together with everything inside it, and SHALL remove nothing outside those folders.
+
+Layer: Unit Test
 
 ## Behavior contracts
 
