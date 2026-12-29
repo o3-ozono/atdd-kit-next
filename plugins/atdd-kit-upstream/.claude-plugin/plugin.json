@@ -1,0 +1,7 @@
+{
+  "name": "atdd-kit-upstream",
+  "description": "Optional skills to use before the atdd skill: an interview that writes a PRD when the request needs one, and a Design Doc and ADRs when the task needs them.",
+  "author": {
+    "name": "o3-ozono"
+  }
+}
