@@ -64,7 +64,7 @@ External parts for using both: the [GitLab handbook][gitlab] recommends adding A
 | Record | Place | Lifetime |
 |---|---|---|
 | ADR | One folder for the project, numbered in sequence. Do not reuse a number. Name the file `<number>-<short-title>.md`, such as `0001-round-half-up.md`. | Keep it and do not rewrite it. To reverse a decision, write a new ADR and mark the old one as superseded, with a link. |
-| Design Doc | The file `design-doc.md` in the folder of the feature. A working file for the task. No number. | Delete it in the commit that completes the task. State at the top that it is a working file. The Git history keeps it. |
+| Design Doc | The file `docs/issues/<number>/design-doc.md`, in the folder of the issue of the task. When the task names no issue, the folder takes a short name of the task. A working file for the task. No number. | Delete it in the commit that completes the task. State at the top that it is a working file. The Git history keeps it. |
 
 If the project already has a place for these records, follow the project.
 
@@ -72,7 +72,7 @@ If the project already has a place for these records, follow the project.
 - When two or more folders hold ADRs, ask the user which one to use.
 - Write the number of the first ADR with four digits. Write a later number with as many digits as the highest number in the folder has.
 
-Why: Decisions cut across features, so ADRs do not go into feature folders.
+Why: Decisions cut across issues and outlive them, so ADRs do not go into the folder of an issue. A Design Doc is written for one task, so it goes into the folder of the issue of that task, next to the PRD.
 After the task, the current state lives in the spec files and the code, and the lasting reasons live in the ADRs. A Design Doc that nobody updates would contradict them.
 
 Source: External for ADRs. [Nygard 2011][nygard] keeps ADRs in the repository under sequential numbers that are not reused, and keeps a reversed decision marked as superseded. [Fowler, ADR][fowleradr] writes that an accepted ADR "should never be reopened or changed - instead it should be superseded".

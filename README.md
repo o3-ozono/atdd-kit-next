@@ -63,8 +63,8 @@ The skill asks about a point that is fixed for the project, such as the language
 
 | Skill | What it does |
 |---|---|
-| `/atdd-kit-upstream:prd <request>` | Decides whether the request needs a PRD. If it does, asks one question at a time and writes the problem, the goal, the non-goals, what must not happen, and the open points to `specs/<feature>/prd.md`. |
-| `/atdd-kit-upstream:design <task>` | Decides whether the task needs a design record. If it does, writes a Design Doc (`specs/<feature>/design-doc.md`), ADRs (in `docs/adr/` by default), or both. |
+| `/atdd-kit-upstream:prd <request>` | Decides whether the request needs a PRD. If it does, asks one question at a time and writes the problem, the goal, the non-goals, what must not happen, and the open points to `docs/issues/<issue number>/prd.md`. |
+| `/atdd-kit-upstream:design <task>` | Decides whether the task needs a design record. If it does, writes a Design Doc (`docs/issues/<issue number>/design-doc.md`), ADRs (in `docs/adr/` by default), or both. |
 
 Install it with this command:
 

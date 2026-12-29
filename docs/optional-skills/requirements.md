@@ -61,12 +61,15 @@ Source: Original.
 
 ## Where a PRD lives
 
-- Put the PRD in the folder of its feature, in the file `prd.md`, separate from the spec file.
-- Keep the PRD after the task ends. Rewrite it when the next PRD for that feature is written.
+- Put the PRD in the folder of its issue, in the file `docs/issues/<number>/prd.md`, separate from the spec file.
+- When the request names no issue, name the folder with a short name of the request.
+- Keep the PRD after the task ends, as the record of its request. Do not rewrite it for a later request. A later request gets a PRD in the folder of its own issue.
 
-Why: The PRD and the spec file of a feature are read together, and both describe the current state.
+Why: A PRD is written for one request. The spec file of a feature describes its current behavior, which many requests have shaped.
+The ID of an AC carries the number of the issue that introduced it, so a reader can go from an AC to the PRD of its request.
 
 Source: Original.
+OpenSpec divides its files in a similar way. Its [concepts page][openspecconcepts] calls the specs "the source of truth" for how the system currently behaves, and its [README][openspec] says that "each change gets its own folder with proposal, specs, design, and tasks". OpenSpec moves the folder of a finished change into an archive. This project leaves the folder of the issue where it is.
 Outside views differ on the lifetime. [Eisele 2026][eisele] writes that a design document "needs to shrink" once the code exists. What it keeps is "business rationale, non-goals, safety constraints, external contracts, and the few invariants you do not want rediscovered by trial and error". This project keeps the PRD whole, because no step after the atdd skill owns the shrinking.
 
 ## Spike
@@ -97,3 +100,5 @@ Source: Original.
 [rework]: https://rework.withgoogle.com/intl/en/guides/set-goals-with-okrs "Google re:Work, Guides: Set goals with OKRs"
 [ubl]: https://www.industrialempathy.com/posts/design-docs-at-google/ "Malte Ubl, Design Docs at Google, 2020-07-06"
 [costa]: https://www.lucasfcosta.com/blog/design-docs "Lucas Fernandes da Costa, Design docs considered harmful, 2026-02-17"
+[openspec]: https://github.com/Fission-AI/OpenSpec "Fission-AI, OpenSpec, README"
+[openspecconcepts]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md "Fission-AI, OpenSpec, Concepts"

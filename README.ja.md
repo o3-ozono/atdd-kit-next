@@ -63,8 +63,8 @@ AC を書く言語のようにプロジェクトごとに決まることは、�
 
 | スキル | 動作 |
 |---|---|
-| `/atdd-kit-upstream:prd <依頼>` | 依頼に PRD が必要かどうかを判定する。必要なときは 1 回に 1 つずつ質問し、問題、ゴール、ノンゴール、起きてはならないこと、未決の点を `specs/<機能>/prd.md` に書く。 |
-| `/atdd-kit-upstream:design <タスク>` | タスクに設計の記録が必要かどうかを判定する。必要なときは Design Doc（`specs/<機能>/design-doc.md`）か ADR（既定では `docs/adr/`）、またはその両方を書く。 |
+| `/atdd-kit-upstream:prd <依頼>` | 依頼に PRD が必要かどうかを判定する。必要なときは 1 回に 1 つずつ質問し、問題、ゴール、ノンゴール、起きてはならないこと、未決の点を `docs/issues/<Issue の番号>/prd.md` に書く。 |
+| `/atdd-kit-upstream:design <タスク>` | タスクに設計の記録が必要かどうかを判定する。必要なときは Design Doc（`docs/issues/<Issue の番号>/design-doc.md`）か ADR（既定では `docs/adr/`）、またはその両方を書く。 |
 
 次のコマンドでインストールする。
 
