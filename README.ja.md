@@ -24,7 +24,7 @@ AC を EARS（「WHEN 条件、システムは SHALL 動作」のような決ま
 
 ![The range of a BC with the situations of AC-1 and AC-2 inside it and AC-3 outside it](docs/methodology/figures/ac-bc.svg)
 
-AC と BC を仕様ファイルに保存し、そのファイルから作ったページで、利用者が実装の前に AC と BC を依頼と比較できるようにする。
+AC と BC を仕様ファイルに保存し、利用者が確認する点を 5 つまでに絞ったページを作って、利用者が実装の前に AC と BC を依頼と比較できるようにする。
 
 ### 3. テストを先に書いてから実装する
 

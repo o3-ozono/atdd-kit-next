@@ -114,6 +114,7 @@ The check has these limits.
 | An added line can switch off a recorded test in the same file. | The check names the file that got more lines. It does not read the lines. |
 | For an AC in the state earlier, the script does not know which test verifies it, or whether that test was edited in this task. | The command for all tests must pass, and the diff shows an edited test. |
 | An AC that was committed without red before the task started counts as earlier. | The check of the task that wrote the AC. |
+| The script cannot tell whether the points of the sheet are the ones that the user needs to check. It only refuses a sheet with more than 5 points or in another form. | The agent chooses the points by the rules for the page, and the page holds the full text of each AC and BC of the task below the points. |
 | The script cannot tell whether the user saw the page, or whether the agent said where it is. It only finds a page that was built from the spec file as it stands. | The agent tells the user the place of the page before the first test, and a test with `claude -p` checks that order. |
 | The records are plain files that the agent can write. | The check finds a test that drifted after red. It does not stop an agent that rewrites the records. |
 

@@ -336,31 +336,39 @@ The hooks use what Claude Code gives a plugin: a hook that runs before a tool ca
 [Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents.
 The author's [Talk][talk] (slide 18) puts human involvement in the upstream stages and leaves the downstream stages to the agent.
 
-### Build a page of the spec file
+### Build a page of the points to check
 
-- Build a page from the spec file when the ACs are written, before the first test, and tell the user where it is. Build it again when the spec file changes during the task. Do not update it after the completion check.
-- The page serves one decision: whether the ACs and the BCs match the request. Show the assumptions first, then the ACs and the BCs.
-- A script builds the page from the spec file. Nobody edits the page.
+- Build a page when the ACs are written, before the first test, and tell the user where it is. Build it again when the spec file changes during the task. Do not update it after the completion check.
+- The page serves one decision: whether the ACs and the BCs match the request. Build it so that the user can make that decision in three minutes.
+- Show at most 5 points on the page. A point is one thing that the user checks to make the decision. Do not cover every AC and BC of the task with the points.
+- Choose the points that would cost most to find wrong after the implementation: what the user sees or gets that differs from now, what the task removes or stops doing, a case next to the change that stays as it is, and what happens when something goes wrong.
+- Show each point as a table with one row for one situation, as the output of a command before and after the task, or as a numbered list of steps. Write phrases, not sentences. Mark only what the task changes.
+- Below the points, fold the full text of the ACs and the BCs that the task adds or changes. Show their IDs and their counts only there. Leave the other ACs and BCs of the spec file off the page, and its assumptions too.
+- The agent writes the points of the task in a sheet. A script builds the page from the sheet and the spec file, and refuses a sheet with more than 5 points. Nobody edits the page.
 - Show no result of a test on the page. The tests and CI show the results.
-- Beside ACs, BCs, and assumptions of earlier tasks, mark the ones that the task added or changed, and fold the earlier assumptions.
-- Show the relation of the ACs and the BCs as a figure. A solid frame is the range of a BC. Each AC is an arrow from its situation to the expected behavior, inside the frame of its BC or in a dashed frame next to it. An AC without a BC gets a dashed frame of its own.
-- Take the frame of each AC from the lines `ACs in range:` and `ACs out of range:` of the spec file. When a BC has neither line, say so on the page. Do not let the script guess.
-- When the user speaks another language than the spec file, show a translation. A translation belongs to the exact text of a sentence. When the sentence changes, show the original until it is translated again.
+- When the user speaks another language than the spec file, write the points in the language of the user, and show a translation of each sentence in the folded part. A translation belongs to the exact text of a sentence. When the sentence changes, show the original until it is translated again.
 - When the project names a writing check, run it on the text of the page before anybody sees the page.
 - Ask once whether the page may go to a web page or stays a local file. A web page sends the text of the spec file to a service outside the project.
 - The page is where the user reads the ACs. The reply gives its place and does not repeat the ACs.
 
-Why: A long Markdown file is hard to read, and a wrong assumption is cheapest to fix before the implementation.
+Why: A long Markdown file is hard to read, and an AC that misses the request is cheapest to fix before the implementation.
 A page with one purpose tells its reader what to do with it. A page that also shows the state of each AC after the check leaves its reader unsure what to decide with it. Completion is decided by the tests, so a second place for the results adds nothing.
+A page that shows every AC of the task gives the user the spec file again in another form. The user decides with a few points, and reads the full text only to look up one AC.
+An agent that writes the sheet leans toward covering every AC, so the script holds the limit.
+In a table, the reader finds the row of one situation without reading the other rows. A printed output shows the change as the user will see it.
+An ID helps to find an AC in the spec file and says nothing about the behavior, so it stays with the full text.
+The page has no list of assumptions. An assumption that would change an AC is a question to the user before the ACs are written (see [Find gaps while writing](#find-gaps-while-writing)), and the other assumptions stay in the spec file and the report.
 A page that is written by hand, or generated once, stops matching the file.
 In a spec file with thirty ACs of which a task changes two, the reader needs to find the two.
 A wrong translation would hide a changed AC, so a sentence without a current translation stays in the original.
-A list of ACs followed by a list of BCs does not show which ACs a BC covers, and a reader can take a BC for a part of one AC.
 
 Source: External parts.
 Laura Bucchieri ("Tired of Reviewing Markdown? Make Yourself an HTML Spec Dashboard", Atomic Object, 2026-06-29) describes a script that derives an HTML dashboard from the Markdown specs, so that it "never drifts out of sync" with the repository. Thariq Shihipar, on the Claude Code team, finds a Markdown file of more than a hundred lines difficult to read, and prefers HTML as an output format ("Using Claude Code: The unreasonable effectiveness of HTML", Claude blog, 2026-05-20).
 [Cucumber][cucumberbdd] names documentation that is "automatically checked against the system's behaviour", and Concordion (the start page of concordion.org) shows the result of each example inside the text of the specification. This project does not put the results on the page: the tests and CI show them.
-The single purpose of the page, the marks of the task, the translations, the writing check, and the figure are original.
+The table follows Kelley et al. ("A 'Nutrition Label' for Privacy", SOUPS 2009). In their laboratory study with 24 participants, a label in the form of a table let the participants find information more quickly and accurately than policies in natural language.
+A page that is checked before the work goes on follows the pattern "Check answers" of the GOV.UK Design System, which gives users "a second chance to notice and correct errors before submitting data".
+The counts of what the task adds, changes, and removes follow the last line that `terraform plan` prints, such as "Plan: 4 to add, 0 to change, 0 to destroy" (HashiCorp, the Terraform tutorial on the plan).
+The single purpose of the page, the limit of 5 points, the choice of the points, the folded full text with the IDs, the translations, and the writing check are original.
 
 ## Step 3: Write the tests first, then implement
 

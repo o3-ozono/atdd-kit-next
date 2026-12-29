@@ -24,7 +24,7 @@ The skill writes each AC in EARS, a fixed sentence pattern such as "WHEN a condi
 
 ![The range of a BC with the situations of AC-1 and AC-2 inside it and AC-3 outside it](docs/methodology/figures/ac-bc.svg)
 
-The skill saves the ACs and the BCs in a spec file and builds a page from it, so that the user can compare them with the request before the implementation.
+The skill saves the ACs and the BCs in a spec file and builds a page with at most 5 points to check, so that the user can compare them with the request before the implementation.
 
 ### 3. Write the tests first, then implement
 
