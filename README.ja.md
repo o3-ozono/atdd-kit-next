@@ -8,11 +8,33 @@ atdd-kit-next は Claude Code で受け入れテスト駆動開発（ATDD）を�
 
 ## 何ができるか
 
-- タスクを新機能、動作の変更、バグ修正、動作を変えない変更の 4 種類に分類し、種類に合わせて書く AC の量を決める。
-- AC を EARS（「WHEN 条件、システムは SHALL 動作」のような決まった文型）で書き、操作の事前条件、事後条件、不変条件を BC（behavior contract）として書く。
-- AC ごとに受け入れテストを先に書き、テストが失敗することを記録してから実装する。
-- スクリプト `check.sh` が記録とテストの結果から完了を判定する。
-- AC と BC を仕様ファイルに保存し、そのファイルから作ったページで、利用者が実装の前に AC と BC を依頼と比較できるようにする。
+atdd スキルは 1 つのタスクを 4 つの手順で進める。次の図は 4 つの手順と、それぞれの手順が残すもの、スキルが利用者の答えを待つ場面を示す。
+
+![The four steps, what each one leaves behind, and when it waits for an answer](docs/methodology/figures/steps.svg)
+
+### 1. タスクを分類する
+
+タスクを新機能、動作の変更、バグ修正、動作を変えない変更の 4 種類に分類し、種類に合わせて書く AC の量を決める。
+
+![How the behavior changes in each of the four task types](docs/methodology/figures/task-types.svg)
+
+### 2. AC と BC を書く
+
+AC を EARS（「WHEN 条件、システムは SHALL 動作」のような決まった文型）で書く。カートへの商品の追加のような操作には、事前条件、事後条件、不変条件を BC（behavior contract）として書く。AC は 1 つの場面で起きる動作を表し、BC は事前条件を満たすどの場面でも成り立つ条件を表す。
+
+![The range of a BC with the situations of AC-1 and AC-2 inside it and AC-3 outside it](docs/methodology/figures/ac-bc.svg)
+
+AC と BC を仕様ファイルに保存し、そのファイルから作ったページで、利用者が実装の前に AC と BC を依頼と比較できるようにする。
+
+### 3. テストを先に書いてから実装する
+
+AC ごとに受け入れテストを先に書き、テストが失敗することを記録してから実装する。実装では Unit Test を書いて失敗を確かめてから実装するループを、受け入れテストが成功するまでくり返す。
+
+![The outer loop for each AC and the inner loop for each part](docs/methodology/figures/double-loop.svg)
+
+### 4. 完了を検査して報告する
+
+スクリプト `check.sh` が手順 3 の記録といまのテストの結果から完了を判定する。スキルは完了の検査のあとに AC ごとの結果を報告する。
 
 ## 導入方法
 
