@@ -13,7 +13,7 @@ left() {
 
 # stop_left: stop what the probes left, so that this test leaves nothing itself.
 stop_left() {
-  for b in ${probe_boxes:-}; do
+  printf '%s\n' "${probe_boxes:-}" | while IFS= read -r b; do
     [ -f "$b/pgid" ] || continue
     ps -axo pgid=,pid= | awk -v g="$(cat "$b/pgid")" '$1 == g { print $2 }' | xargs kill 2>/dev/null
   done

@@ -8,7 +8,9 @@
 #   store is the folder where Claude Code keeps the folders of the projects.
 new_probe() {
   box="$(mktemp -d)"
-  probe_boxes="${probe_boxes:-} $box"
+  # One folder in each line: a path may hold a space.
+  probe_boxes="${probe_boxes:+$probe_boxes
+}$box"
   home="$box/home"
   store="$home/.claude/projects"
   mkdir -p "$box/root/tests/helpers" "$box/root/plugins/atdd-kit" "$box/bin" "$store"
@@ -90,4 +92,11 @@ session_files() {
   (cd "$store" && ls -d ./*/"$1" ./*/"$1.jsonl" 2>/dev/null)
 }
 
-remove_probes() { rm -rf ${probe_boxes:-}; }
+# remove_probes: remove the folders that new_probe created, with everything
+# inside them.
+remove_probes() {
+  local b
+  printf '%s\n' "${probe_boxes:-}" | while IFS= read -r b; do
+    [ -z "$b" ] || rm -rf "$b"
+  done
+}
