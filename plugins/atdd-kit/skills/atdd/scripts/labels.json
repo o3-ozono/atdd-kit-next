@@ -1,7 +1,7 @@
 {
   "en": {
     "title": "ACs and BCs of {feature}",
-    "points": "Points to check",
+    "point": "Point to check {n}",
     "added": "Added",
     "changed": "Changed",
     "removed": "Removed",
@@ -22,7 +22,7 @@
   },
   "ja": {
     "title": "{feature} の AC と BC",
-    "points": "確認ポイント",
+    "point": "確認ポイント {n}",
     "added": "追加",
     "changed": "変更",
     "removed": "削除",

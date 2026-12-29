@@ -23,8 +23,8 @@ main { max-width: 720px; margin: 16px auto 48px; padding: clamp(16px, 4vw, 28px)
 @media (max-width: 760px) { main { margin: 0; border: 0; border-radius: 0; } }
 h1, h2, h3, p, ol, dl, dd, pre { margin: 0; }
 h1 { font-size: 13px; font-weight: 400; color: var(--mute); }
-h2 { font-size: clamp(20px, 5vw, 25px); line-height: 1.4; text-wrap: balance; }
-h3 { font-size: 17px; line-height: 1.45; font-weight: 700; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+h2 { font-size: clamp(23px, 6.2vw, 30px); line-height: 1.35; text-wrap: balance; }
+h3 { font-size: 20px; line-height: 1.4; font-weight: 700; text-wrap: balance; }
 code { font: .9em var(--mono); background: var(--tint); padding: 1px 5px; border-radius: 4px; }
 summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); }
@@ -33,14 +33,13 @@ small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); }
 #top { display: grid; gap: 10px; }
 .kind { justify-self: start; background: var(--teal); color: var(--on); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 1px 12px; }
 
-/* The points to check, each with its number */
-#points { display: grid; gap: 28px; }
+/* The points to check. A line stands above each point, then its label with
+   its number, then its title in a size that no table and no step has. */
+#points { display: grid; }
 .lead { font-weight: 700; font-size: 13px; color: var(--mute); letter-spacing: .04em; }
-#points > .lead { margin-bottom: -12px; }
-.part { display: grid; gap: 10px; }
-.no { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: var(--on); font-size: 15px; }
-.part > table, .part > .pane, .part > ol, .part > .note { margin-left: 40px; }
-@media (max-width: 420px) { .part > table, .part > .pane, .part > ol, .part > .note { margin-left: 0; } }
+.part { display: grid; gap: 10px; padding: 18px 0 26px; border-top: 2px solid var(--ink); }
+.part:last-child { padding-bottom: 0; }
+.point { font-weight: 700; font-size: 13px; color: var(--teal); letter-spacing: .04em; margin-bottom: -6px; }
 .note { font-size: 13px; color: var(--mute); }
 .tag { display: inline-block; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 0 7px; }
 .tag.no { border: 1.5px solid var(--ink); }
@@ -63,13 +62,15 @@ td.same { color: var(--mute); }
 pre { background: var(--term); color: var(--term-ink); border-radius: 10px; padding: 10px 12px; font: 13px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 mark { background: #1f5f64; color: #fff; border-radius: 3px; padding: 0 3px; }
 
-/* Steps in one column. Only the steps that the task adds or changes carry a tag. */
+/* Steps in one column. A step that the task adds or changes carries a tag and
+   the color of a changed cell. Its text keeps the weight of the other steps,
+   so that only the title of a point is large and bold. */
 ol { padding: 0; list-style: none; counter-reset: step; display: grid; }
-ol li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--rule); }
+ol li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--rule); }
 ol li:first-child { border-top: 0; }
 ol li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--rule); font-weight: 700; font-size: 13px; color: var(--mute); }
-ol li.new::before { border-color: var(--teal); background: var(--teal); color: var(--on); }
-ol li.new > div { font-weight: 700; }
+ol li.new { background: var(--tint); box-shadow: inset 3px 0 0 var(--teal); }
+ol li.new::before { border-color: var(--teal); color: var(--teal); }
 
 /* The folded part: the counts, the full text of each AC and BC, and the removed IDs */
 details { border-top: 1px solid var(--rule); padding-top: 10px; }

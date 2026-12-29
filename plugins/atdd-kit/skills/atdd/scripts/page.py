@@ -15,7 +15,7 @@ shown as a table with one row for one situation, as the output that a command
 prints before and after the task, or as a list of steps. references/page.md
 gives its form. The script refuses a sheet in another form or with more parts,
 and prints "long: <phrase>" for each phrase of the sheet that is longer than 80
-characters.
+characters, and for the title of a part that is wider than 60 columns.
 
 Below the points, one folded part holds the full text of the ACs and the BCs of
 the task: the ones that record.sh reset did not write down with the same text
@@ -40,6 +40,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +55,9 @@ AC_ID = r"AC-\d+(?:-\d+)?"
 ANY_ID = r"(?:AC|BC)-\d+(?:-\d+)?"
 # A phrase of the sheet that is longer than this is reported.
 LONG = 80
+# The title of a part that is wider than this, in columns, is reported: the
+# title of a point should stay within two lines in a window 360 px wide.
+WIDE = 60
 # A sheet with more parts than this is refused: the page is for a few points.
 MOST = 5
 KINDS = ("table", "output", "steps")
@@ -208,7 +212,7 @@ class Sheet:
     def __init__(self, path):
         self.path = path
         self.kind = self.title = ""
-        self.parts, self.phrases = [], []
+        self.parts, self.phrases, self.titles = [], [], set()
         if not os.path.exists(path):
             return
         try:
@@ -255,6 +259,7 @@ class Sheet:
         kind = next(k for k in KINDS if k in found)
         self.keys(found, kind, where)
         part = {"kind": kind, "title": self.phrase(found, kind, where, needed=True), "note": self.phrase(found, "note", where)}
+        self.titles.add(part["title"])
         if kind == "table":
             columns = found.get("columns")
             if not isinstance(columns, list) or len(columns) < 2 or not all(isinstance(c, str) for c in columns):
@@ -314,7 +319,13 @@ class Sheet:
         }
 
     def long(self):
-        return [p for p in dict.fromkeys(self.phrases) if len(p) > LONG]
+        """The phrases to shorten: each phrase that is too long, and each title of a part that is too wide."""
+        return [p for p in dict.fromkeys(self.phrases) if len(p) > LONG or (p in self.titles and columns(p) > WIDE)]
+
+
+def columns(text):
+    """The width of a text in columns: 2 for a wide or a full-width character, 1 for any other."""
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)
 
 
 # ---- Page
@@ -408,8 +419,9 @@ class Builder:
         anchor = f"part-{n}"
         body = getattr(self, part["kind"])(part, anchor)
         note = f'<p class="note">{rich(part["note"])}</p>' if part["note"] else ""
-        number = f'<span class="no" id="{anchor}-number">{n}</span>'
-        return f'<section class="part" id="{anchor}"><h3>{number}<span>{rich(part["title"])}</span></h3>{body}{note}</section>'
+        # The label with the number stands above the title, so that a title does not look like a numbered step.
+        label = self.label("point").replace("{n}", f'<span id="{anchor}-number">{n}</span>')
+        return f'<section class="part" id="{anchor}"><p class="point">{label}</p><h3>{rich(part["title"])}</h3>{body}{note}</section>'
 
     # -- The full text of an AC or a BC
 
@@ -450,7 +462,7 @@ class Builder:
         if not self.sheet.parts:
             return ""
         parts = "".join(self.part(p, n) for n, p in enumerate(self.sheet.parts, 1))
-        return f'<section id="points"><p class="lead">{self.label("points")}</p>{parts}</section>'
+        return f'<section id="points">{parts}</section>'
 
     def full(self):
         """The folded part: the counts, the full text of each AC and BC of the task, and the IDs that the task removed."""

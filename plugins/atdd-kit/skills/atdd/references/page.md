@@ -63,7 +63,7 @@ A sheet of an earlier task shows the points of that task. Replace it.
 |---|---|
 | `kind` | The task type and the number of the issue. The page shows it above the title. |
 | `title` | What the task changes for the user, in one sentence. |
-| `parts` | The points to check, in the order of the page, and no more than 5. Each part has one of the keys `table`, `output`, and `steps`. The value of that key is the point: what the user checks there, in one phrase. A part can have a `note`. |
+| `parts` | The points to check, in the order of the page, and no more than 5. Each part has one of the keys `table`, `output`, and `steps`. The value of that key is the title of the point: what the user checks there, in one phrase. The page shows it under the label "Point to check" with the number of the point. A part can have a `note`. |
 | `columns`, `rows` | The columns of a table, and its rows. A row has one cell for each column. A cell is a text, or an object with the keys below. The page marks the last column. |
 | `text`, `note` | The text of a cell or of a step, and a smaller line under it. |
 | `same` | In a cell: `true` when the task does not change it. The page shows the label "Unchanged". |
@@ -86,6 +86,7 @@ Write each point so that it can be checked at a glance.
 - Write the sheet in the language of the page, in the words that a person uses in that language for a screen or a document.
 - Choose the part by what the point says. Use a table when the behavior depends on the situation, with one row for one situation and, for a change, a column for before and a column for after. Use an output when the task changes what a command prints or a screen shows, and copy the text as the ACs give it. Use steps when the task adds or changes a step of a procedure.
 - Write phrases, not sentences. Leave out the subject where the point gives it. The script prints `long:` for a phrase of more than 80 characters, and most phrases should be far shorter.
+- Write the title of a point as the name of what the user checks, or as one short statement with one clause. A title that runs over several lines reads as a paragraph, and the user no longer sees where a point starts. Aim for one line on a phone: about 16 full-width characters, or about 30 letters. The script prints `long:` for a title that is wider than 60 columns. A full-width character counts as 2 columns, and every other character as 1.
 - Keep a table to a few rows. A table that needs more rows holds more than one point, or a point that the user does not need.
 - Put nothing on the sheet that the ACs and the BCs do not say, except what happens now.
 - Put the point that matters most first.
@@ -103,7 +104,7 @@ The script prints the paths of the page, of its text, and of the translation fil
 All of them are in `.atdd-kit/page/`, which Git ignores.
 
 The script exits with an error and leaves the page as it is when the sheet has another form than the one above, or more than 5 parts. Fix the sheet and run the script again.
-For each phrase of the sheet that is longer than 80 characters, the script prints a line `long: <phrase>`. Shorten the phrase, or split the row, and run the script again until it prints no such line.
+For each phrase of the sheet that is longer than 80 characters, and for each title of a point that is wider than 60 columns, the script prints a line `long: <phrase>`. Shorten the phrase, or split the row, and run the script again until it prints no such line.
 
 The script writes the hash of the spec file into the page. While `spec_page` is `artifact` or `local`, `record.sh` reads that hash and refuses to record an AC or a BC when the page is missing or older than the spec file. Run the script again after each change to the spec file, also after a change to a `Layer:` line.
 Where `python3` is missing, `record.sh` does not look for the page. Set `ATDD_KIT_PYTHON` when Python 3 has another command name.
