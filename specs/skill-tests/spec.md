@@ -1,6 +1,6 @@
 # skill-tests
 
-The tests whose names start with `skill-` run the atdd skill with `claude -p` on a sample project and judge the files and the transcript of the run.
+The tests whose names start with `skill-` run a skill of a plugin with `claude -p` on a sample project and judge the files and the transcript of the run.
 
 ## Assumptions
 
@@ -12,7 +12,7 @@ The tests whose names start with `skill-` run the atdd skill with `claude -p` on
 - The command of a Bash call is the text that the call ran. A command can run a script through a variable, as in `bash "$R" held specs/discount/spec.md AC-2` where the variable `R` holds the path of `record.sh`, so the command does not always hold the name of the script whose output the call prints.
 - Most events carry their content in the field `message`, which is a JSON object. Some events carry a text in `message`, such as the event that reports a refused permission.
 - An event whose `message` is a text holds no text and no tool call of the main agent.
-- A skill test is a test file in `tests/` whose name starts with `skill-`. It runs the atdd skill with the command `claude -p` on a sample project, once or more. Each run of `claude -p` is one session, and the skill test gets the ID of the session from the output of the run.
+- A skill test is a test file in `tests/` whose name starts with `skill-`. It runs a skill of a plugin with the command `claude -p` on a sample project, once or more. Each run of `claude -p` is one session, and the skill test gets the ID of the session from the output of the run.
 - Claude Code keeps the files of a session under `.claude/projects/` in the home folder of the user, in one folder for each project. The files of a session are the file and the folder in the folder of the project whose names are the ID of the session, with or without the extension `.jsonl`.
 - A folder of a project holds no file when nothing but folders is in it, at any depth. Claude Code makes an empty folder `memory` in the folder of a project in some runs.
 - A skill test that reuses the verdict of its last run, or that prints SKIP, runs no session.
