@@ -62,6 +62,7 @@ This file gives the rules for writing and updating the Japanese files.
 | an AC that stood before the task | タスクの前からある AC |
 | property, seed, generator, shrinking | プロパティ、シード、ジェネレーター、縮小 |
 | explicit example, example-based test, empty implementation | 明示的な例、例示ベースのテスト、空の実装 |
+| search, one-time check, run on a schedule | 探索、1 回だけの確認、定期実行 |
 | optional skill, project settings, one-time question | 任意のスキル、プロジェクトの設定、1 回だけの質問 |
 | item of the settings, fall back | 設定項目、フォールバックする |
 | trial run, open point | 試行、未決の点 |
