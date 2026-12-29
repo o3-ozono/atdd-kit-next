@@ -13,7 +13,7 @@
 - Run every test locally with `bash ci/test.sh`. CI runs the same script on each pull request and on each push to `main`.
 - Run the tests before each push and confirm that they pass.
 - A test whose name starts with `skill-` runs a skill of a plugin with `claude -p` on a sample project and judges the files and the transcript of the run. It reuses the verdict of its last run while the plugin, the test, the helpers, and the model are unchanged. Set `ATDD_TEST_FRESH=1` to run it again. Where the `claude` command is missing, as in CI, it prints SKIP and passes, so run these tests locally after a change to the plugin.
-- `tests/skill-pbt.sh` also needs Hypothesis, a PBT library for Python. It looks for Hypothesis in `python3` and then in `tests/.live-cache/venv`, which Git ignores. Without Hypothesis it prints SKIP and passes. To install it, run `python3 -m venv tests/.live-cache/venv && tests/.live-cache/venv/bin/pip install hypothesis`.
+- `tests/skill-pbt.sh`, `tests/skill-pbt-refactor.sh`, and `tests/skill-pbt-fix.sh` also need Hypothesis, a PBT library for Python. Each looks for Hypothesis in `python3` and then in `tests/.live-cache/venv`, which Git ignores. Without Hypothesis it prints SKIP and passes. To install it, run `python3 -m venv tests/.live-cache/venv && tests/.live-cache/venv/bin/pip install hypothesis`.
 - `tests/page-narrow.sh` opens a page in headless Chrome. Set `CHROME_BIN` when Chrome or Chromium has another command name.
 
 ## Language

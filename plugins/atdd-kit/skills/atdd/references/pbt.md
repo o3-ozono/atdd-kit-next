@@ -2,7 +2,7 @@
 
 PBT is property-based testing: a test generates many inputs that satisfy a condition and checks that a property holds for every input.
 A property is one statement about the result or the state that must hold for every input that satisfies the preconditions.
-Read this file before you write the tests of a BC whose `Check:` line says `PBT`.
+Read this file before you write the tests of a BC whose `Check:` line says `PBT`, and before you run the search of a BC that stood before the task.
 
 ## Where PBT applies
 
@@ -46,6 +46,19 @@ The search has the other purpose, to find new failures, so it runs apart from th
 
 The way to fix the seed and to override it belongs to the library. Read its documentation for the names.
 In Hypothesis, for example, a settings profile with `derandomize=True` fixes the seed, and a second profile with `max_examples=1000` that an environment variable selects is the search.
+
+## A BC that stood before the task
+
+The search also runs when a task changes the code of the operation of a BC that the spec file already held with `Check: PBT`.
+The operation is the function or the method that the heading of the BC names.
+This holds for every task type: a behavior-preserving change, a bug fix that leaves the BC as it is, and a task on another feature that edits the same function.
+The tests that stay run with the fixed seed, so they check the changed code with the inputs that they used before. Only the search checks it with new inputs.
+
+- Run the search after the change and before `check.sh`: the property tests of that BC once, without the fixed seed and with 1,000 inputs.
+- Use the override that the test configuration of the project has. Read the property tests and the test configuration for its name.
+- When the project has no override, add one to the test configuration before you record a test of the task, because a recorded file must not change after that.
+- Give the search in the report: the number of inputs, and whether it found a failure.
+- When the search fails, follow the next section. In a behavior-preserving change, first find out whether the code failed in the same way before the change. If it did, the search found a bug that was there before: tell the user, and do not fix it in the same task, because the fix changes the behavior.
 
 ## When a property fails
 
