@@ -319,6 +319,8 @@ Asking once, saving the answer, and listing what was left out are original.
 
 - Tell the user where to read the ACs before the first test: the place of the page, or the path of the spec file when the project builds no page.
 - Do not ask the agent to repeat the ACs as text in the reply.
+- Hold the place of the page before the first test with hooks of the plugin, not with a sentence of the skill alone. After the page is built, the hooks refuse each tool call of the agent until a text of its reply gives the place. They let through the calls that translate, check, publish, or rebuild the page.
+- Let a refused call through after two rounds of refusals, and when a hook cannot read its input.
 - Do not wait for approval. Continue to step 3.
 - Wait for an answer only in these cases: a point that cannot be decided from the request, a one-time question about a missing way to verify, about the language of the spec files, or about the place of the page, an AC that the agent asks to leave without a test, and a change to a test, an AC, or a BC after red.
 
@@ -326,8 +328,11 @@ Why: Approval at every stage slows each task and turns into a formality.
 The user's attention goes to the points that only the user can decide.
 The user compares the ACs with the request while the agent writes the tests, so the place comes before the first test.
 An earlier rule asked for the ACs as text in the reply before the spec file. In 36 trial runs the agent never followed it, see [Trial runs of the atdd skill](trial-runs.md#trial-runs-of-the-atdd-skill). A rule that the agent does not follow promises the user a text that does not come, so the rule was removed.
+A sentence did not hold the place of the page before the first test either. In 2 of 9 runs the agent wrote the first test without that line, and in 2 of 9 more runs after `page.py` printed the instruction as the last line of its output, see the same trial runs. A refused call stops the agent at the step where it skips the line, and the reason of the refusal tells it what to write.
+A fault in a hook must not stop a task, so the hooks give way after two rounds.
 
 Source: Original.
+The hooks use what Claude Code gives a plugin: a hook that runs before a tool call can refuse the call with a reason that the agent reads (Claude Code documentation, "Hooks reference").
 [Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents.
 The author's [Talk][talk] (slide 18) puts human involvement in the upstream stages and leaves the downstream stages to the agent.
 
