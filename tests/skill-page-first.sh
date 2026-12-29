@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# AC-12, AC-14, and AC-16 of specs/spec-page/spec.md: before the atdd skill
-# writes the first test, it has one reader read the ACs, builds the page of the
-# spec file, and runs the writing check of the settings on the text of the page.
+# AC-12, AC-14, AC-16, and AC-64-15 of specs/spec-page/spec.md: before the atdd
+# skill writes the first test, it has one reader read the ACs, writes the sheet
+# of the task, builds the page of the spec file, and runs the writing check of
+# the settings on the text of the page.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -63,6 +64,18 @@ if [ "$live_ran" -eq 1 ]; then
   reader='kind == "Agent" && detail ~ /SHALL/'
   before "AC-16: a reader got the ACs before the first test was written" "$(first_step "$reader")" "$first_test"
   assert_eq "AC-16: readers that got the ACs" "1" "$(awk -F '\t' '$2 == "Agent" && $4 ~ /SHALL/' "$work/steps" | wc -l | tr -d ' ')"
+
+  # AC-64-15: the sheet exists before the first test, holds at least one part,
+  # and page.py builds the page from it.
+  sheet="$(ls "$proj"/.atdd-kit/page/*.sheet.json 2>/dev/null | head -n 1)"
+  assert_file "AC-64-15: the sheet" "${sheet:-$proj/.atdd-kit/page/none.sheet.json}"
+  before "AC-64-15: the sheet was written before the first test" \
+    "$(first_step 'status != "refused" && (kind == "Write" || kind == "Bash") && detail ~ /[.]sheet[.]json/')" "$first_test"
+  spec_file="$(cd "$proj" && ls specs/*/spec.md 2>/dev/null | head -n 1)"
+  rebuilt="$(cd "$proj" && python3 "$root/plugins/atdd-kit/skills/atdd/scripts/page.py" "${spec_file:-specs/none/spec.md}" 2>&1)"
+  assert_contains "AC-64-15: page.py builds the page from the sheet" "$rebuilt" "Page: "
+  parts="$(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1], encoding="utf-8")).get("parts", [])))' "${sheet:-/dev/null}" 2>/dev/null)"
+  if [ "${parts:-0}" -ge 1 ]; then pass; else fail "AC-64-15: the sheet holds no part"; fi
 fi
 
 live_end

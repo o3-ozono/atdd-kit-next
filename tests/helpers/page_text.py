@@ -4,8 +4,7 @@ text <html> [anchor]   the visible text of the page, or of the element with that
 count <html> <anchor>  how many elements have that id
 tags <html>            the names of the elements, one on each line
 loads <html>           everything that a browser would load from somewhere else
-frames <html> <anchor> the ids of the frames around the element with that id
-links <html> <anchor>  the targets of the links inside the element with that id
+folded <html> <anchor> "yes" when the element with that id is inside a details element that is closed, "no" otherwise
 """
 import re
 import sys
@@ -25,23 +24,20 @@ class Page(HTMLParser):
         self.found = 0
         self.text = []
         self.loads = []
-        self.frames = []
-        self.links = []
+        self.folded = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.tags.append(tag)
         if self.anchor and attrs.get("id") == self.anchor:
             self.found += 1
-            self.frames += [i for _, i in self.stack if (i or "").startswith("frame-")]
-        if tag == "a" and self.anchor in {i for _, i in self.stack}:
-            self.links.append(attrs.get("href") or "")
+            self.folded = any(closed for _, _, closed in self.stack) or (tag == "details" and "open" not in attrs)
         for name in LOADING & set(attrs):
             if not (attrs[name] or "").startswith("#"):
                 self.loads.append(f"{tag} {name}={attrs[name]}")
         self.check_css(attrs.get("style") or "")
         if tag not in VOID:
-            self.stack.append((tag, attrs.get("id")))
+            self.stack.append((tag, attrs.get("id"), tag == "details" and "open" not in attrs))
 
     def handle_endtag(self, tag):
         while self.stack:
@@ -49,14 +45,14 @@ class Page(HTMLParser):
                 break
 
     def handle_data(self, data):
-        names = {t for t, _ in self.stack}
+        names = {t for t, _, _ in self.stack}
         if "style" in names:
             self.check_css(data)
         if "script" in names:
             self.loads.append("script " + data[:60])
         if names & HIDDEN:
             return
-        if self.anchor is None or self.anchor in {i for _, i in self.stack}:
+        if self.anchor is None or self.anchor in {i for _, i, _ in self.stack}:
             self.text.append(data)
 
     def check_css(self, css):
@@ -75,7 +71,5 @@ elif mode == "tags":
     print("\n".join(page.tags))
 elif mode == "loads":
     print("\n".join(page.loads))
-elif mode == "frames":
-    print("\n".join(page.frames))
-elif mode == "links":
-    print("\n".join(page.links))
+elif mode == "folded":
+    print("yes" if page.folded else "no")

@@ -1,94 +1,89 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e9eeee);--mute:light-dark(#59616a,#9fadb0);--rule:light-dark(#c9cfd2,#2f3d41);--teal:light-dark(#0b5d63,#6cc3c8);--on:light-dark(#fff,#0d1416);--hot:light-dark(#a63a12,#f09a72);--tint:light-dark(#e3eff0,#15272a);--warm:light-dark(#fbeae2,#2c1b14);--serif:"Libre Caslon Text",Georgia,"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--mono:ui-monospace,Menlo,Consolas,monospace}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,56px) max(4vw,16px);max-width:1360px;margin:auto}
-h1,h2{font-family:var(--serif);font-weight:400;line-height:1.25;margin:0;word-break:auto-phrase;overflow-wrap:anywhere;text-wrap:balance}
-h1{font-size:clamp(30px,3.6vw,44px)}
-h2{font-size:clamp(23px,3vw,30px);margin-bottom:22px}
-h3{font-size:14px;margin:0 0 4px;color:var(--teal)}
-p{margin:0 0 6px;overflow-wrap:anywhere}
-p:last-child{margin-bottom:0}
-small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
-code{font:max(13px,.88em) var(--mono);background:var(--tint);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-summary{cursor:pointer;color:var(--mute);font-size:13px;padding:5px 0;width:max-content}
-details p,.more{font-size:14px;color:var(--mute)}
-pre{overflow-x:auto;font:13px/1.6 var(--mono)}
-.lead{font-size:18px;margin-top:14px}
-.note{max-width:62ch}
+/* One sheet for one task, read from the top in one column: the kind of the
+   task and its conclusion, then the few points that the user checks (tables,
+   outputs, steps), and below them the folded full text of the ACs and the BCs.
+   Only what the task changes carries a color. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f7f7, #0d1416);
+  --card: light-dark(#ffffff, #131d20);
+  --ink: light-dark(#14161a, #e9eeee);
+  --mute: light-dark(#59616a, #9fadb0);
+  --rule: light-dark(#cfd7d9, #34444a);
+  --teal: light-dark(#0b5d63, #6cc3c8);
+  --tint: light-dark(#e3eff0, #15272a);
+  --on: light-dark(#ffffff, #0d1416);
+  --term: light-dark(#10191b, #070b0c);
+  --term-ink: #dbe6e6;
+  --sans: system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); overflow-wrap: anywhere; word-break: auto-phrase; line-break: strict; }
+main { max-width: 720px; margin: 16px auto 48px; padding: clamp(16px, 4vw, 28px); display: grid; gap: 24px; background: var(--card); border: 1px solid var(--rule); border-radius: 16px; }
+@media (max-width: 760px) { main { margin: 0; border: 0; border-radius: 0; } }
+h1, h2, h3, p, ol, dl, dd, pre { margin: 0; }
+h1 { font-size: 13px; font-weight: 400; color: var(--mute); }
+h2 { font-size: clamp(20px, 5vw, 25px); line-height: 1.4; text-wrap: balance; }
+h3 { font-size: 17px; line-height: 1.45; font-weight: 700; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+code { font: .9em var(--mono); background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); }
 
-.top{padding-bottom:0}
-.purpose{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:48ch;margin-top:20px;padding:14px 20px;border-left:6px solid var(--teal);background:var(--tint);border-radius:0 10px 10px 0}
-.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;font-size:14px;color:var(--mute)}
-.links span{margin-right:4px}
-.links a{font-size:15px;font-weight:600;text-decoration:none;border:2px solid var(--hot);border-radius:6px;color:var(--hot);padding:3px 10px}
+/* The top: the kind of the task and the conclusion */
+#top { display: grid; gap: 10px; }
+.kind { justify-self: start; background: var(--teal); color: var(--on); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 1px 12px; }
 
-/* The marks next to an ID: an AC or a BC of the task, and an AC without a test */
-.mark{display:inline-block;border:2px solid var(--hot);border-radius:4px;color:var(--hot);font-size:13px;font-weight:600;line-height:1.4;padding:1px 7px}
-.mark.task{background:var(--hot);color:var(--on)}
-.mark.no_test{border-style:dashed}
-.marks{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.marks:empty{display:none}
+/* The points to check, each with its number */
+#points { display: grid; gap: 28px; }
+.lead { font-weight: 700; font-size: 13px; color: var(--mute); letter-spacing: .04em; }
+#points > .lead { margin-bottom: -12px; }
+.part { display: grid; gap: 10px; }
+.no { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: var(--on); font-size: 15px; }
+.part > table, .part > .pane, .part > ol, .part > .note { margin-left: 40px; }
+@media (max-width: 420px) { .part > table, .part > .pane, .part > ol, .part > .note { margin-left: 0; } }
+.note { font-size: 13px; color: var(--mute); }
+.tag { display: inline-block; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 0 7px; }
+.tag.no { border: 1.5px solid var(--ink); }
+.tag.same { color: var(--mute); border: 1.5px solid var(--rule); }
+.tag.added, .tag.changed { background: var(--teal); color: var(--on); }
 
-/* The frames */
-.frame{border:4px solid var(--teal);border-radius:14px;padding:0 clamp(12px,2vw,28px) 12px}
-.frame.none{border:2px dashed var(--rule);padding-top:16px}
-.bc+.heads,.bc+.flows{margin-top:12px}
-.frame+.frame{margin-top:20px}
-.none>h2{margin-bottom:6px}
-.none>h3{font-size:16px;color:var(--mute)}
+/* A table: one row for one situation. Only the cells that the task changes carry a color. */
+table { width: auto; border-collapse: separate; border-spacing: 0; font-size: 15px; table-layout: fixed; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); font-weight: 400; }
+thead th { font-size: 12px; color: var(--mute); font-weight: 700; border-bottom: 2px solid var(--ink); }
+tbody th { font-weight: 700; }
+td.new, tbody th.new { background: var(--tint); box-shadow: inset 3px 0 0 var(--teal); }
+td.same { color: var(--mute); }
+@media (max-width: 420px) { th, td { padding: 8px 6px; font-size: 14px; } }
 
-/* A BC: preconditions, operation, postconditions, and below them the invariants */
-.bc{scroll-margin-top:90px}
-.tab{display:flex;gap:12px;align-items:center;width:max-content;max-width:100%;background:var(--bg);padding:0 12px;margin:-19px 0 14px -4px}
-.tab .id{font:400 26px/1.2 var(--serif);color:var(--teal)}
-section>.frame:not(.none){margin-top:34px}
-.rule{display:flex;align-items:stretch}
-.precondition,.postcondition,.invariant{background:var(--tint);border-radius:10px;padding:14px 18px}
-.precondition,.postcondition{flex:1 1 0}
-.op{flex:0 1 200px;display:grid;place-items:center;text-align:center;background:var(--teal);color:var(--on);border-radius:10px;padding:16px;font-weight:600;word-break:auto-phrase;overflow-wrap:anywhere}
-.rule code,.invariant code{background:none;padding:0}
-.invariant{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 32px}
-.invariant h3,.invariant p:only-of-type{grid-column:1/-1}
-.arrow{position:relative;align-self:center;height:3px;background:var(--teal)}
-.arrow::after{content:"";position:absolute;right:0;top:50%;translate:0 -50%;border:8px solid transparent;border-left:12px solid var(--teal);border-right:0}
-.rule .arrow{flex:0 0 30px;margin:0 5px}
+/* The output of a command, now and after the task */
+.pane { display: grid; gap: 4px; }
+.when { font-weight: 700; font-size: 13px; color: var(--mute); }
+.pane.after .when { color: var(--teal); }
+pre { background: var(--term); color: var(--term-ink); border-radius: 10px; padding: 10px 12px; font: 13px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { background: #1f5f64; color: #fff; border-radius: 3px; padding: 0 3px; }
 
-/* An AC: situation, ID and marks, expected behavior */
-.heads,.flow{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1.25fr);gap:0 18px}
-.heads{color:var(--mute);font-size:14px;padding:12px 0 8px}
-.flows,.assumptions{list-style:none;margin:0;padding:0}
-.flow{padding:14px 0;border-top:1px solid var(--rule);align-items:center}
-.flow:target,.bc:target .rule{background:var(--tint)}
-.when{border:2px solid var(--teal);border-radius:10px;padding:11px 15px}
-.odd .when{border-color:var(--hot);background:var(--warm)}
-.case{font-size:13px;font-weight:600;color:var(--hot);margin:0}
-.mid{text-align:center;display:grid;gap:7px;justify-items:center}
-.mid .id{font-size:17px;font-weight:600}
-.mid .arrow{width:100%}
-.odd .arrow{background:var(--hot)}
-.odd .arrow::after{border-left-color:var(--hot)}
-.whole{grid-template-columns:190px minmax(0,1fr)}
-.whole .arrow{display:none}
+/* Steps in one column. Only the steps that the task adds or changes carry a tag. */
+ol { padding: 0; list-style: none; counter-reset: step; display: grid; }
+ol li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--rule); }
+ol li:first-child { border-top: 0; }
+ol li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--rule); font-weight: 700; font-size: 13px; color: var(--mute); }
+ol li.new::before { border-color: var(--teal); background: var(--teal); color: var(--on); }
+ol li.new > div { font-weight: 700; }
 
-.assumptions{counter-reset:a;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:0 44px;margin-top:22px}
-.assumptions li{counter-increment:a;border-top:1px solid var(--rule);padding:14px 0 16px 46px;position:relative}
-.assumptions li::before{content:counter(a);position:absolute;left:0;top:10px;font:400 30px/1.2 var(--serif);color:var(--teal)}
-#earlier-assumptions{margin-top:16px}
-#earlier-assumptions summary{font-size:14px}
-footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
-
-@media(max-width:860px){.invariant{grid-template-columns:minmax(0,1fr)}
-.rule{flex-direction:column}.precondition,.postcondition,.op{flex:none}
-.rule .arrow{flex:none;width:3px;height:30px;margin:4px auto}
-.rule .arrow::after{right:auto;left:50%;top:auto;bottom:0;translate:-50% 0;border:8px solid transparent;border-top:12px solid var(--teal);border-bottom:0}}
-@media(max-width:720px){.heads{display:none}.flow{grid-template-columns:minmax(0,1fr);gap:8px}
-.mid{grid-template-columns:16px auto auto;justify-content:start;align-items:center;gap:10px;padding-left:16px}
-.mid .arrow{order:-1;width:3px;height:34px}
-.mid .arrow::after{right:auto;left:50%;top:auto;bottom:0;translate:-50% 0;border:8px solid transparent;border-top:12px solid var(--teal);border-bottom:0}
-.odd .arrow::after{border-left-color:transparent;border-top-color:var(--hot)}
-.whole .mid{grid-template-columns:auto auto;padding-left:0}
-.then{padding-left:4px}}
+/* The folded part: the counts, the full text of each AC and BC, and the removed IDs */
+details { border-top: 1px solid var(--rule); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--teal); }
+.counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--mute); }
+.count .n { font-weight: 700; color: var(--ink); }
+.acid { display: inline-block; margin-left: 10px; font: 700 12px/1.6 var(--mono); color: var(--mute); }
+#removed { padding-top: 10px; border-top: 1px solid var(--rule); }
+.entry { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+.entry:first-of-type { border-top: 0; }
+.eid { font: 700 12px/1.6 var(--mono); color: var(--mute); }
+.eid .tag { font-family: var(--sans); }
+.op { font-weight: 700; }
+.orig, .fact { font-size: 13px; color: var(--mute); }
+dl { display: grid; gap: 2px; }
+dt { font-size: 12px; font-weight: 700; color: var(--mute); margin-top: 4px; }
+footer { font-size: 12px; color: var(--mute); border-top: 1px solid var(--rule); padding-top: 10px; }
