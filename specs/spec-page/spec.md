@@ -44,6 +44,12 @@
 - A round of refusals holds the refusals of the tool calls whose hooks start less than 2 seconds after the hook of the first refused call of the round started. The tool calls of one reply arrive together, so their refusals fall into one round.
 - With `claude -p`, Claude Code starts the hook for a tool call after the hooks for the text before the call have ended. In an interactive session, it starts the hook for the last line of a text and the hook for the tool call that follows the text at the same time. Measured with Claude Code 2.1.358.
 - With `ATDD_KIT_PLACE_LOG` set to the path of a file, `scripts/place.sh` adds one line that holds its first argument to that file each time it runs. A test uses the file to see which events reached the command.
+- An AC names a label by its English text. A page in another language shows the label of that language in its place.
+- The label of a part is "Point to check {n}" in English, where `{n}` is the number of the part. The number of a part is its place in the list of parts of the sheet, counted from 1.
+- A step has a mark when the sheet marks it as added or as changed. The text of a step is the text that the sheet gives for the step. The page shows a number, a note, and for a step with a mark a label next to that text, and they are not part of it.
+- The text of a table is the text of its column headers and of its cells.
+- The length of a phrase in characters is the number of its Unicode code points. The width of a text is counted in columns: a character whose East Asian Width in Unicode is W or F counts as 2 columns, and every other character counts as 1 column, also a backtick. A title of 30 full-width characters and a title of 60 Latin letters are both 60 columns wide.
+- The font size, the font weight, the background color, and the top border of an element are the values that a browser computes for it. The tests read them in a headless Chrome, in a frame 360 px wide and in a frame 720 px wide. The background color of a step is the computed background color of the nearest element around the text of the step that has a background color.
 
 ## Acceptance criteria
 
@@ -283,12 +289,32 @@ IF the sheet holds more than 5 parts, THEN `page.py` SHALL say that the sheet ho
 Layer: E2E Test (command)
 
 ### AC-64-17
-WHERE the sheet holds parts, `page.py` SHALL show them under the label "Points to check", each with its number in the order of the sheet.
+WHERE the sheet holds parts, `page.py` SHALL show above the title of each part the label "Point to check" with the number of the part, and SHALL show the parts in the order of the sheet.
 
 Layer: E2E Test (command)
 
 ### AC-64-18
 `page.py` SHALL show the IDs of the ACs and the BCs in the folded part only.
+
+Layer: E2E Test (command)
+
+### AC-67-1
+The page SHALL show the title of each part in a font size that is at least 1.2 times the largest font size of the text of the tables and of the steps of the page.
+
+Layer: E2E Test (headless Chrome)
+
+### AC-67-2
+The page SHALL show a horizontal line above each part: a solid top border of the part whose width is at least 1 px.
+
+Layer: E2E Test (headless Chrome)
+
+### AC-67-3
+WHEN a step has a mark, the page SHALL show the text of the step in the same font weight as the text of a step without a mark, and SHALL show the step on a background color that differs from the background color of a step without a mark.
+
+Layer: E2E Test (headless Chrome)
+
+### AC-67-4
+WHEN the title of a part is wider than 60 columns, `page.py` SHALL write a line to standard output that holds `long:` and the title.
 
 Layer: E2E Test (command)
 
@@ -304,5 +330,5 @@ Layer: E2E Test (command)
 - Invariant: the page shows no state of `check.sh` for an AC or a BC.
 
 Check: examples
-ACs in range: AC-1, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-26, AC-28, AC-29, AC-34, AC-38, AC-39, AC-50-3, AC-64-1, AC-64-2, AC-64-3, AC-64-4, AC-64-5, AC-64-6, AC-64-7, AC-64-8, AC-64-9, AC-64-11, AC-64-12, AC-64-17, AC-64-18
+ACs in range: AC-1, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-26, AC-28, AC-29, AC-34, AC-38, AC-39, AC-50-3, AC-64-1, AC-64-2, AC-64-3, AC-64-4, AC-64-5, AC-64-6, AC-64-7, AC-64-8, AC-64-9, AC-64-11, AC-64-12, AC-64-17, AC-64-18, AC-67-1, AC-67-2, AC-67-3, AC-67-4
 ACs out of range: AC-5, AC-27, AC-64-14, AC-64-16

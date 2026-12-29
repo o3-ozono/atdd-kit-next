@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AC-64-17 and AC-64-18 of spec-page: the parts of the sheet stand under the label "Points to check" with their numbers, and the IDs stand in the folded part only.
+# AC-64-17 and AC-64-18 of spec-page: each part of the sheet stands under the label "Point to check" with its number, and the IDs stand in the folded part only.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -31,12 +31,25 @@ JSON
 run_page
 assert_eq "AC-64-17: exit code" "0" "$page_code"
 points="$(shown points)"
-in_order "AC-64-17: the label, the numbers, and the parts" "$points" "Points to check" \
-  "1" "The cart shows the number of the step" "2" "The cart prints the total" "3" "The cart closes after the last step"
+in_order "AC-64-17: the labels with the numbers, and the titles" "$points" \
+  "Point to check 1" "The cart shows the number of the step" \
+  "Point to check 2" "The cart prints the total" \
+  "Point to check 3" "The cart closes after the last step"
+for n in 1 2 3; do
+  assert_contains "AC-64-17: the label stands in part $n" "$(shown "part-$n")" "Point to check $n"
+done
+assert_eq "AC-64-17: one label for each part" "3" "$(printf '%s\n' "$points" | grep -o 'Point to check' | wc -l | tr -d ' ')"
+assert_not_contains "AC-64-17: no label above all the parts" "$(shown)" "Points to check"
 assert_eq "AC-64-17: the number of part 1" "1" "$(shown part-1-number)"
 assert_eq "AC-64-17: the number of part 3" "3" "$(shown part-3-number)"
 assert_eq "AC-64-17: no fourth part" "0" "$(count_of part-4)"
-in_order "AC-64-17: below the title, above the full text" "$(shown)" "The cart runs its steps" "Points to check" "WHEN step 1 runs"
+in_order "AC-64-17: below the title, above the full text" "$(shown)" "The cart runs its steps" "Point to check 1" "WHEN step 1 runs"
+
+# A page in Japanese shows the Japanese label.
+run_page --lang ja
+assert_eq "AC-64-17: exit code in Japanese" "0" "$page_code"
+in_order "AC-64-17: the Japanese labels" "$(shown points)" "確認ポイント 1" "The cart shows the number of the step" "確認ポイント 2" "確認ポイント 3"
+run_page
 
 visible="$(open_text)"
 assert_contains "AC-64-18: the text outside the folded part" "$visible" "The cart shows the number of the step"
@@ -66,6 +79,6 @@ write_sheet <<'JSON'
 JSON
 run_page
 assert_eq "AC-64-17: no label without parts" "0" "$(count_of points)"
-assert_not_contains "AC-64-17: no label in the text without parts" "$(shown)" "Points to check"
+assert_not_contains "AC-64-17: no label in the text without parts" "$(shown)" "Point to check"
 
 finish
