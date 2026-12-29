@@ -260,16 +260,20 @@ API のテストは 3 つの層のどれにも属しうる。
 - AC ごとの受け入れテストはその AC を検証できる最も低い層に割り当てる。
 - GUI を通す E2E Test は主要なユーザーフローにだけ使う。
 - HTTP リクエストやコマンドを通す E2E Test は、それより低い層では検証できない AC に使う。
+- Integration Test では、データベースやほかのサービスのようにアプリケーションが依存する部分ごとに、本物を動かすかモックに置き換えるかを選ぶ。本物のサービス 1 つに接続し、ほかのサービスをモックに置き換えるテストは Integration Test である。
 - バグ修正では、バグを再現できる最も低い層を使う。
 - BC は Unit Test の層で検査する。[BC を PBT で検査する](#bc-を-pbt-で検査する)を参照。
 
 理由: 低い層のテストは実行が速く、関係の無い理由で失敗することが少ない。
 GUI を通すテストはそのような理由で最も失敗しやすいので、主要なユーザーフローに限る決まりは GUI を通すテストだけを対象とする。
+アプリケーションが依存する部分は、本物を動かすとその部分との接続を検査でき、モックに置き換えるとその部分の障害でテストが失敗しなくなるので、どちらにするかは部分ごとに選ぶ。
 
 出典: 要素は外部。
 [Vocke 2018][vocke] は、ユーザーインターフェースを通す end-to-end テストと REST API を通す end-to-end テストを説明し、GUI を避けるとテストが不安定になりにくいと書いている。
 [Fowler 2013][broadstack] は、broad-stack test がしばしば end-to-end テストと呼ばれることと、サービスのインターフェースを通すテストをサーバーの broad-stack test と見なせることを書いている。1 つの部分のテストとの違いは連続的だとしている。
 [コラム][column]は Unit Test と E2E Test という名前を使っている。3 つの層の境界はこのプロジェクトが選んだもので、テストの用語が定まっていないと Vocke が述べていることによる。
+[Vocke 2018][vocke] は integration テストを狭く捉え、"test one integration point at a time by replacing separate services and databases with test doubles"（別のサービスやデータベースを test double に置き換えて、連携する箇所を 1 つずつテストする）やり方を好むと書いている。このドキュメントのモックは Vocke が test double と呼ぶものである。
+本物の部分を 1 つに限らず、どれを本物にするかをテストごとに決めることは独自である。
 [Fowler 2012][pyramid] は GUI を通すテストよりずっと多くの低レベルのテストを勧めている。
 [Vocke 2018][vocke] は "Push your tests as far down the test pyramid as you can"（テストはテストピラミッドのできるだけ下に置く）と書き、end-to-end テストをできるだけ少なくするよう求めている。
 [Wacker 2015][wacker] は最初の目安として unit 70%、integration 20%、end-to-end 10% を挙げ、割合はチームごとに違うと述べている。

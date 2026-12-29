@@ -260,16 +260,20 @@ Rules:
 - Assign the acceptance test of each AC to the lowest layer that can verify the AC.
 - Use an E2E Test through the GUI only for the main user flows.
 - Use an E2E Test through an HTTP request or a command for an AC that no lower layer can verify.
+- In an Integration Test, choose for each part that the application depends on, such as a database or another service, whether the test runs the real part or a mock. A test that connects to one real service and replaces the others with mocks is an Integration Test.
 - For a bug fix, use the lowest layer that reproduces the bug.
 - Check a BC at the Unit Test layer. See [Check each BC with PBT](#check-each-bc-with-pbt).
 
 Why: Tests in lower layers run faster and fail for fewer unrelated reasons.
 Tests through a GUI are the most likely to fail for such reasons, so the limit to the main user flows covers only them.
+For a part that the application depends on, running the real part checks the connection to it, and a mock keeps a failure of that part out of the test, so the choice is made for each part.
 
 Source: External parts.
 [Vocke 2018][vocke] describes end-to-end tests through a user interface and through a REST API, and writes that avoiding the GUI can make tests less flaky.
 [Fowler 2013][broadstack] writes that a broad-stack test is often called an end-to-end test, and that a test through a service interface can be considered a broad-stack test of the server. He calls the difference from a test of one part a continuum.
 The [Column][column] uses the names Unit Test and E2E Test. The lines between the three layers are this project's choice, because Vocke notes that the terms for tests are not settled.
+[Vocke 2018][vocke] treats integration tests narrowly, and writes that he likes to "test one integration point at a time by replacing separate services and databases with test doubles". A mock in this document is what he calls a test double.
+Leaving the choice to each test, without a limit of one real part, is original.
 [Fowler 2012][pyramid] recommends many more low-level tests than tests through a GUI.
 [Vocke 2018][vocke] writes "Push your tests as far down the test pyramid as you can", and asks for as few end-to-end tests as possible.
 [Wacker 2015][wacker] gives 70% unit, 20% integration, and 10% end-to-end as a first guess, and says the mix differs for each team.
