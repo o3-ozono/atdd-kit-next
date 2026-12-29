@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Regression test for the fix of issue 31, see the assumptions of
-# specs/skill-tests/spec.md: a run of `claude -p` that takes longer than
-# ATDD_TEST_TIMEOUT seconds is stopped, and the skill test fails.
+# Regression test for the fix of issue 31 (AC-31-1 of specs/skill-tests/spec.md):
+# after that fix, a run of `claude -p` that takes longer than ATDD_TEST_TIMEOUT
+# seconds is still stopped, and the skill test still fails.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"

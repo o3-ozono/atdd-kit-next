@@ -2,7 +2,7 @@
 
 The tests whose names start with `skill-` run a skill of a plugin with `claude -p` on a sample project and judge the files and the transcript of the run.
 
-## Assumptions
+## Definitions
 
 - A transcript is the file that `claude -p --output-format stream-json` writes. It holds one event in each line, as a JSON object.
 - `tests/helpers/transcript.py` reads a transcript. `transcript.py events <file>` prints the tool calls of the main agent, `transcript.py steps <file>` prints its texts and its tool calls, and `transcript.py output <file>` prints the output of its Bash calls.
@@ -16,14 +16,10 @@ The tests whose names start with `skill-` run a skill of a plugin with `claude -
 - Claude Code keeps the files of a session under `.claude/projects/` in the home folder of the user, in one folder for each project. The files of a session are the file and the folder in the folder of the project whose names are the ID of the session, with or without the extension `.jsonl`.
 - A folder of a project holds no file when nothing but folders is in it, at any depth. Claude Code makes an empty folder `memory` in the folder of a project in some runs.
 - A skill test that reuses the verdict of its last run, or that prints SKIP, runs no session.
-- When a skill test gets no ID of a session from the output of a run of `claude -p`, for example because the run was stopped, the files of that run stay and the skill test cannot find them. The skill test does not look for them.
-- Whether a skill test that a signal stops removes the files of its sessions is not decided.
 - A skill test exits by itself when it reaches its end, with a pass or a failure. A skill test that a signal stops does not exit by itself.
 - `tests/helpers/live.sh` is the helper that a skill test uses to run `claude -p`. It stops a run that takes longer than `ATDD_TEST_TIMEOUT` seconds (default: 600). For that it starts a `sleep` of that many seconds beside each run.
 - A process of a skill test is a process that the test file or `tests/helpers/live.sh` starts itself: each run of `claude -p`, and the processes that stop a run after the time limit, such as the `sleep`. A process that `claude` starts is no process of the skill test.
 - A skill test leaves a process running when the process still runs after the skill test has exited.
-- `tests/live-no-process.sh` runs a skill test in a process group of its own, with a command in place of `claude` that starts no process and ends at once, and with `ATDD_TEST_TIMEOUT` set to 60. Right after the skill test exits, it lists the processes of that process group. Each process that it lists is a process of the skill test.
-- After the change for AC-31-1, a run of `claude -p` that takes longer than `ATDD_TEST_TIMEOUT` seconds is still stopped, and the skill test still fails. `tests/live-timeout.sh` checks this.
 - `tests/helpers/probe.sh` holds shell functions for the tests of `tests/helpers/live.sh`. `new_probe` creates one folder with `mktemp -d` each time a test calls it. `remove_probes` removes the folders that `new_probe` created in the same test.
 - The folder for temporary files is the folder in which the command `mktemp` creates a file or a folder when it gets no path.
 - The status of a tool call is the third field of its line in the output of `transcript.py events` and `transcript.py steps`: `ok`, `error`, or `refused`. `error` stands for a call that no hook refused and whose result the transcript marks as an error.
