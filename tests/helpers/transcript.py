@@ -1,10 +1,12 @@
 """Read a transcript that `claude -p --output-format stream-json` wrote.
 
 events <file>  One line for each tool call of the main agent, in order:
-               <n> TAB <tool> TAB <ok|error> TAB <the command or the file path>
+               <n> TAB <tool> TAB <ok|error|refused> TAB <the command or the file path>
 steps <file>   One line for each text and each tool call of the main agent, in order:
                <n> TAB text TAB - TAB <the text>, or
-               <n> TAB <tool> TAB <ok|error> TAB <the command, the file path, or the prompt>
+               <n> TAB <tool> TAB <ok|error|refused> TAB <the command, the file path, or the prompt>
+               The status is refused when a hook refused the call, so that it did
+               not run, and error when the call ran and its result is an error.
 output <file>  The output of every Bash call of the main agent, in order.
 step-of <file> <pattern>
                The number, as in steps, of the first tool call of the main agent
@@ -49,9 +51,21 @@ def text_of(block):
     return text or ""
 
 
+def status_of(tool, block):
+    """Return the status that an error result gives to its call.
+
+    Claude Code answers a call that a hook refused with an error whose text
+    starts with "PreToolUse:<tool> hook error:". Such a call did not run.
+    """
+    if str(text_of(block)).startswith(f"PreToolUse:{tool} hook error:"):
+        return "refused"
+    return "error"
+
+
 def events(path):
     calls = []
-    failed = set()
+    failed = {}
+    tools = {}
     for item in lines_of(path):
         if item.get("parent_tool_use_id"):
             continue
@@ -62,15 +76,18 @@ def events(path):
                 given = block.get("input") or {}
                 detail = given.get("command") or given.get("file_path") or given.get("skill") or ""
                 calls.append((block.get("id"), block.get("name", ""), " ".join(str(detail).split())))
+                tools[block.get("id")] = block.get("name", "")
             elif block.get("type") == "tool_result" and block.get("is_error"):
-                failed.add(block.get("tool_use_id"))
+                call = block.get("tool_use_id")
+                failed[call] = status_of(tools.get(call, ""), block)
     for n, (call, tool, detail) in enumerate(calls, 1):
-        print(f"{n}\t{tool}\t{'error' if call in failed else 'ok'}\t{detail}")
+        print(f"{n}\t{tool}\t{failed.get(call, 'ok')}\t{detail}")
 
 
 def steps(path):
     found = []
-    failed = set()
+    failed = {}
+    tools = {}
     for item in lines_of(path):
         if item.get("parent_tool_use_id"):
             continue
@@ -83,10 +100,12 @@ def steps(path):
                 given = block.get("input") or {}
                 detail = given.get("command") or given.get("file_path") or given.get("skill") or given.get("prompt") or ""
                 found.append((block.get("id"), block.get("name", ""), " ".join(str(detail).split())))
+                tools[block.get("id")] = block.get("name", "")
             elif block.get("type") == "tool_result" and block.get("is_error"):
-                failed.add(block.get("tool_use_id"))
+                call = block.get("tool_use_id")
+                failed[call] = status_of(tools.get(call, ""), block)
     for n, (call, kind, detail) in enumerate(found, 1):
-        status = "-" if kind == "text" else "error" if call in failed else "ok"
+        status = "-" if kind == "text" else failed.get(call, "ok")
         print(f"{n}\t{kind}\t{status}\t{detail}")
 
 

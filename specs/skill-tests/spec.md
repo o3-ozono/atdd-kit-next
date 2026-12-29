@@ -26,6 +26,9 @@ The tests whose names start with `skill-` run a skill of a plugin with `claude -
 - After the change for AC-31-1, a run of `claude -p` that takes longer than `ATDD_TEST_TIMEOUT` seconds is still stopped, and the skill test still fails. `tests/live-timeout.sh` checks this.
 - `tests/helpers/probe.sh` holds shell functions for the tests of `tests/helpers/live.sh`. `new_probe` creates one folder with `mktemp -d` each time a test calls it. `remove_probes` removes the folders that `new_probe` created in the same test.
 - The folder for temporary files is the folder in which the command `mktemp` creates a file or a folder when it gets no path.
+- The status of a tool call is the third field of its line in the output of `transcript.py events` and `transcript.py steps`: `ok`, `error`, or `refused`. `error` stands for a call that no hook refused and whose result the transcript marks as an error.
+- A hook is a command that Claude Code runs at an event of a session. A hook that runs before a tool call can refuse the call. Claude Code then does not run the call, and the transcript holds a result for the call that is marked as an error and whose text starts with `PreToolUse:`, then the name of the tool, then ` hook error:`, as in `PreToolUse:Bash hook error: tell the place first`. Measured with Claude Code 2.1.358.
+- In `tests/helpers/live.sh`, the function `first_step` with the condition `writes_test`, and the function `ran_before_test`, look for the first step that writes a test: a Write call or an Edit call on a file with `test` in its name, or a Bash call whose command holds the code of a test.
 
 ## Acceptance criteria
 
@@ -51,6 +54,16 @@ Layer: E2E Test (command)
 
 ### AC-48-2
 IF the path of the folder for temporary files holds a space, THEN `remove_probes` SHALL remove every folder that `new_probe` created in the test, together with everything inside it, and SHALL remove nothing outside those folders.
+
+Layer: Unit Test
+
+### AC-42-1
+WHEN the transcript holds, for a tool call of the main agent, a result that is marked as an error and whose text starts with `PreToolUse:`, then the name of the tool, then ` hook error:`, `transcript.py events` and `transcript.py steps` SHALL print `refused` as the status of that call.
+
+Layer: E2E Test (command)
+
+### AC-42-2
+IF a hook refused a tool call, THEN `first_step` with the condition `writes_test` and `ran_before_test` SHALL not take that call as a step that writes a test.
 
 Layer: Unit Test
 
