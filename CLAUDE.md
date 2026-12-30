@@ -13,7 +13,7 @@
 - Run every test locally with `bash ci/test.sh`. CI runs the same script on each pull request and on each push to `main`.
 - Run the tests before each push and confirm that they pass.
 - A test whose name starts with `skill-` runs a skill of a plugin with `claude -p` on a sample project and judges the files and the transcript of the run. It reuses the verdict of its last run while the plugin, the test, the helpers, and the model are unchanged. Set `ATDD_TEST_FRESH=1` to run it again. Where the `claude` command is missing, as in CI, it prints SKIP and passes, so run these tests locally after a change to the plugin.
-- `tests/skill-pbt.sh`, `tests/skill-pbt-refactor.sh`, and `tests/skill-pbt-fix.sh` also need Hypothesis, a PBT library for Python. Each looks for Hypothesis in `python3` and then in `tests/.live-cache/venv`, which Git ignores. Without Hypothesis it prints SKIP and passes. To install it, run `python3 -m venv tests/.live-cache/venv && tests/.live-cache/venv/bin/pip install hypothesis`.
+- `tests/skill-pbt.sh`, `tests/skill-pbt-refactor.sh`, and `tests/skill-pbt-fix.sh` also need Hypothesis, a library for property-based testing (PBT) in Python. Each looks for Hypothesis in `python3` and then in `tests/.live-cache/venv`, which Git ignores. Without Hypothesis it prints SKIP and passes. To install it, run `python3 -m venv tests/.live-cache/venv && tests/.live-cache/venv/bin/pip install hypothesis`.
 - `tests/page-narrow.sh` opens a page in headless Chrome. Set `CHROME_BIN` when Chrome or Chromium has another command name.
 
 ## Language
@@ -21,6 +21,7 @@
 - Write files that Claude reads (skills, rules, docs, commands, agents, and this file) in English only. Do not add `*.ja.md` translations of them, except for the documents in `docs/methodology/`.
 - Keep the documents in `docs/methodology/` in English (`.md`) and Japanese (`.ja.md`). Edit the English file first, then update the Japanese file to match. Follow `docs/japanese-versions.md`.
 - Keep files that people read first (`README.md`, `DEVELOPMENT.md`) in English (`.md`) and Japanese (`.ja.md`). Edit the Japanese file first, then update the English file to match.
+- In a document, give the full name and the meaning of an abbreviation where the document first uses it, and explain the terms of a figure before the figure. `tests/doc-abbreviations.sh` checks this for the abbreviations of this project, such as AC (acceptance criterion) and PRD (product requirements document). Leave out abbreviations that developers use every day, such as API and CI.
 - Write commit messages, code comments, and script output in English.
 - Write issues and pull requests in Japanese, in the plain style (da/dearu, not desu/masu).
 - Start an issue or a pull request from its template in `.github/`. Format the title as `<type>: <description>`, with the types of commit messages.

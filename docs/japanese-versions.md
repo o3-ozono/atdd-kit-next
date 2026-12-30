@@ -15,8 +15,8 @@ This file gives the rules for writing and updating the Japanese files.
 ## What stays in English
 
 - Code blocks, commands, file names, and identifiers.
-- The names of the EARS patterns, such as Event-driven.
-- The names of the test layers: E2E Test, Integration Test, Unit Test.
+- The names of the patterns of EARS (Easy Approach to Requirements Syntax), such as Event-driven.
+- The names of the test layers: E2E (end-to-end) Test, Integration Test, Unit Test.
 - The labels and titles of sources, such as `[Hendrickson 2008]`.
 - Figures and their alternative text.
 - A quotation. Put its meaning in Japanese in parentheses after it.
@@ -28,7 +28,8 @@ This file gives the rules for writing and updating the Japanese files.
 - Write in the plain style (da/dearu).
 - Translate sentence by sentence. Add no explanation, example, or judgment that the English file does not have.
 - Use one Japanese term for one English term. The table below fixes the terms.
-- Write BC as BC. Do not translate "contract".
+- Write BC as BC, and its full name as "behavior contract". Do not translate "contract".
+- At the first use of an abbreviation, give its full name in English in parentheses, after the Japanese term when the table below has one: 受け入れ基準（acceptance criterion、AC）, PRD（product requirements document）.
 
 ## Terms
 
@@ -53,7 +54,7 @@ This file gives the rules for writing and updating the Japanese files.
 | screen map, state table | 画面の地図、状態の表 |
 | test layer, double loop | テストの層、ダブルループ |
 | a test passes, a test fails | 成功する、失敗する |
-| red, held | red、held |
+| red (a test fails before the implementation), held | red、held |
 | regression test, guarding test, guard | regression test |
 | a test guards a behavior, guarded behavior | 保護する、regression test で保護した動作 |
 | break the code on purpose, restore the code | コードを意図的に壊す、コードを元に戻す |
