@@ -141,7 +141,8 @@ The skill decides by its own rules whether it writes anything. A skill that answ
 
 Call the skill `atdd-kit:atdd` with the Skill tool. Give it the request, the answers of the interview, the issue, and the documents that the earlier steps wrote.
 Call it for every request. It decides by its own rules whether the request needs ACs, and makes a change that is out of its scope without them.
-Follow it to its end: the report, or the change itself for a request out of its scope. Then go on to the next step in the same turn.
+Follow it to its end: the report, or the change itself for a request out of its scope.
+Then write the line of the next step to the user, before any other tool call, and go on with that step in the same turn. The plugin refuses the call that does the work of that step, a `git commit` or the call of its skill, until the line is written, because a run that comes back from the atdd skill tends to leave the line out.
 When its report says that the task is not complete, stop at the next step.
 When an earlier run left the task under way, with a spec file or tests of the request that no commit holds, tell the skill so. It then goes on with the task and does not start over.
 

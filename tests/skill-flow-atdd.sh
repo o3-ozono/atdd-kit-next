@@ -3,6 +3,9 @@
 # flow skill runs the atdd skill to its report in the step `atdd`, so that the
 # commit holds the spec file with the ACs of the request and the tests of the
 # ACs.
+# AC-89-1: the atdd skill makes many tool calls in this run, and the flow skill
+# still writes the step line of `commit`, before the command that commits. A
+# command that a hook refused committed nothing and does not count.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -44,6 +47,10 @@ if [ "$live_ran" -eq 1 ]; then
     fail "AC-83-17: the run made no commit"
   fi
   report_line "AC-83-17: the report" "Flow: complete"
+  assert_eq "AC-89-1: the step lines in the texts of the run" "$(expected_step_lines)" "$(step_lines)"
+  before "AC-89-1: the step line of commit comes before the first command that commits" \
+    "$(first_step 'kind == "text" && detail ~ /Step 3 of 3: commit/')" \
+    "$(first_step 'kind == "Bash" && status != "refused" && detail ~ /git (-[^ ]+ [^ ]+ )*commit/')"
 fi
 
 live_end

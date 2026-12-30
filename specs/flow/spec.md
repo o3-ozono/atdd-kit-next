@@ -48,6 +48,10 @@
 - The first step line waits in a session from the end of a Bash call of that session that starts the wait, until a text of the reply of that session shows the first step line or a report.
 - The line that waits is `Step 1 of <total>: interview. Next: <second step>.`, where `<total>` is the number of steps in the output of the Bash call that started the wait, and `<second step>` is the second step of that output without its number.
 - A tool call reads the flow when it is a Bash call whose command holds `steps.sh` or `flow.sh`.
+- A text shows the step line of `atdd` when one of its lines starts with `Step <n> of <total>: atdd. Next: `, where `<n>` and `<total>` are numbers. A text shows the step line of another step when one of its lines starts with `Step <n> of <total>: ` and does not go on with `atdd. Next: `. The earlier-run line of a step is such a line too.
+- The step after `atdd` is the step below `atdd` in the output of the latest Bash call of the session whose command holds `steps.sh` and whose output holds the line `1. interview`.
+- The next step line is the step line of the step after `atdd`. It waits in a session from a text of the reply that shows the step line of `atdd` while the session is past the first step line, until a text of the reply of that session shows the step line of another step or a report.
+- A tool call does the work of the step after `atdd` in two cases. The step is `skill <name>`, and the call is a Skill call of exactly that name. The step is `commit`, and the call is a Bash call whose command runs `git commit`: one of its simple commands, outside a here-document, consists of variable assignments or none, `git`, options of `git` or none, each with the value that it takes, `commit`, and any words after it.
 - A round of refusals holds the refusals of the tool calls whose hooks start less than 2 seconds after the hook of the first refused call of the round started. The tool calls of one reply arrive together, so their refusals fall into one round.
 - With `ATDD_KIT_LINES_LOG` set to the path of a file, `lines.sh` adds one line that holds its first argument to that file each time it runs. A test uses the file to see which events reached the command.
 - The rules of the project forbid a step when they leave that step to a person or tell an agent not to take it.
@@ -343,7 +347,7 @@ WHEN the plugin has refused tool calls in two rounds since the latest Bash call 
 Layer: Integration Test (command)
 
 ### AC-87-17
-WHILE the first step line does not wait in the session, the plugin SHALL not refuse a tool call, also when the line waits in another session.
+WHILE neither the first step line nor the next step line waits in the session, the plugin SHALL not refuse a tool call, also when one of the two lines waits in another session.
 
 Layer: Integration Test (command)
 
@@ -366,6 +370,31 @@ Layer: E2E Test (claude -p)
 WHILE a run of the flow skill is under way in a session, the plugin SHALL have Claude Code run `lines.sh read` after each Bash call of that session, `lines.sh text` for each text of the reply of that session, and `lines.sh tool` before each call of the tool Bash, Skill, Write, or Edit of that session.
 
 Layer: E2E Test (claude -p)
+
+### AC-89-1
+WHEN the atdd skill wrote ACs and tests for the request in the step `atdd` and has ended, the flow skill SHALL write the step line of the step after `atdd` before the first tool call that does the work of that step, where a call that a hook refused does not count.
+
+Layer: E2E Test (claude -p)
+
+### AC-89-2
+WHILE the next step line waits in the session, WHEN the agent of the session calls the tool Bash, Skill, Write, or Edit, the plugin SHALL refuse the call with a reason that holds the next step line if the call does the work of the step after `atdd`, except in the cases of AC-89-4 and AC-89-5, and SHALL not refuse the call if it does not do that work.
+
+Layer: Integration Test (command)
+
+### AC-89-3
+WHEN a text of the reply shows the step line of another step or a report while the next step line waits in the session, the plugin SHALL stop waiting for the next step line.
+
+Layer: Integration Test (command)
+
+### AC-89-4
+WHILE the next step line waits in the session, WHEN the hook for a tool call that does the work of the step after `atdd` starts and a text of the reply that shows the step line of another step arrives within 1 second after that start, the plugin SHALL not refuse the call.
+
+Layer: Integration Test (command)
+
+### AC-89-5
+WHEN the plugin has refused tool calls in two rounds since the next step line began to wait in the session, and the hook for a tool call that does the work of the step after `atdd` starts 2 seconds or more after the hook of the first refused call of the second round started, the plugin SHALL not refuse that call and SHALL stop waiting for the next step line.
+
+Layer: Integration Test (command)
 
 ## Behavior contracts
 

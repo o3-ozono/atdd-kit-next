@@ -59,6 +59,21 @@ read_flow() {
 # say <session> <text>: pass a text of the reply to the hook.
 say() { event text "$1" "$2" | bash "$lines" text; }
 
+# in_atdd <session> [steps]: bring the session into the step `atdd`: it read the
+# flow, and texts of its reply showed the step line of each step up to `atdd`.
+# Without steps, the flow is the shortest one.
+in_atdd() {
+  local steps="${2:-$short_flow}" total n=0 step="" next
+  read_flow "$1" "$steps"
+  total="$(printf '%s\n' "$steps" | grep -c .)"
+  while [ "$step" != atdd ] && [ "$n" -lt "$total" ]; do
+    n=$((n + 1))
+    step="$(printf '%s\n' "$steps" | sed -n "${n}s/^[0-9]*\. //p")"
+    next="$(printf '%s\n' "$steps" | sed -n "$((n + 1))s/^[0-9]*\. //p")"
+    say "$1" "Step $n of $total: $step. Next: $next."
+  done
+}
+
 # say_part <session> <text>: pass a part of a text, which more of the text follows.
 say_part() { event part "$1" "$2" | bash "$lines" text; }
 

@@ -2,8 +2,11 @@
 # The command of the hooks of the flow skill. The skill reads the flow with
 # steps.sh and then writes the line of the first step to the user, before it
 # does anything else. These hooks refuse the tool calls between the two, so
-# that a run cannot go through its steps without a line. SKILL.md registers
-# them for a session that runs the skill.
+# that a run cannot go through its steps without a line. The atdd skill makes
+# many calls and ends with a report of its own, and a run that comes back from
+# it tends to leave out the line of the step after `atdd`. The hooks therefore
+# also refuse the call that does the work of that step until the line is
+# written. SKILL.md registers the hooks for a session that runs the skill.
 #
 # usage: lines.sh read|text|tool
 #        The event stands on standard input, as Claude Code passes it to a hook.
@@ -11,9 +14,12 @@
 #   read   after a Bash call: when steps.sh printed the steps, the line of the
 #          first step waits
 #   text   for a text of the reply: a text that shows the line or a report ends
-#          the wait
+#          the wait, and the line of the step `atdd` starts the wait for the
+#          line of the step after it
 #   tool   before a call of Bash, Skill, Write, or Edit: refused while the line
-#          waits, unless the call reads the flow
+#          of the first step waits, unless the call reads the flow, and refused
+#          while the line of the step after `atdd` waits, when the call does the
+#          work of that step
 #
 # lines.py holds the rules. This file ends early in the usual case, in which no
 # line waits, without starting Python. It always exits with 0, and it prints
