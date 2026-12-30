@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # AC-89-5 of specs/flow/spec.md: when the hook has refused tool calls in two
-# rounds since the next step line began to wait, it does not refuse a call that
-# does the work of the step after `atdd` and whose hook starts 2 seconds or more
-# after the second round began, and the line waits no longer in the session.
+# rounds since the next step line began to wait, it does not refuse a held call
+# whose hook starts 2 seconds or more after the second round began, and the line
+# waits no longer in the session.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -38,5 +38,29 @@ commit "the call after the second round" run
 commit "a later call, less than 2 seconds after it" run
 next_round
 commit "a later call in another round" run
+say s1 "Flow: complete"
+
+# The same in the wait after the first step line. Its rounds do not count for
+# the wait after the step line of `atdd`.
+read_flow s1
+call s1 Bash "git status"
+assert_refused "the first step line waits again: round 1"
+next_round
+call s1 Bash "git status"
+assert_refused "the first step line waits again: round 2"
+say s1 "$short_line"
+commit "after the first step line: round 1" refused
+next_round
+commit "after the first step line: round 2" refused
+# The same line again starts no new wait.
+say s1 "$short_line"
+next_round
+commit "after the first step line: the call after the second round" run
+next_round
+commit "after the first step line: a later call in another round" run
+say s1 "Step 2 of 3: atdd. Next: commit."
+commit "after the step line of atdd that follows: round 1" refused
+next_round
+commit "after the step line of atdd that follows: round 2" refused
 
 finish

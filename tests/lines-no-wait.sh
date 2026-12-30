@@ -73,14 +73,13 @@ assert_refused "the session in the step atdd"
 call s1 Bash "$commit"
 assert_run "AC-87-17: the next step line waits in another session: a command that commits"
 free "the next step line waits in another session"
-# This session is past the first step line and not yet in the step atdd.
+# This session is past the first step line, a text showed the line of a later
+# step, and the session is not in the step atdd.
 read_flow s4 '1. interview
 2. issue
 3. atdd
 4. commit'
 say s4 "Step 1 of 4: interview. Next: issue."
-call s4 Bash "$commit"
-assert_run "AC-87-17: a command that commits in the step interview"
 say s4 "Step 2 of 4: issue. Next: atdd."
 call s4 Bash "$commit"
 assert_run "AC-87-17: a command that commits in the step issue"

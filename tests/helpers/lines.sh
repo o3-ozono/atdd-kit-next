@@ -74,6 +74,15 @@ in_atdd() {
   done
 }
 
+# in_interview <session> [steps]: bring the session into the step `interview`: it
+# read the flow, and a text of its reply showed the first step line and no line
+# of a later step. Without steps, the flow is the shortest one.
+in_interview() {
+  local steps="${2:-$short_flow}"
+  read_flow "$1" "$steps"
+  say "$1" "Step 1 of $(printf '%s\n' "$steps" | grep -c .): interview. Next: $(printf '%s\n' "$steps" | sed -n '2s/^[0-9]*\. //p')."
+}
+
 # say_part <session> <text>: pass a part of a text, which more of the text follows.
 say_part() { event part "$1" "$2" | bash "$lines" text; }
 

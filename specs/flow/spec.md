@@ -48,10 +48,13 @@
 - The first step line waits in a session from the end of a Bash call of that session that starts the wait, until a text of the reply of that session shows the first step line or a report.
 - The line that waits is `Step 1 of <total>: interview. Next: <second step>.`, where `<total>` is the number of steps in the output of the Bash call that started the wait, and `<second step>` is the second step of that output without its number.
 - A tool call reads the flow when it is a Bash call whose command holds `steps.sh` or `flow.sh`.
-- A text shows the step line of `atdd` when one of its lines starts with `Step <n> of <total>: atdd. Next: `, where `<n>` and `<total>` are numbers. A text shows the step line of another step when one of its lines starts with `Step <n> of <total>: ` and does not go on with `atdd. Next: `. The earlier-run line of a step is such a line too.
+- A text shows the step line of `atdd` when one of its lines starts with `Step <n> of <total>: atdd. Next: `, where `<n>` and `<total>` are numbers.
 - The step after `atdd` is the step below `atdd` in the output of the latest Bash call of the session whose command holds `steps.sh` and whose output holds the line `1. interview`.
-- The next step line is the step line of the step after `atdd`. It waits in a session from a text of the reply that shows the step line of `atdd` while the session is past the first step line, until a text of the reply of that session shows the step line of another step or a report.
-- A tool call does the work of the step after `atdd` in two cases. The step is `skill <name>`, and the call is a Skill call of exactly that name. The step is `commit`, and the call is a Bash call whose command runs `git commit`: one of its simple commands, outside a here-document, consists of variable assignments or none, `git`, options of `git` or none, each with the value that it takes, `commit`, and any words after it.
+- The next step line waits in a session in two cases: after a text of the reply shows the first step line, and after a text of the reply shows the step line of `atdd` while the session is past the first step line. After a text of the reply shows the first step line, the next step line is the step line of the second step in the output of the latest Bash call of the session whose command holds `steps.sh` and whose output holds the line `1. interview`. After the step line of `atdd`, the next step line is the step line of the step after `atdd`. Each of the two waits ends when a text of the reply of that session shows the step line of another step or a report.
+- A text shows the step line of another step when one of its lines starts with `Step <n> of <total>: `, where `<n>` and `<total>` are numbers, and is not of the kind that started the wait: in the wait after the first step line, `<n>` is not 1, and in the wait after the step line of `atdd`, the line does not go on with `atdd. Next: `. The earlier-run line of a step is such a line too.
+- A tool call does the work of the step after `atdd` in two cases. The step is `skill <name>`, and the call is a Skill call of exactly that name. The step is `commit`, and the call is a Bash call whose command runs `git commit`.
+- A command runs `git <word>` when one of its simple commands, outside a here-document, consists of variable assignments or none, `git`, options of `git` or none, each with the value that it takes, `<word>`, and any words after it. A command runs `gh <word> <word>` when one of its simple commands, outside a here-document, consists of variable assignments or none, `gh`, the two words, and any words after them.
+- A held call is a tool call of a kind that this definition lists for the wait in which the call is made, whether or not the plugin refuses it. In the wait after the step line of `atdd`, a held call is a call that does the work of the step after `atdd`. In the wait after the first step line, a held call is a Skill call of `atdd-kit:atdd`, a Skill call of a name that a step `skill <name>` of the flow holds, or a Bash call whose command runs one of these: `git commit`, `git merge`, `git push`, `gh issue create`, `gh pr create`, `gh pr merge`, and `gh release create`.
 - A round of refusals holds the refusals of the tool calls whose hooks start less than 2 seconds after the hook of the first refused call of the round started. The tool calls of one reply arrive together, so their refusals fall into one round.
 - With `ATDD_KIT_LINES_LOG` set to the path of a file, `lines.sh` adds one line that holds its first argument to that file each time it runs. A test uses the file to see which events reached the command.
 - The rules of the project forbid a step when they leave that step to a person or tell an agent not to take it.
@@ -377,7 +380,7 @@ WHEN the atdd skill wrote ACs and tests for the request in the step `atdd` and h
 Layer: E2E Test (claude -p)
 
 ### AC-89-2
-WHILE the next step line waits in the session, WHEN the agent of the session calls the tool Bash, Skill, Write, or Edit, the plugin SHALL refuse the call with a reason that holds the next step line if the call does the work of the step after `atdd`, except in the cases of AC-89-4 and AC-89-5, and SHALL not refuse the call if it does not do that work.
+WHILE the next step line waits in the session, WHEN the agent of the session calls the tool Bash, Skill, Write, or Edit, the plugin SHALL refuse the call with a reason that holds the next step line if the call is a held call, except in the cases of AC-89-4 and AC-89-5, and SHALL not refuse the call if it is not a held call.
 
 Layer: Integration Test (command)
 
@@ -387,12 +390,12 @@ WHEN a text of the reply shows the step line of another step or a report while t
 Layer: Integration Test (command)
 
 ### AC-89-4
-WHILE the next step line waits in the session, WHEN the hook for a tool call that does the work of the step after `atdd` starts and a text of the reply that shows the step line of another step arrives within 1 second after that start, the plugin SHALL not refuse the call.
+WHILE the next step line waits in the session, WHEN the hook for a held call starts and a text of the reply that shows the step line of another step arrives within 1 second after that start, the plugin SHALL not refuse the call.
 
 Layer: Integration Test (command)
 
 ### AC-89-5
-WHEN the plugin has refused tool calls in two rounds since the next step line began to wait in the session, and the hook for a tool call that does the work of the step after `atdd` starts 2 seconds or more after the hook of the first refused call of the second round started, the plugin SHALL not refuse that call and SHALL stop waiting for the next step line.
+WHEN the plugin has refused tool calls in two rounds since the next step line began to wait in the session, and the hook for a held call starts 2 seconds or more after the hook of the first refused call of the second round started, the plugin SHALL not refuse that call and SHALL stop waiting for the next step line.
 
 Layer: Integration Test (command)
 
@@ -400,6 +403,11 @@ Layer: Integration Test (command)
 WHEN the setup skill shows the user the steps of the flow or of a proposal in the text of its reply, the setup skill SHALL show them in one code block that holds between its opening and closing fence exactly the lines that `flow.sh show` printed for the flow or `flow.sh steps` printed for the proposal, in the same order, with no character changed.
 
 Layer: E2E Test (claude -p)
+
+### AC-94-1
+WHEN the plugin refuses a held call in the wait after the first step line, the plugin SHALL give, whether or not an earlier run did a step, a reason that holds the earlier-run line of the second step of the flow and the step line of each step of the flow from the second step to the last step.
+
+Layer: Integration Test (command)
 
 ## Behavior contracts
 

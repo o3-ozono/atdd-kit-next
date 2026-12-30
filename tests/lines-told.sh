@@ -16,7 +16,7 @@ waits() {
 free() {
   call s1 Bash "git status"
   assert_run "$1"
-  call s1 Skill "atdd-kit:atdd"
+  call s1 Skill "atdd-kit:setup"
   assert_run "$1: a Skill call"
   call s1 Write "$PWD/README.md"
   assert_run "$1: a Write call"

@@ -88,6 +88,7 @@ Step <n> of <total>: <step>. Done in an earlier run.
 
 `<step>` and `<next step>` are the steps as the script printed them, without their numbers, such as `interview` or `skill atdd-kit-upstream:prd`.
 Write the line of a step once, when you start it. Then do the work of the step, and go on to the next step in the same turn.
+After the line of `interview`, the plugin refuses the calls that do the work of a later step, such as a commit, a push, a merge, or the call of a skill of the flow, until you have written the line of a later step.
 
 | Step | The work |
 |---|---|
@@ -260,7 +261,7 @@ When you create no branch and commit on the current branch, the base branch is t
 
 Then take the steps of the flow in their order.
 
-- For a step that an earlier run did, write the line `Step <n> of <total>: <step>. Done in an earlier run.` and do no work: call no skill, and create no issue, no commit, and no pull request.
+- For a step that an earlier run did, write the line `Step <n> of <total>: <step>. Done in an earlier run.` and do no work: call no skill, and create no issue, no commit, and no pull request. Write these lines as soon as you know how far the earlier run came, before the call that starts the first step that is left.
 - Take the first step that no earlier run did, and the steps after it, as for any request.
 - When an earlier run did no step but left files, take the steps from the first one. Create no second issue for a request that has one, and switch to the branch of the earlier run instead of creating another.
 - A release exists once for a request. When the flow holds `release` and the release of the change exists, write the earlier-run line for `release` too.
