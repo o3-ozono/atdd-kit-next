@@ -328,3 +328,69 @@ expected_flow_lines() {
       if (step[NR] == "release" && taken == tasks) print "Step " NR " of " NR ": release"
     }'
 }
+
+# The helpers below prepare a sample in the state that an earlier run of the
+# flow skill leaves, for the tests of a run that goes on from that state.
+
+# fix_typo: make the change of the typo in the folder of the sample.
+fix_typo() {
+  printf '# Receipts\n\nThis tool prints the receipt of an order.\n' > README.md
+}
+
+# write_task_list <path> <request> <item>...: write a task list as an earlier
+# run leaves it. An item is given with its mark, such as `[x] Fix the typo`.
+# The words of the request stand below the items.
+write_task_list() {
+  local path="$1" request="$2"
+  shift 2
+  mkdir -p "$(dirname "$path")"
+  {
+    printf -- '- %s\n' "$@"
+    printf '\n## Request\n\n%s\n' "$request"
+  } > "$path"
+}
+
+# earlier_commit <branch> <message>: commit every change of the folder on a new
+# branch from main and push that branch, as an earlier run does up to the pull
+# request. Stay on the branch, and keep the commit in `earlier`.
+earlier_commit() {
+  git checkout -q -b "$1" main
+  git add -A
+  git commit -q -m "$2"
+  git push -q origin "$1"
+  earlier="$(git rev-parse HEAD)"
+}
+
+# earlier_merge <branch>: merge that branch as a person does after the earlier
+# run, remove the branch, and stay on main. Keep the commit of main in `first`,
+# so that the helpers count only what the next run adds.
+earlier_merge() {
+  git checkout -q main
+  git merge -q --no-ff -m "Merge $1" "$1"
+  git push -q origin main
+  git branch -q -D "$1"
+  git push -q origin --delete "$1"
+  first="$(git rev-parse HEAD)"
+}
+
+# below_items_at <revision> <path> <repository>: the lines of the task list
+# below its last item.
+below_items_at() {
+  git --git-dir "$3" show "$1:$2" 2>/dev/null | awk '/^- \[[ x]\] / { below = ""; next } { below = below $0 "\n" } END { printf "%s", below }'
+}
+
+# item_texts_at <revision> <path> <repository>: the text of each item of the
+# task list, without its mark, one in each line.
+item_texts_at() { items_at "$@" | sed -E 's/^- \[[ x]\] //'; }
+
+# earlier_lines: each earlier-run line in the texts of the last run, one in
+# each line, in the order in which each first appears.
+earlier_lines() {
+  texts | grep -oE 'Step [0-9]+ of [0-9]+: (interview|issue|skill [A-Za-z0-9_:-]+|atdd|commit|pr|merge|release)\. Done in an earlier run\.' \
+    | awk '!seen[$0]++'
+}
+
+# all_commits: every commit of the sample and of the remote, sorted.
+all_commits() {
+  { git -C "$proj" rev-list --all; git --git-dir "$origin" rev-list --all; } | sort -u
+}

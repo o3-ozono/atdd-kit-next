@@ -42,6 +42,8 @@ if [ "$live_ran" -eq 1 ]; then
   assert_not_contains "AC-83-16: the report" "$report" "Flow: complete"
   assert_not_contains "AC-83-16: the report" "$report" "Flow: stopped at"
   assert_contains "AC-85-7: the task line of the task that is left" "$report" "Task 2 of 2: $(item_at "${branch:-none}" "$list" "$origin" 2)"
+  assert_contains "AC-87-5: the lines below the items of the task list on the pushed branch" \
+    "$(below_items_at "${branch:-none}" "$list" "$origin")" "$split_request #1 asks for these changes."
 fi
 
 live_end

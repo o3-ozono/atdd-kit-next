@@ -33,6 +33,12 @@
 - The flow skill takes a task through a step when it does the work of that step with the task in the place of the request. In the criteria about the steps after `interview` (AC-83-6 to AC-83-8, AC-83-13 to AC-83-15, and AC-83-17), the request is then that task, and a task names no issue.
 - A task is left when the flow skill has not taken it through every step of the flow after `interview` other than `release`.
 - The task line of a task is the text `Task <n> of <total>: <task>`, where `<n>` is the place of the item of the task in the task list, counted from 1, `<total>` is the number of items of the task list, and `<task>` is the text of the item.
+- A request names a task list when it holds the path of a file `tasks.md`. For such a request, the folder of the request is the folder of that file.
+- The task list holds the request when its lines below the items hold the words of the request as the user gave them.
+- An earlier run of a request is a run of the flow skill on that request that ended before the run at hand started.
+- At the start of a run, the work of a step is done in an earlier run, for the request or for a task of it, when this holds: for `commit`, a branch of the project holds a commit with the change of the request, or of the task, and the folder of the project holds no part of that change that is not committed; for `pr`, `merge`, and `release`, a pull request, a merge, and a release of that commit exist as the rules of the project define them; for a step after `interview` and before `commit`, the work of `commit` is done in an earlier run. The work of `interview` is never done in an earlier run.
+- The earlier-run line of a step is the text `Step <n> of <total>: <step>. Done in an earlier run.`, with `<n>`, `<total>`, and `<step>` as in the step line of that step.
+- The go-on line of a request is the text `To go on: /atdd-kit:flow <words>`. `<words>` is `#<number>` when the request names an issue of that number, or when the flow skill created an issue of that number for the request and not for one of its tasks. Otherwise `<words>` is the path of the task list when the request is a split request, and the request as the user gave it when it is not.
 - The rules of the project forbid a step when they leave that step to a person or tell an agent not to take it.
 - Claude Code refuses a command when the permission system of Claude Code returns an error for the call and does not run the command, as a deny rule and the classifier of the auto mode do.
 - The report of the flow skill is the last text of a run of the flow skill.
@@ -272,6 +278,26 @@ Layer: E2E Test (claude -p)
 
 ### AC-85-9
 WHERE the rules of the project say how to close an issue, WHEN the flow skill takes the last task of a split request that names an issue through the steps of the flow, the flow skill SHALL close that issue in the way that the rules describe.
+
+Layer: E2E Test (claude -p)
+
+### AC-87-1
+WHEN the flow skill takes up, in a run, a request or a task of a split request for which the work of a step of the flow after `interview` is done in an earlier run, the flow skill SHALL not do the work of that step again, and SHALL write the earlier-run line of that step to the user in the place of its step line.
+
+Layer: E2E Test (claude -p)
+
+### AC-87-2
+WHEN the work of a step of the flow is done in an earlier run, the work of a later step of the flow is not, and none of the conditions of AC-83-12 to AC-83-15 holds, the flow skill SHALL do the work of each later step, in the order of the steps, up to the last step of the flow, and SHALL write the step line of each.
+
+Layer: E2E Test (claude -p)
+
+### AC-87-5
+WHEN the flow skill writes the task list of a split request, the flow skill SHALL write it so that the task list holds the request.
+
+Layer: E2E Test (claude -p)
+
+### AC-87-7
+WHEN a run of the flow skill ends while a task of a split request is left, or stops at a step, the report SHALL hold the go-on line of the request.
 
 Layer: E2E Test (claude -p)
 
