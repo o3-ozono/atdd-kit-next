@@ -3,7 +3,7 @@
 ## Problem
 
 A person who uses the atdd-kit plugin drives each request by hand.
-They decide which skill to call and in what order, and no skill says what comes next: the prd skill and the design skill end after they write their file, and the atdd skill ends with its report.
+They decide which skill to call and in what order, and no skill says what comes next: the prd skill and the design-doc skill end after they write their file, and the atdd skill ends with its report.
 Commits, pull requests, merging, and releasing are left to the person.
 
 Projects differ in the documents they write and in the skills they use, so one fixed order of skills does not fit every project.

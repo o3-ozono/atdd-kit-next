@@ -85,8 +85,8 @@ Deleting the Design Doc is original, and the outside sources recommend the oppos
 
 ## Connection to the atdd skill
 
-- Run the design skill after the PRD and before the atdd skill, which writes the tests and implements the task.
-- The design skill can also be run during implementation, when a decision that meets one of the three questions comes up.
+- Run the design-doc skill after the PRD and before the atdd skill, which writes the tests and implements the task.
+- The design-doc skill can also be run during implementation, when a decision that meets one of the three questions comes up.
 - Do not keep a log of decisions. Ask the user what a person must decide. Put a rejected option in an ADR only when it meets the three questions.
 
 Source: Original.
