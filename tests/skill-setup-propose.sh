@@ -41,10 +41,10 @@ if [ "$live_ran" -eq 1 ]; then
   # steps that the first reply showed.
   has_steps "AC-79-8: the reply that shows the proposal" "$first" "$shown"
   # AC-79-12: the session offers every skill that the proposal names.
-  for key in flow_before flow_after; do
-    for name in $(names_of "$key"); do
+  for setting in flow_before flow_after; do
+    for name in $(names_of "$setting"); do
       printf '%s\n' "$session_skills" | grep -Fxq -- "$name" && pass \
-        || fail "AC-79-12: $key names the skill $name, which the session does not offer"
+        || fail "AC-79-12: $setting names the skill $name, which the session does not offer"
     done
   done
   [ -n "$session_skills" ] && pass || fail "AC-79-12: the transcript lists no skill of the session"
