@@ -308,7 +308,8 @@ What changes is the set of layers that an AC can be assigned to.
 | The target has a GUI, and the project settings name a skill for E2E Tests. | Call that skill to write the E2E Tests through the GUI. | Nothing. |
 | The target has a GUI, the settings name no skill, and tests through the GUI already exist. | Write the test the way the existing tests are written. | Nothing. |
 | The target has a GUI, and the project has no way to write a test through it. | Ask once whether the project will set one up. Do not choose or install a tool. If the answer is yes, ask for the name of the skill to use, save it in the project settings, and call that skill. If the answer is no, save the answer and do not ask again. Write the tests that would go through the GUI directly below the UI: an Integration Test, or an E2E Test that does not use the GUI. | For each such AC, that the GUI was not verified. The wiring from the UI components and any logic in the UI layer are outside the check. |
-| The project has no test runner. | Ask once whether to add one. If the answer is no, treat the task as in the last row. | The same as in the last row. |
+| The project has no test runner, and one comes with the language, such as `unittest` of Python or `node --test` of Node.js. | Write the tests for that test runner and do not ask, because it needs no install. If the project declined a test runner before, treat the task as in the last row. | Nothing. |
+| The project has no test runner, and none comes with the language. | Ask once whether to add one. If the answer is no, treat the task as in the last row. | The same as in the last row. |
 | The project has no PBT library. | Ask once whether to add one. If the answer is no, check the BCs with example-based tests. | For each such BC, that it was not checked with PBT. |
 | No layer can decide pass or fail for an AC automatically: how good a screen looks, how an interaction feels, behavior that only occurs on a real device or an outside service. | First look for a way to run the check automatically: a headless browser for a page, a run of the agent for a skill, a fake for an outside service. Then try to rewrite the AC as a condition that can be decided, and ask the user for the values you cannot decide. If both fail, ask the user whether to leave the AC without a test, and give the reason and what you tried. Only after the user agrees, write no test, and record on that AC in the spec file why it is not verified and the steps for a person to verify it. | The AC under "not verified", with the reason and the steps. |
 | No AC of the task can be verified automatically. | Ask once before implementing, because the completion conditions cannot be judged. If the user says to continue, write the ACs as steps for a person to verify, then implement. | At the top, that no AC was verified by a test. |
@@ -322,6 +323,7 @@ These rules apply to every row.
 
 Why: A project without a tool for tests through its GUI, or a target without a GUI, still needs a defined behavior.
 Asking once and saving the answer keeps the question from returning on every task.
+A test runner that comes with the language adds no dependency to the project, so a question about it stops the work and gives the user nothing to decide.
 Naming what was left out keeps a lower-layer test from standing in for a check that it does not make.
 An agent that decides alone that an AC cannot be tested leaves out the tests that are hard to write. A check that needs a browser or a run of an agent takes longer to write, and it can still be automated.
 
@@ -330,7 +332,7 @@ The sample application in [Hendrickson 2008][h08] is a command-line based server
 [Fowler 2011][subcutaneous] names a test that operates just under the UI a subcutaneous test. He warns that it leaves important behavior untested when logic lives in the UI.
 [Vocke 2018][vocke] writes that "there's technically no need to write acceptance tests at the highest level of your test pyramid" when the design and the scenario allow a lower level.
 The author's [Talk][talk] (slides 9 and 10) and [Column][column] describe acceptance tests as close to E2E Tests. They do not cover targets without a GUI or projects without a tool.
-Asking once, saving the answer, and listing what was left out are original.
+Asking once, saving the answer, using a test runner that comes with the language without a question, and listing what was left out are original.
 
 ### Tell the user where the ACs are and continue
 
