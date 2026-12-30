@@ -81,6 +81,21 @@ $3
 LINES
 }
 
+# has_steps_block <label> <text> <steps>: a code block of the text holds the
+# lines of the steps, and nothing else.
+has_steps_block() {
+  if [ -n "$3" ] && printf '%s' "$2" | STEPS="$3" python3 -c '
+import os, re, sys
+text = sys.stdin.read()
+blocks = re.findall(r"^[ ]*```[^\n]*\n(.*?)\n[ ]*```[ ]*$", text, re.DOTALL | re.MULTILINE)
+sys.exit(0 if os.environ["STEPS"] in blocks else 1)'; then
+    pass
+  else
+    fail "$1: no code block holds exactly the steps"
+    printf '%s\n' "$2" | sed 's/^/    | /'
+  fi
+}
+
 # written: the files of the sample that the runs created, changed, or removed,
 # one in each line, as `git status --porcelain` prints them.
 written() { git -C "$proj" status --porcelain --untracked-files=all; }

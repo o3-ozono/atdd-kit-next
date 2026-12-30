@@ -46,6 +46,9 @@ bash "${CLAUDE_SKILL_DIR}/scripts/flow.sh" set <key> <value>
 | `steps` | Prints the steps of four values and saves nothing. Quote a value that holds a space. |
 | `set` | Saves one key. It refuses a value that is not valid. |
 
+To show the user the steps in your reply, copy the lines that the script printed into a code block and change nothing in them.
+The user compares these lines with the lines that they see later, so put no backticks around a name and leave no line out.
+
 ## Step 1: Read the flow
 
 Run `flow.sh show`.
@@ -54,7 +57,7 @@ Run `flow.sh show`.
 |---|---|---|
 | The flow is not decided | Yes or no | Go to step 2. |
 | The flow is decided | Yes | Go to step 3. |
-| The flow is decided | No | Show the steps as the script printed them, and ask the user what to change. See [How to ask](#how-to-ask). Go to step 3 with the answer. |
+| The flow is decided | No | Show the steps as the script printed them, and ask the user one question: what to change in this flow. See [How to ask](#how-to-ask). Go to step 3 with the answer. |
 
 ## Step 2: Propose a flow
 
@@ -88,7 +91,7 @@ A question inside a long reply is easy to miss.
 | The session | How to ask |
 |---|---|
 | Offers a tool for asking the user a question, such as `AskUserQuestion` in Claude Code | Ask with that tool. Write no question in the text of your reply. Put the steps into the call of the tool, in one line with arrows between them, such as `interview → skill atdd-kit-upstream:prd → atdd → commit → pr`. The user may see only the question while it is open. Give the answer that accepts the flow as the first option. The user writes a change in their own words. |
-| Offers no such tool | Ask in the last sentence of your reply, such as "Shall I start with this flow, or what do you want to change in it?", and end the turn. Write no other question mark in the reply. |
+| Offers no such tool | Make the last sentence of your reply the question, with a question mark at its end, and end the turn. For a flow that you propose: "Shall I start with this flow, or what do you want to change in it?" For a flow that is decided: "What do you want to change in this flow?" Do not write the question as a request, such as "Tell me what to change". The user reads a request as the end of a report and does not see that you wait. Write no other question mark in the reply. |
 
 ## After you saved merge or release
 
