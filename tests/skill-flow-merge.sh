@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-83-5, AC-83-6, AC-83-7, and AC-83-16 of specs/flow/spec.md: with a flow
-# that ends with `merge`, the flow skill goes on to the merge in the run that
+# that ends with `merge`, the atdd skill goes on to the merge in the run that
 # the user started, and does not release. The flow holds the step `issue` and
 # the request names no issue, so the skill creates one issue as the rules say.
 set -u

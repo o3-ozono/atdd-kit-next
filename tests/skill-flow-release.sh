@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-83-5 and AC-83-8 of specs/flow/spec.md: with a flow that ends with
-# `release`, the flow skill goes on to the release in the run that the user
+# `release`, the atdd skill goes on to the release in the run that the user
 # started. The flow holds the step `issue` and the request names an issue, so
 # the skill creates no issue.
 set -u

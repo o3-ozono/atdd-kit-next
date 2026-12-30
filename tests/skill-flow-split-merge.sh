@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AC-83-11, AC-85-1, AC-85-2, AC-85-3, AC-85-6, AC-85-8, and AC-85-9 of
 # specs/flow/spec.md: the request asks for two changes that do not depend on
-# each other, and the flow ends with `merge`. The flow skill writes the task
+# each other, and the flow ends with `merge`. The atdd skill writes the task
 # list, takes the tasks one after the other up to the merge in the run that the
 # user started, and closes the issue that the request names with the last task.
 set -u

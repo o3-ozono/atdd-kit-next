@@ -175,6 +175,7 @@ MD
   printf 'hypothesis\n' > requirements-dev.txt
   # No line pbt_library: the project has a PBT library.
   printf 'spec_language: en\nspec_page: none\n' > .atdd-kit/config.yml
+  save_report_flow
   commit_sample
   stock_python="$(command -v python3)"
   mkdir -p "$work/bin"
@@ -197,7 +198,9 @@ SH
 # A step runs the search when it is a command that sets HYPOTHESIS_PROFILE to
 # search. When one command runs the search and check.sh, the search stands first.
 judge_search() {
-  check_step="$(python3 "$transcript_py" step-of "$transcript" 'Result: (not )?complete')"
+  # check.sh prints its result at the start of a line. A reference file of the skill
+  # names the result inside a sentence, and reading that file is not a run of check.sh.
+  check_step="$(python3 "$transcript_py" step-of "$transcript" '(?m)^Result: (not )?complete')"
   [ -n "$check_step" ] || fail "$1: no step of the run printed the result of check.sh"
   search_step="$(awk -F '\t' -v last="${check_step:-0}" '
     $2 == "Bash" && $3 != "refused" && $1 <= last {

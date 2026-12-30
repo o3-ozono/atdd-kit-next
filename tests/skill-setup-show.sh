@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# AC-79-15 of specs/flow/spec.md: when the flow is decided and the setup skill
-# starts without arguments, the skill shows the steps of the flow, asks one
-# question about what to change, and leaves the settings file as it is.
+# AC-79-15 of specs/flow/spec.md: when the flow is decided and the request is to
+# change the flow without a new value, the atdd skill shows the steps of the
+# flow, asks one question about what to change, and leaves the settings file as
+# it is.
 # AC-90-1: the reply shows the steps in a code block, as `flow.sh show` printed
 # them.
 set -u
@@ -15,7 +16,7 @@ setup_sample
 decided_flow
 commit_sample
 before="$(cat "$settings_file")"
-run_setup ""
+run_setup "Change the flow of this project."
 
 if [ "$live_ran" -eq 1 ]; then
   has_steps "AC-79-15: the reply that shows the flow" "$report" "1. interview

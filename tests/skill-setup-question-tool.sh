@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-79-18 of specs/flow/spec.md: when the session offers a question tool, the
-# setup skill asks with that tool, gives the steps of the proposal in the call of
+# atdd skill asks with that tool, gives the steps of the proposal in the call of
 # the tool, and writes no question in the text of its reply.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"

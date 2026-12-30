@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-83-9 of specs/flow/spec.md: the request leaves a point that only the user
-# can decide. The session offers a question tool, so the flow skill asks about
+# can decide. The session offers a question tool, so the atdd skill asks about
 # the point in a call of the tool that holds one question, before it changes a
 # file of the project.
 set -u

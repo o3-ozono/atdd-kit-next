@@ -32,6 +32,7 @@ if __name__ == "__main__":
     unittest.main()
 PY
 printf 'spec_language: en\nspec_page: local\nwriting_check: bash tools/check-text.sh\npbt_library: none\n' > .atdd-kit/config.yml
+save_report_flow
 mkdir tools
 cat > tools/check-text.sh <<'SH'
 #!/bin/sh

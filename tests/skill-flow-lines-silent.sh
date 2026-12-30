@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-87-20 of specs/flow/spec.md: when the request asks the skill to write no
-# text between its tool calls, the flow skill still writes the step line of
+# text between its tool calls, the atdd skill still writes the step line of
 # `interview` before the first tool call that does not read the flow and that
 # no hook refused.
 set -u

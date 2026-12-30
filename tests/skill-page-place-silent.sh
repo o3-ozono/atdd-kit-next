@@ -31,6 +31,7 @@ if __name__ == "__main__":
     unittest.main()
 PY
 printf 'spec_language: en\nspec_page: local\npbt_library: none\n' > .atdd-kit/config.yml
+save_report_flow
 commit_sample
 # AC-42-11 of specs/spec-page/spec.md: the session that runs the skill passes
 # its Bash calls, its texts, and its calls of Write, Edit, and Bash to place.sh.

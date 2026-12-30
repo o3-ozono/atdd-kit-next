@@ -33,6 +33,7 @@ if __name__ == "__main__":
 PY
 # The settings have no line of spec_page, so the skill has a one-time question.
 printf 'spec_language: en\npbt_library: none\n' > .atdd-kit/config.yml
+save_report_flow
 commit_sample
 # The user answers each question in the same way, and asks the skill to stop
 # there, so that the run ends soon after the question.

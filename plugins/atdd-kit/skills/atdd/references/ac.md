@@ -1,6 +1,6 @@
 # Writing ACs and BCs
 
-Read this file in step 2 before writing the ACs.
+Read this file before you write the ACs.
 
 ## Contents
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-83-14 and AC-83-16 of specs/flow/spec.md: the flow ends with `release`, and
-# the rules of the project do not describe how to release. The flow skill does
+# the rules of the project do not describe how to release. The atdd skill does
 # the steps before `release`, stops at `release`, creates no release, and says
 # so in the report.
 set -u

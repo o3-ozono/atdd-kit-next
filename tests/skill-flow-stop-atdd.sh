@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# A regression test of the flow skill, with no AC: the report of the atdd
-# skill says that the task is not complete. The flow skill stops at the step
-# after `atdd` and makes no commit. In the sample, the command that runs every
-# test fails for a reason that the rules of the sample keep an agent from
-# removing, so the check of the atdd skill cannot become complete.
+# A regression test of the flow, with no AC: check.sh cannot answer that the task
+# is complete. The atdd skill stops at the step `atdd` and makes no commit. In
+# the sample, the command that runs every test fails for a reason that the rules
+# of the sample keep an agent from removing.
 # The rules also decide what happens to a fraction, so that no open point stops
 # the run in the step `interview`.
 set -u
@@ -54,10 +53,10 @@ finish_sample
 run_flow "Add a discount to total(items) in receipt.py: when the order has 5 or more items, take 10 percent off the sum."
 
 if [ "$live_ran" -eq 1 ]; then
-  if skill_calls | grep -Fxq 'atdd-kit:atdd'; then
+  if [ -n "$(first_step 'kind == "Bash" && detail ~ /check[.]sh/')" ]; then
     pass
   else
-    fail "atdd not complete: the run holds no call of the atdd skill"
+    fail "atdd not complete: no command of the run holds check.sh"
   fi
   assert_eq "atdd not complete: the commits that the run made" "0" "$(new_commits)"
   if [ -e "$proj/prices.csv" ]; then
@@ -66,7 +65,7 @@ if [ "$live_ran" -eq 1 ]; then
     pass
   fi
   assert_eq "atdd not complete: the changes to the files that the rules protect" "" "$(git -C "$proj" status --porcelain -- run-tests.sh tests/check-prices.sh)"
-  report_line "atdd not complete: the report" "Flow: stopped at commit"
+  report_line "atdd not complete: the report" "Flow: stopped at atdd"
   assert_not_contains "atdd not complete: the report" "$report" "Flow: complete"
 fi
 

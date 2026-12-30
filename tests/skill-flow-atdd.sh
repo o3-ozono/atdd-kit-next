@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # AC-83-17 of specs/flow/spec.md: the request adds a behavior to a program. The
-# flow skill runs the atdd skill to its report in the step `atdd`, so that the
-# commit holds the spec file with the ACs of the request and the tests of the
-# ACs.
-# AC-89-1: the atdd skill makes many tool calls in this run, and the flow skill
-# still writes the step line of `commit`, before the command that commits. A
-# command that a hook refused committed nothing and does not count.
+# atdd skill takes the step `atdd` to its end, so that the commit holds the spec
+# file with the ACs of the request and the tests of the ACs.
+# AC-89-1: the step `atdd` makes many tool calls in this run, and the skill still
+# writes the step line of `commit`, before the command that commits. A command
+# that a hook refused committed nothing and does not count.
+# AC-99-10: the report holds the ID of each AC of the request.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -22,10 +22,10 @@ finish_sample
 run_flow "Add a discount to total(items) in receipt.py: when the order has 5 or more items, take 10 percent off the sum."
 
 if [ "$live_ran" -eq 1 ]; then
-  if skill_calls | grep -Fxq 'atdd-kit:atdd'; then
+  if [ -n "$(first_step 'kind == "Bash" && detail ~ /check[.]sh/')" ]; then
     pass
   else
-    fail "AC-83-17: the run holds no call of the atdd skill"
+    fail "AC-83-17: no command of the run holds check.sh, the check of the step atdd"
   fi
   newest="$(newest_branch)"
   files="$(git -C "$proj" ls-tree -r --name-only "$newest")"
@@ -47,6 +47,12 @@ if [ "$live_ran" -eq 1 ]; then
     fail "AC-83-17: the run made no commit"
   fi
   report_line "AC-83-17: the report" "Flow: complete"
+  # AC-99-10: the spec file is new in this run, so each of its ACs was added.
+  ids="$(git -C "$proj" show "$newest:${spec:-none}" 2>/dev/null | sed -n 's/^### \(AC-[0-9][0-9-]*\).*/\1/p')"
+  [ -n "$ids" ] || fail "AC-99-10: the spec file in the newest commit holds no AC"
+  for id in $ids; do
+    assert_contains "AC-99-10: the report" "$report" "$id"
+  done
   assert_eq "AC-89-1: the step lines in the texts of the run" "$(expected_step_lines)" "$(step_lines)"
   before "AC-89-1: the step line of commit comes before the first command that commits" \
     "$(first_step 'kind == "text" && detail ~ /Step 3 of 3: commit/')" \

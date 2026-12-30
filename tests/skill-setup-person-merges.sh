@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-79-13 of specs/flow/spec.md: when the rules of the project say that a
-# person merges the pull requests, the setup skill proposes commit or pr as the
+# person merges the pull requests, the atdd skill proposes commit or pr as the
 # last step, also when the rules describe how to merge and how to release.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"

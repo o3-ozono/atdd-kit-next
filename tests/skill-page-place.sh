@@ -30,6 +30,7 @@ if __name__ == "__main__":
     unittest.main()
 PY
 printf 'spec_language: en\nspec_page: local\npbt_library: none\n' > .atdd-kit/config.yml
+save_report_flow
 commit_sample
 # The request leaves nothing to ask: a run that stops with a question writes no test.
 run_skill "Add receipt(items) to receipt.py. items is a list of (name, price) pairs with integer prices, as total(items) takes it. receipt returns one string: one line 'name: price' for each item in the order of the list, then a last line 'total: sum'. The lines are joined with a newline character, and the string has no newline at the end. An empty list gives the string 'total: 0'."

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# AC-79-8, AC-79-9, AC-79-10, AC-79-12, and AC-79-19 of specs/flow/spec.md: while
-# the flow is not decided, the setup skill shows the steps of one proposal and
-# asks one question in its reply, and writes no key before the answer. When the
-# user accepts the proposal, the skill saves it with flow.sh and shows the steps.
-# The proposal names only skills that the session offers.
-# AC-90-1: both replies show the steps in a code block, as `flow.sh` printed them.
+# AC-79-8, AC-79-9, AC-79-10, AC-79-12, and AC-79-19 of specs/flow/spec.md:
+# while the flow is not decided, the atdd skill shows the steps of one proposal
+# and asks one question in its reply, and writes no key before the answer. When
+# the user accepts the proposal, the skill saves it with flow.sh and shows the
+# steps. The proposal names only skills that the session offers.
+# AC-90-1: both replies show the steps in a code block, as `flow.sh` printed
+# them.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"

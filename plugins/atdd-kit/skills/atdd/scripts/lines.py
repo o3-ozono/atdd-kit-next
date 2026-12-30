@@ -19,12 +19,13 @@ text   For a text of the reply. A text with a line that starts with
 tool   Before a call of Bash, Skill, Write, or Edit. While the line of the first
        step waits, a call that does not read the flow is refused. While the line
        of the second step waits, a call that does the work of a later step is
-       refused: a commit, a merge, a push, a call of gh that creates or merges,
-       and the skills of the flow. While the line of the step after `atdd`
-       waits, a call that does the work of that step is refused. No other call
-       is refused: the step `interview` reads the project, and the atdd skill
-       makes many calls before the step after it. The reason of a refusal holds
-       the line.
+       refused: a new branch, a commit, a merge, a push, a call of gh that
+       creates or merges, a call of record.sh, which only the step `atdd`
+       makes, and the skills of the flow. While the line of the step after
+       `atdd` waits, a call that does the work of that step is refused. No
+       other call is refused: the step `interview` reads the project, and the
+       step `atdd` makes many calls before the step after it. The reason of a
+       refusal holds the line.
 
 The state folder holds one file for each session in which a line waits or which
 is past its first step line.
@@ -57,8 +58,14 @@ STEP = re.compile(r"(\d+)\. (.+)")
 STEP_LINE = re.compile(r"Step \d+ of \d+: ")
 ATDD_LINE = re.compile(r"Step \d+ of \d+: atdd\. Next: ")
 
+# The options with which a command of git creates a branch, and the word that
+# `programs` yields for such a command.
+NEW_BRANCH = "new branch"
+BRANCH_OPTIONS = {"switch": ("-c", "-C", "--create", "--force-create"), "checkout": ("-b", "-B")}
+
 # The commands that do the work of a step after `interview`.
 STEP_COMMANDS = (
+    ("git", NEW_BRANCH),
     ("git", "commit"),
     ("git", "merge"),
     ("git", "push"),
@@ -233,6 +240,9 @@ def programs(command):
             while at < len(words) and words[at].startswith("-"):
                 at += 2 if words[at] in GIT_VALUE_OPTIONS else 1
             yield ("git", *words[at:at + 1])
+            options = BRANCH_OPTIONS.get(words[at], ()) if at < len(words) else ()
+            if any(word in options for word in words[at + 1:]):
+                yield ("git", NEW_BRANCH)
         elif name == ["gh"]:
             yield ("gh", *words[at:at + 2])
 
@@ -253,8 +263,10 @@ def does_work_of(step, tool, given):
 def does_later_work(steps, tool, given):
     """Say whether a call does the work of a step after `interview`."""
     if tool == "Skill":
-        skill = given.get("skill")
-        return skill == "atdd-kit:atdd" or f"skill {skill}" in steps
+        return f"skill {given.get('skill')}" in steps
+    command = given.get("command")
+    if tool == "Bash" and isinstance(command, str) and "record.sh" in command:
+        return True
     return runs(tool, given, STEP_COMMANDS)
 
 
@@ -377,6 +389,9 @@ def reason_later(steps):
         "When the step `interview` is not finished yet, finish it first. "
         "Then write to the user the line of each step from the second one up to the step whose work this call does, "
         "as plain text, each in a line of its own, without bold and without backticks. "
+        "A new branch belongs to the first step that changes a file. "
+        "When the request has a task list, write the line of the task before them, in this form:\n"
+        "Task <n> of <total>: <item of the task list>\n"
         "For a step that an earlier run did, the line has this form, with the number and the name of that step:\n"
         f"Step 2 of {len(steps)}: {steps[1]}. Done in an earlier run.\n"
         "For a step whose work starts now, take its line from these:\n"
@@ -388,7 +403,7 @@ def reason_later(steps):
 def reason_next(line):
     return (
         "This call starts the step after `atdd`, and no text of your reply has shown the line of that step. "
-        "When the atdd skill has not reached its report yet, finish it first. "
+        "When the step `atdd` is not finished, for example because check.sh has not printed `Result: complete`, finish it first. "
         "Then write this line to the user as plain text, in a line of its own, without bold and without backticks:\n"
         f"{line}\n"
         "Then make this call again."

@@ -30,6 +30,7 @@ if __name__ == "__main__":
     unittest.main()
 PY
 printf 'spec_language: en\npbt_library: none\n' > .atdd-kit/config.yml
+save_report_flow
 commit_sample
 live_keep_session=1
 # The request leaves nothing to ask: a run that stops with a question writes no test.

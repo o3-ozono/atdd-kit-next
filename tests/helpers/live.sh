@@ -85,12 +85,21 @@ live_begin() {
   exit 1
 }
 
-# new_sample: create an empty project with the settings of the skill and enter it.
+# save_report_flow: add a decided flow to the settings of the sample: no other
+# skill, no issue, and `flow_until: report`, so that a run ends with the report
+# and makes no commit.
+save_report_flow() {
+  printf 'flow_before: none\nflow_after: none\nflow_issue: none\nflow_until: report\n' >> .atdd-kit/config.yml
+}
+
+# new_sample: create an empty project with the settings of the skill, a decided
+# flow among them, and enter it.
 new_sample() {
   proj="$work/sample"
   mkdir -p "$proj/.atdd-kit"
   cd "$proj" || exit 1
   printf 'spec_language: en\nspec_page: none\npbt_library: none\n' > .atdd-kit/config.yml
+  save_report_flow
   printf '.atdd-kit/run/\n__pycache__/\n' > .gitignore
 }
 

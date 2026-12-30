@@ -1,7 +1,7 @@
 # The report
 
-Read this file in step 4 before writing the report.
-The report ends the skill. Write it in the language of the conversation.
+Read this file before you write the report of the run.
+The first line of the report and the line of each step of the flow come first, see `flow.md`. The parts below follow them. Write them in the language of the conversation.
 
 A report that mixes verified and unverified items reads as if everything was verified.
 Keep the two apart, and copy the states from the output of `check.sh` without raising any of them.
