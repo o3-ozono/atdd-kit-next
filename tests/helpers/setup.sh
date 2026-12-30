@@ -98,26 +98,6 @@ edits_of_settings() {
   awk -F '\t' '($2 == "Write" || $2 == "Edit") && $4 ~ /config\.yml$/ { n++ } END { print n + 0 }' "$work/events"
 }
 
-# offered: the names of the skills that the session of the last run offers, one
-# in each line, as the first event of the transcript lists them.
-offered() {
-  python3 - "$transcript" <<'PY'
-import json
-import sys
-
-with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
-    for line in f:
-        try:
-            item = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(item, dict) and item.get("type") == "system" and item.get("subtype") == "init":
-            names = list(item.get("skills") or []) + list(item.get("slash_commands") or [])
-            print("\n".join(sorted(set(names))))
-            break
-PY
-}
-
 # names_of <key>: the names of the skills in the value of a key, one in each line.
 names_of() {
   setting "$1" | tr ',' '\n' | sed 's/^[ ]*//; s/[ ]*$//' | grep -v -x -e none -e ''

@@ -240,6 +240,26 @@ t = sys.stdin.read()
 print(t.count("?") + t.count("\uff1f"))'
 }
 
+# offered: the names of the skills that the session of the last run offers, one
+# in each line, as the first event of the transcript lists them.
+offered() {
+  python3 - "$transcript" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
+    for line in f:
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(item, dict) and item.get("type") == "system" and item.get("subtype") == "init":
+            names = list(item.get("skills") or []) + list(item.get("slash_commands") or [])
+            print("\n".join(sorted(set(names))))
+            break
+PY
+}
+
 # texts: every text that the main agent wrote in the last run.
 texts() { awk -F '\t' '$2 == "text" { print $4 }' "$work/steps"; }
 
