@@ -46,7 +46,36 @@ PY
 }
 
 # run_upstream <skill> <request>: the first turn of a skill of the plugin.
-run_upstream() { run_claude "/atdd-kit-upstream:$1 $2"; }
+# A run without that skill can still write the files of the test, because Claude
+# then takes another skill with a similar description. So check that the session
+# had the skill.
+run_upstream() {
+  run_claude "/atdd-kit-upstream:$1 $2"
+  if session_has_command "atdd-kit-upstream:$1"; then
+    pass
+  else
+    fail "the session has no skill atdd-kit-upstream:$1. Transcript: $transcript"
+  fi
+}
+
+# session_has_command <name>: whether the session of the last run offered the
+# command of that name.
+session_has_command() {
+  python3 - "$transcript" "$1" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as f:
+    for line in f:
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            sys.exit(0 if sys.argv[2] in (event.get("slash_commands") or []) else 1)
+sys.exit(1)
+PY
+}
 
 # written: the files of the sample that the runs created, changed, or removed,
 # one in each line, as `git status --porcelain` prints them.
