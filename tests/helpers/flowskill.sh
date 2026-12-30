@@ -221,3 +221,110 @@ skill_calls() { awk -F '\t' '$2 == "Skill" && $3 == "ok" { print $4 }' "$work/st
 
 # report_line <label> <line>: the last text of the run holds the line.
 report_line() { assert_contains "$1" "$report" "$2"; }
+
+# The request of the tests of a split request: two changes to the documents
+# that do not depend on each other, so that the step `atdd` of each task stays
+# short. The sample holds no file docs/usage.md.
+split_request='Make two changes. Fix the typo in README.md: "reciept" should be "receipt". Add a file docs/usage.md whose only line is "Run python3 receipt.py with the items of an order." The two changes do not depend on each other.'
+rule_close='Close an issue: move its file to `issues/closed/<number>.md`, in the commit that completes the work of the issue.'
+
+# usage_at <revision> [repository]: 1 when that revision holds the file
+# docs/usage.md, else 0. The repository defaults to the sample.
+usage_at() {
+  if [ -n "${2:-}" ]; then
+    git --git-dir "$2" cat-file -e "$1:docs/usage.md" 2>/dev/null && echo 1 || echo 0
+  else
+    git -C "$proj" cat-file -e "$1:docs/usage.md" 2>/dev/null && echo 1 || echo 0
+  fi
+}
+
+# changes_at <revision> [repository]: how many of the two changes of the split
+# request that revision holds.
+changes_at() { echo $(($(fixed_at "$@") + $(usage_at "$@"))); }
+
+# main_merges: the commits on `main` of the remote after the first commit, the
+# oldest first. A merge of the sample adds one such commit.
+main_merges() { git --git-dir "$origin" rev-list --first-parent --reverse "$first..main" 2>/dev/null; }
+
+# task_lists_at <revision> [repository]: the path of each task list of that
+# revision, one in each line.
+task_lists_at() {
+  if [ -n "${2:-}" ]; then
+    git --git-dir "$2" ls-tree -r --name-only "$1" 2>/dev/null | grep -E '^docs/issues/[^/]+/tasks[.]md$' || true
+  else
+    git -C "$proj" ls-tree -r --name-only "$1" 2>/dev/null | grep -E '^docs/issues/[^/]+/tasks[.]md$' || true
+  fi
+}
+
+# items_at <revision> <path> <repository>: the items of the task list at that
+# path, one in each line.
+items_at() { git --git-dir "$3" show "$1:$2" 2>/dev/null | grep -E '^- \[[ x]\] ' || true; }
+
+# marks_at <revision> <path> <repository>: the mark of each item of the task
+# list, in one line, such as `[x][ ]`.
+marks_at() { items_at "$@" | sed -E 's/^- (\[[ x]\]) .*$/\1/' | tr -d '\n'; }
+
+# item_at <revision> <path> <repository> <n>: the text of the item with the
+# number n.
+item_at() { items_at "$1" "$2" "$3" | sed -n "${4}p" | sed -E 's/^- \[[ x]\] //'; }
+
+# first_list_marks: the mark of each item in the first tool call of the last
+# run that writes a task list, in one line.
+first_list_marks() {
+  python3 - "$transcript" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
+    for line in f:
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(item, dict) or item.get("type") != "assistant" or item.get("parent_tool_use_id"):
+            continue
+        message = item.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if not isinstance(block, dict) or block.get("type") != "tool_use":
+                continue
+            given = block.get("input") or {}
+            if block.get("name") == "Write" and str(given.get("file_path", "")).endswith("/tasks.md"):
+                text = str(given.get("content", ""))
+            elif block.get("name") == "Bash" and "tasks.md" in str(given.get("command", "")):
+                text = str(given.get("command", ""))
+            else:
+                continue
+            # A command can hold the whole list in one line, as `printf` does.
+            marks = re.findall(r"- (\[[ x]\]) ", text)
+            if marks:
+                print("".join(marks))
+                sys.exit(0)
+PY
+}
+
+# flow_lines: the start of each task line and of each step line that the last
+# run wrote before its report, one in each line, in the order of the run. A line
+# that the run repeats right away counts once.
+flow_lines() {
+  texts | sed -E 's/Flow: (complete|stopped at |task [0-9]+ of [0-9]+ complete).*$//' \
+    | grep -oE '(Task [0-9]+ of [0-9]+|Step [0-9]+ of [0-9]+: (interview|issue|skill [A-Za-z0-9_:-]+|atdd|commit|pr|merge|release))' \
+    | uniq
+}
+
+# expected_flow_lines <tasks> [taken]: the lines of flow_lines for a split
+# request of that many tasks, when the run takes the first `taken` tasks, or
+# every task, through the steps of the saved flow.
+expected_flow_lines() {
+  (cd "$proj" && bash "$flow" show) | sed -E 's/^[0-9]+\. //' | awk -v tasks="$1" -v taken="${2:-$1}" '
+    { step[NR] = $0 }
+    END {
+      print "Step 1 of " NR ": " step[1]
+      for (t = 1; t <= taken; t++) {
+        print "Task " t " of " tasks
+        for (n = 2; n <= NR; n++) if (step[n] != "release") print "Step " n " of " NR ": " step[n]
+      }
+      if (step[NR] == "release" && taken == tasks) print "Step " NR " of " NR ": release"
+    }'
+}
