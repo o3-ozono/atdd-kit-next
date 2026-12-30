@@ -14,13 +14,13 @@ import json
 import os
 import sys
 
+# The description says what the tool does and not when to use it, so that a test
+# sees what a skill tells the agent, and not what the tool tells it. The form of
+# the arguments follows `AskUserQuestion` of Claude Code: each question has two
+# to four options.
 TOOL = {
     "name": "ask_user",
-    "description": (
-        "Asks the user questions and returns the answers of the user. Use this tool "
-        "whenever you need an answer from the user. The user may see only the "
-        "questions while they are open, so make each question stand on its own."
-    ),
+    "description": "Asks the user questions and returns the answers of the user.",
     "inputSchema": {
         "type": "object",
         "properties": {
@@ -36,17 +36,19 @@ TOOL = {
                         "options": {
                             "type": "array",
                             "description": "Answers to pick from. The user can always write another answer.",
+                            "minItems": 2,
+                            "maxItems": 4,
                             "items": {
                                 "type": "object",
                                 "properties": {
                                     "label": {"type": "string"},
                                     "description": {"type": "string"},
                                 },
-                                "required": ["label"],
+                                "required": ["label", "description"],
                             },
                         },
                     },
-                    "required": ["question"],
+                    "required": ["question", "header", "options"],
                 },
             }
         },
