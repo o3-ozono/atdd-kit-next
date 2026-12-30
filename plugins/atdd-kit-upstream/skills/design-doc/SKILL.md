@@ -1,5 +1,5 @@
 ---
-name: design
+name: design-doc
 description: Decides whether a coding task needs a design record and, only if it does, writes a Design Doc, an ADR (architecture decision record), or both. Use this skill before the atdd skill, or during implementation, when a task creates or changes a module boundary, a data shape, or a connection to an outside system, when it includes a decision that is hard to reverse, or when it chooses between realistic options that change other parts. Also use it when the user asks for a Design Doc or an ADR. Do not use it to write code, tests, or acceptance criteria.
 argument-hint: "[task]"
 ---

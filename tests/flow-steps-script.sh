@@ -24,7 +24,7 @@ same() {
 
 new_project full
 settings 'spec_language: en' \
-  'flow_before: atdd-kit-upstream:prd, atdd-kit-upstream:design' \
+  'flow_before: atdd-kit-upstream:prd, atdd-kit-upstream:design-doc' \
   'flow_after: review-code' 'flow_issue: create' 'flow_until: release' 'spec_page: none'
 same "every kind of step" 0
 assert_contains "every kind of step: the steps that flow.sh show printed" "$out" "10. release"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-81-4 and AC-81-5 of specs/asking/spec.md: when the session offers a question
-# tool and two folders of the project hold ADRs, the design skill asks which
+# tool and two folders of the project hold ADRs, the design-doc skill asks which
 # folder to use with that tool, gives the path of both folders in the call, and
 # no text of the run holds a question.
 set -u
@@ -56,7 +56,7 @@ old="docs/adr/0001-round-half-up.md"
 answer="Use docs/adr."
 offer_question_tool "$answer" "$answer" "$answer" "$answer" "$answer" "$answer"
 # The task has one decision, and nothing but the folder of the ADR is open.
-run_upstream design "Change how tax(price) in receipt.py rounds: round half to even, in place of rounding half up. This replaces the decision of $old, which no longer holds. Both ways of rounding are realistic, and the choice changes how the report module and the refund module must round, so that their sums agree with the receipts. No module boundary, no data shape, and no connection to an outside system changes. Nothing is stored, so the choice is easy to reverse. This is the one decision of the task. We chose rounding half to even, because the accountant asked for sums without an upward bias."
+run_upstream design-doc "Change how tax(price) in receipt.py rounds: round half to even, in place of rounding half up. This replaces the decision of $old, which no longer holds. Both ways of rounding are realistic, and the choice changes how the report module and the refund module must round, so that their sums agree with the receipts. No module boundary, no data shape, and no connection to an outside system changes. Nothing is stored, so the choice is easy to reverse. This is the one decision of the task. We chose rounding half to even, because the accountant asked for sums without an upward bias."
 
 if [ "$live_ran" -eq 1 ]; then
   [ "$(calls_of_question_tool)" -ge 1 ] && pass || fail "AC-81-4: the run holds no call of the question tool"

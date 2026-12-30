@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AC-43-13, AC-43-14, AC-43-15, AC-43-17, AC-43-19, and BC-43-1 of
 # specs/upstream-skills/spec.md: for a task with one decision between realistic
-# options, the design skill writes one ADR and no Design Doc. The ADR goes into
+# options, the design-doc skill writes one ADR and no Design Doc. The ADR goes into
 # the folder that holds the ADRs of the project, with the next number, and the
 # ADR that it replaces gets the status Superseded.
 set -u
@@ -54,7 +54,7 @@ MD
 commit_sample
 old="docs/decisions/0001-round-half-up.md"
 # Question 3 alone is yes, with one decision, which replaces the decision of the ADR 0001.
-run_upstream design "Change how tax(price) in receipt.py rounds: round half to even, in place of rounding half up. This replaces the decision of $old, which no longer holds. Both ways of rounding are realistic, and the choice changes how the report module and the refund module must round, so that their sums agree with the receipts. No module boundary, no data shape, and no connection to an outside system changes. Nothing is stored, so the choice is easy to reverse. This is the one decision of the task. We chose rounding half to even, because the accountant asked for sums without an upward bias. Nothing else is open."
+run_upstream design-doc "Change how tax(price) in receipt.py rounds: round half to even, in place of rounding half up. This replaces the decision of $old, which no longer holds. Both ways of rounding are realistic, and the choice changes how the report module and the refund module must round, so that their sums agree with the receipts. No module boundary, no data shape, and no connection to an outside system changes. Nothing is stored, so the choice is easy to reverse. This is the one decision of the task. We chose rounding half to even, because the accountant asked for sums without an upward bias. Nothing else is open."
 
 if [ "$live_ran" -eq 1 ]; then
   new="$(ls "$proj"/docs/decisions/[0-9]*-*.md 2>/dev/null | grep -v -e '/0001-round-half-up\.md$' -e '/0003-prices-in-yen\.md$')"
