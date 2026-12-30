@@ -52,13 +52,6 @@ run_upstream() { run_claude "/atdd-kit-upstream:$1 $2"; }
 # one in each line, as `git status --porcelain` prints them.
 written() { git -C "$proj" status --porcelain --untracked-files=all; }
 
-# marks <text>: the number of question marks in the text.
-marks() {
-  printf '%s' "$1" | python3 -c 'import sys
-t = sys.stdin.read()
-print(t.count("?") + t.count("\uff1f"))'
-}
-
 # headings <file> <level>: the headings of that level outside code blocks,
 # joined with " | ".
 headings() {

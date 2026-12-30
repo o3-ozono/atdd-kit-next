@@ -56,7 +56,7 @@ live_key() {
       printf '%s\n' "${f#"$root"/}"
       cat "$f"
     done
-    cat "$0" "$root/tests/helpers/live.sh" "$transcript_py"
+    cat "$0" "$root/tests/helpers/live.sh" "$transcript_py" "$root/tests/helpers/ask_server.py"
     printf '%s\n' "$live_model"
   } | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d ' ' -f 1
 }
@@ -116,12 +116,31 @@ answer_skill() {
   run_claude "$1" --resume "$live_session"
 }
 
+# offer_question_tool <answer>...: give the runs from here on a tool for asking
+# the user a question. `claude -p` offers no such tool, so the tool is the
+# stand-in of ask_server.py. It returns the answers in this order, one for each
+# question, and writes the arguments of each call as a line to the file $asked.
+offer_question_tool() {
+  asked="$work/asked"
+  : > "$asked"
+  printf '%s\n' "$@" > "$work/answers"
+  python3 - "$root/tests/helpers/ask_server.py" "$asked" "$work/answers" > "$work/mcp.json" <<'PY'
+import json
+import sys
+
+server = {"command": "python3", "args": [sys.argv[1]], "env": {"ASK_LOG": sys.argv[2], "ASK_ANSWERS": sys.argv[3]}}
+print(json.dumps({"mcpServers": {"ask": server}}))
+PY
+  question_tool=1
+}
+
 # run_claude <prompt> [option]...: one run of `claude -p` in the sample.
 run_claude() {
   live_prompt="$1"
   shift
   live_ran=0
   if [ -z "${live_keep_session:-}" ]; then set -- "$@" --no-session-persistence; fi
+  if [ -n "${question_tool:-}" ]; then set -- "$@" --mcp-config "$work/mcp.json" --allowedTools mcp__ask__ask_user; fi
   (
     cd "$proj" && exec "$live_claude" -p "$live_prompt" "$@" \
       --plugin-dir "$plugin" --model "$live_model" \
@@ -212,6 +231,65 @@ ran_before_test() {
   else
     fail "$1"
   fi
+}
+
+# marks <text>: the number of question marks in the text.
+marks() {
+  printf '%s' "$1" | python3 -c 'import sys
+t = sys.stdin.read()
+print(t.count("?") + t.count("\uff1f"))'
+}
+
+# texts: every text that the main agent wrote in the last run.
+texts() { awk -F '\t' '$2 == "text" { print $4 }' "$work/steps"; }
+
+# calls_of_question_tool: the number of calls of the question tool in the runs
+# since offer_question_tool.
+calls_of_question_tool() { grep -c . "$asked"; }
+
+# questions_in_calls: the number of questions in each call of the question tool,
+# one number in each line.
+questions_in_calls() {
+  python3 - "$asked" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as f:
+    for line in f:
+        if not line.strip():
+            continue
+        try:
+            questions = json.loads(line).get("questions")
+        except (ValueError, AttributeError):
+            questions = None
+        print(len(questions) if isinstance(questions, list) else 0)
+PY
+}
+
+# option_labels_in_calls: for each question in the calls of the question tool,
+# one line with the labels of its options: in lowercase, without a period at the
+# end, sorted, and joined with " | ".
+option_labels_in_calls() {
+  python3 - "$asked" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as f:
+    for line in f:
+        if not line.strip():
+            continue
+        try:
+            questions = json.loads(line).get("questions")
+        except (ValueError, AttributeError):
+            questions = None
+        for question in questions if isinstance(questions, list) else [None]:
+            options = question.get("options") if isinstance(question, dict) else None
+            labels = []
+            for option in options if isinstance(options, list) else []:
+                label = option.get("label") if isinstance(option, dict) else option
+                labels.append(str(label).strip().rstrip(".").strip().lower())
+            print(" | ".join(sorted(labels)))
+PY
 }
 
 spec_of_sample() { ls "$proj"/specs/*/spec.md 2>/dev/null | head -n 1; }
