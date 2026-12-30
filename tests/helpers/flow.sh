@@ -1,5 +1,5 @@
 # A project for the tests of flow.sh. Source assert.sh first.
-flow="$root/plugins/atdd-kit/skills/setup/scripts/flow.sh"
+flow="$root/plugins/atdd-kit/skills/atdd/scripts/flow.sh"
 settings_file=".atdd-kit/config.yml"
 
 work="$(mktemp -d)"

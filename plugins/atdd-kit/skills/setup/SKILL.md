@@ -35,9 +35,9 @@ The order of the steps is fixed: the interview, the issue, the skills of `flow_b
 Run the script from the root folder of the project.
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/flow.sh" show
-bash "${CLAUDE_SKILL_DIR}/scripts/flow.sh" steps <flow_before> <flow_after> <flow_issue> <flow_until>
-bash "${CLAUDE_SKILL_DIR}/scripts/flow.sh" set <key> <value>
+bash "${CLAUDE_SKILL_DIR}/../atdd/scripts/flow.sh" show
+bash "${CLAUDE_SKILL_DIR}/../atdd/scripts/flow.sh" steps <flow_before> <flow_after> <flow_issue> <flow_until>
+bash "${CLAUDE_SKILL_DIR}/../atdd/scripts/flow.sh" set <key> <value>
 ```
 
 | Command | What it does |

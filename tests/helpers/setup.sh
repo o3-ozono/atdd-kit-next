@@ -1,6 +1,6 @@
 # Helpers for the tests that run the setup skill with `claude -p` on a sample
 # project. Source assert.sh and live.sh first.
-flow="$plugin/skills/setup/scripts/flow.sh"
+flow="$plugin/skills/atdd/scripts/flow.sh"
 settings_file=".atdd-kit/config.yml"
 
 # The verdict of a run also depends on this file, so add it to the key of live.sh.

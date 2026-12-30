@@ -4,7 +4,7 @@
 # The sample uses no hosting service. Its rules define a pull request, a merge,
 # and a release with Git commands on a bare repository, the remote `origin`, so
 # that a test reads from that repository how far a run went.
-flow="$plugin/skills/setup/scripts/flow.sh"
+flow="$plugin/skills/atdd/scripts/flow.sh"
 settings_file=".atdd-kit/config.yml"
 origin="$work/origin.git"
 

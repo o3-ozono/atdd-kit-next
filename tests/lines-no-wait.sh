@@ -36,9 +36,9 @@ print(json.dumps({"session_id": "s1", "cwd": os.getcwd(), "hook_event_name": "Po
 PY
 free "steps.sh wrote only to the standard error"
 # The setup skill reads and proposes a flow with flow.sh.
-read_flow s1 "$short_flow" 'bash "/plugin/skills/setup/scripts/flow.sh" show'
+read_flow s1 "$short_flow" 'bash "/plugin/skills/atdd/scripts/flow.sh" show'
 free "flow.sh show printed the steps"
-read_flow s1 "$short_flow" 'bash "/plugin/skills/setup/scripts/flow.sh" steps none none none commit'
+read_flow s1 "$short_flow" 'bash "/plugin/skills/atdd/scripts/flow.sh" steps none none none commit'
 free "flow.sh steps printed the steps"
 # Another command printed the same lines.
 read_flow s1 "$short_flow" 'cat notes.txt'

@@ -26,7 +26,7 @@ assert_refused "AC-87-16: round 2, first call"
 call s1 Edit "$PWD/README.md"
 assert_refused "AC-87-16: round 2, second call"
 # A call that reads the flow is no call of a round.
-call s1 Bash 'bash "/plugin/skills/setup/scripts/flow.sh" show'
+call s1 Bash 'bash "/plugin/skills/atdd/scripts/flow.sh" show'
 assert_run "AC-87-16: a call that reads the flow after round 2"
 next_round
 # After the second round: not refused, and nothing waits from here on.
