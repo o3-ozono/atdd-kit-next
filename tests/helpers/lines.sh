@@ -1,6 +1,6 @@
 # Helpers for the tests of lines.sh, the command of the hooks of the flow
 # skill. Source assert.sh first.
-lines="$root/plugins/atdd-kit/skills/flow/scripts/lines.sh"
+lines="$root/plugins/atdd-kit/skills/atdd/scripts/lines.sh"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -12,7 +12,7 @@ export ATDD_KIT_LINES_WAIT=0.2
 
 # The command with which the flow skill reads the flow, and what the script
 # prints for the shortest flow.
-read_command='bash "/plugin/skills/flow/scripts/steps.sh"'
+read_command='bash "/plugin/skills/atdd/scripts/steps.sh"'
 short_flow='1. interview
 2. atdd
 3. commit'

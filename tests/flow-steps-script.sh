@@ -6,7 +6,7 @@ set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
 . "$root/tests/helpers/flow.sh"
-steps_sh="$root/plugins/atdd-kit/skills/flow/scripts/steps.sh"
+steps_sh="$root/plugins/atdd-kit/skills/atdd/scripts/steps.sh"
 
 # same <label> <code>: flow.sh show exits with this code in the project, and
 # steps.sh writes the same texts, exits with the same code, and changes no file.

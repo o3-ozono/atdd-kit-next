@@ -8,16 +8,16 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/scripts/lines.sh" read'
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/lines.sh" read'
   MessageDisplay:
     - hooks:
         - type: command
-          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/scripts/lines.sh" text'
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/lines.sh" text'
   PreToolUse:
     - matcher: "Bash|Skill|Write|Edit"
       hooks:
         - type: command
-          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/scripts/lines.sh" tool'
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/lines.sh" tool'
 ---
 
 # Take a request through the flow
@@ -46,7 +46,7 @@ A merge that the project left to a person is not what the user intended, and nei
 Run this script from the root folder of the project.
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/steps.sh"
+bash "${CLAUDE_SKILL_DIR}/../atdd/scripts/steps.sh"
 ```
 
 | Result | Do this |

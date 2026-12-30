@@ -30,11 +30,11 @@ assert_contains "AC-87-12: the reason for the Edit call" "$(reason)" "$short_lin
 
 # AC-87-13: the calls that read the flow.
 read_flow s1
-call s1 Bash 'bash "/plugin/skills/flow/scripts/steps.sh"'
+call s1 Bash 'bash "/plugin/skills/atdd/scripts/steps.sh"'
 assert_run "AC-87-13: a Bash call of steps.sh"
-call s1 Bash 'bash "/plugin/skills/setup/scripts/flow.sh" show; echo "exit $?"'
+call s1 Bash 'bash "/plugin/skills/atdd/scripts/flow.sh" show; echo "exit $?"'
 assert_run "AC-87-13: a Bash call of flow.sh"
-call s1 Bash 'bash /plugin/skills/setup/scripts/flow.sh set flow_until merge'
+call s1 Bash 'bash /plugin/skills/atdd/scripts/flow.sh set flow_until merge'
 assert_run "AC-87-13: a Bash call that saves a key with flow.sh"
 # The line still waits after them.
 call s1 Bash "git log --oneline"
@@ -63,7 +63,7 @@ read_flow s3 'The flow:
 4. commit
 5. pr
 exit 0
-origin	/tmp/origin.git (fetch)' 'echo "The flow:"; bash "/plugin/skills/flow/scripts/steps.sh"; echo "exit $?"; git remote -v'
+origin	/tmp/origin.git (fetch)' 'echo "The flow:"; bash "/plugin/skills/atdd/scripts/steps.sh"; echo "exit $?"; git remote -v'
 call s3 Bash "git branch -avv"
 assert_refused "AC-87-12: the output holds more than the steps"
 assert_contains "AC-87-12: the steps are the numbered lines from 1. interview on" "$(reason)" \
