@@ -112,6 +112,7 @@ The user starts it with `/atdd-kit:flow` and the request.
 - While the flow is not decided, do the work of no step. Call the setup skill, and go on with the same request when the flow is saved.
 - Before each step, write one line that names the step and the step after it, such as `Step 2 of 5: atdd. Next: commit.`
 - Hold the line of the first step with hooks of the flow skill. After the skill has read the flow, refuse each call of the tools Bash, Skill, Write, and Edit until a text of the reply shows that line. Let a call run after two rounds of refusals, and when the hook itself fails.
+- Hold the line of the step after `atdd` in the same way. From the line of `atdd` on, refuse a call that does the work of the next step, which is a `git commit` or the call of its skill, until a text of the reply shows the line of another step. Refuse no other call.
 - Go on to the last step of the flow in the run that the user started. Do not stop to ask for approval before a step of the flow.
 - Take no step after the last step of the flow.
 - In the step `interview`, ask only about a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. Ask nothing when there is no such point.
@@ -133,8 +134,10 @@ Why: The PRD rules out two outcomes: the agent does what the user did not intend
 A fixed list of the reasons to stop serves both. The agent does not stop for a reason outside the list, and each reason in the list names a step that it must not take.
 The line before each step is the goal of the PRD that the skill says which step it is in and which step comes next.
 A run that went past the first step without the line wrote no line of a step later either, so the user saw nothing before the report. A refused call stops the agent at that point, and the reason of the refusal holds the line to write.
-The skill also says that the plugin refuses the calls. In the runs of the last table of this section, that sentence was enough by itself, and the hook refused a call only where the sentence was taken out. The hook is there for a run that does not follow the sentence.
-The hooks hold only the first line. A hook for the later lines would have to guess from the text of a command which step the command belongs to. The line of the step after `atdd` can still be missing, see [Open points](open-points.md).
+The skill also says that the plugin refuses the calls. In the runs of the table for the line of the first step below, that sentence was enough by itself, and the hook refused a call only where the sentence was taken out. The hook is there for a run that does not follow the sentence.
+The hooks also hold the line of the step after `atdd`. The atdd skill makes many calls and ends with a report of its own, and in every measured run without the hook, the agent came back from it and went on to the commit without the line. A sentence at that place in the skill did not change this, see the last table of this section.
+They refuse only the call that starts the next step, because the atdd skill has to make its own calls first. A commit that a script makes is not recognized.
+The hooks do not hold the lines of the steps after that. The measured runs wrote them.
 A fault in a hook must not stop a request, so the hooks give way after two rounds. The atdd skill holds the place of its page in the same way, see [Tell the user where the ACs are and continue](../methodology/rules.md#tell-the-user-where-the-acs-are-and-continue).
 A flow that names a skill that the session does not offer is wrong as a whole, so the skill starts no work that it cannot finish.
 A rule that forbids a late step leaves the earlier steps useful, such as a pull request that a person then merges.
@@ -177,6 +180,20 @@ The sentence is the one that says that the plugin refuses the calls.
 | The sentence and no hook | 3 of 3 runs | 3 of 3 runs |
 | The hooks and no sentence | 3 of 3 runs | 3 of 3 runs. The hook refused one call in each run. |
 | The sentence and the hooks | 6 of 6 runs | 4 of 4 runs. The hook refused no call. |
+
+Tried on the same day for the line of the step after `atdd`.
+The request changes a function, so the atdd skill writes ACs and tests before it changes the code.
+The sentence stands at the end of the step `atdd` in the skill and says to write the line of the next step before any other tool call.
+The table counts the runs that wrote the line of `commit` before the commit.
+
+| Text and hooks of the skill | The flow ends with `commit` | The flow ends with `merge` |
+|---|---|---|
+| Neither the sentence nor the hook | 0 of 5 runs | 0 of 3 runs. The lines of `pr` and `merge` were there in each run. |
+| The sentence and no hook | 0 of 3 runs | Not tried |
+| The hook and no sentence | 2 of 2 runs. The hook refused no call. | Not tried |
+| The sentence and the hook | 4 of 4 runs. The hook refused one call in 4 of them. | 3 of 3 runs. The hook refused one call in 3 of them. |
+
+In the two runs of the third row, the agent wrote the line without a refusal, so a run without the hook can write it too.
 
 ## Taking a request that does not fit in one task
 
