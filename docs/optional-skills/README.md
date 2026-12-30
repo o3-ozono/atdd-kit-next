@@ -57,7 +57,7 @@ The [flow](flow.md) of a project says which of them run, and how far the agent g
 | Screen map and E2E Tests | Keeps a map of the screens and writes E2E Tests with the e2e framework. | ACs use the names in the map. When the project settings name this skill, the atdd skill calls it for E2E Tests through the GUI. |
 | Running the app and review | No skill. Use the skills bundled with Claude Code. | The user runs them after the report. |
 | Setup | Decides the flow of the project with the user, and changes it later. | The flow says which skills run before and after the atdd skill. |
-| Flow | Takes one request through the steps of the flow, up to the last step that the project gave to the agent. Splits a request that does not fit in one task and takes the tasks in order. | Calls the atdd skill in the step `atdd`, once for each task. |
+| Flow | Takes one request through the steps of the flow, up to the last step that the project gave to the agent. Splits a request that does not fit in one task and takes the tasks in order. Takes a request up where an earlier run left it. | Calls the atdd skill in the step `atdd`, once for each task. |
 
 ## Plugins
 
@@ -65,7 +65,7 @@ The skills ship in three plugins, so that a project installs only what it uses.
 
 | Plugin | Skills | State |
 |---|---|---|
-| `atdd-kit` | The atdd skill, setup, flow | The atdd skill, the skill `setup`, and the skill `flow` are built. The skill `flow` also splits a request that does not fit in one task and takes the tasks in order. Resuming a flow is not built yet. |
+| `atdd-kit` | The atdd skill, setup, flow | The atdd skill, the skill `setup`, and the skill `flow` are built. The skill `flow` also splits a request that does not fit in one task and takes the tasks in order, and takes a request up where an earlier run left it. |
 | `atdd-kit-upstream` | Interview and PRD, spike, Design Doc and ADR | The skill `prd` for the interview and the PRD, and the skill `design` for the Design Doc and the ADR, are built. Spike is not built yet. |
 | `atdd-kit-ui` | Screen map and E2E Tests, state table, mock | Not built yet. |
 
