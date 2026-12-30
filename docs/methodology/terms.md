@@ -6,6 +6,7 @@ This file belongs to the [methodology](README.md).
 
 | Term | Meaning |
 |---|---|
+| ATDD | Acceptance test-driven development. The tests that decide completion are written before the implementation, and the implementation goes on until they pass. |
 | Task | One unit of work that the atdd skill takes from a request to a report. |
 | User | The person who asked for the task. |
 | AC | Acceptance criterion. One condition that the finished task must satisfy, written as one sentence. |
@@ -19,9 +20,13 @@ This file belongs to the [methodology](README.md).
 | Point to check | One thing that the user checks on the page to decide whether the ACs and the BCs match the request. A page shows at most 5. |
 | Sheet | The file in which the agent writes the points to check of one task. |
 | Acceptance test | The test of one AC. It is the outer test of the double loop, and it can belong to any test layer. |
-| Test layer | How much of the application a test runs. The layers are Unit Test, Integration Test, and E2E Test, from low to high. |
+| Test layer | How much of the application a test runs. The layers are Unit Test, Integration Test, and E2E (end-to-end) Test, from low to high. |
 | Unit Test | A test that calls one function or module directly. The inner test of the double loop is a Unit Test. |
 | Integration Test | A test that runs several parts of the application together, such as a request handler and its database, without starting the whole application. |
-| E2E Test | A test that starts the whole application and uses it as its user or caller does: through the GUI, an HTTP request, or a command. E2E stands for end-to-end. |
+| E2E Test | A test that starts the whole application and uses it as its user or caller does: through the GUI, an HTTP request, or a command. |
 | Red | The state in which a test fails before the implementation exists, for the reason the test was written to detect. |
+| Guard | A regression test that is recorded before a change. It passes before the change and must still pass after it. |
 | Report | The message that ends the atdd skill. It gives the result for each AC. |
+| PRD | Product requirements document. It gives the problem that a request solves, the goal, the non-goals, and what must not happen. |
+| Design Doc | The document of the design of one task. It gives the boundaries that change and the options that lost. |
+| ADR | Architecture decision record. It gives one decision, its context, and its consequences. |

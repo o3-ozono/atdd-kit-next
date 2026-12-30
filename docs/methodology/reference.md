@@ -3,7 +3,15 @@
 [日本語](reference.ja.md)
 
 This file belongs to the [methodology](README.md).
-It describes the spec file, the completion check, and the project settings.
+It describes the spec file, the completion check, and the project settings of the atdd skill, which runs acceptance test-driven development (ATDD).
+
+The spec file holds acceptance criteria (ACs) and behavior contracts (BCs).
+An AC is one condition that the finished task must satisfy, written in a sentence pattern of EARS (Easy Approach to Requirements Syntax).
+A BC gives the preconditions and postconditions of an operation, and the invariants of the object that the operation works on. Property-based testing (PBT) checks it with many generated inputs.
+Red is the state in which a test fails before the implementation exists.
+A guard is a regression test that is recorded before a change and must still pass after it.
+The page is an HTML page that a script builds from the spec file and a sheet, which is the file in which the agent writes the points for the user to check.
+[Terms](terms.md) gives the meaning of the other terms.
 
 ## The spec file
 
@@ -135,9 +143,9 @@ The settings are shared by the team, so the project commits the file.
 
 | Key | Content |
 |---|---|
-| `spec_language` | The language of the AC and BC sentences, such as `en` or `ja`. The optional skills use the same setting for a PRD, a Design Doc, and an ADR. |
+| `spec_language` | The language of the AC and BC sentences, such as `en` or `ja`. The optional skills use the same setting for a PRD (product requirements document), a Design Doc, and an ADR (architecture decision record). |
 | `spec_dir` | The folder of the spec files. The default is `specs`. |
-| `e2e_skill` | The name of the skill that the atdd skill calls to write E2E Tests through the GUI. |
+| `e2e_skill` | The name of the skill that the atdd skill calls to write E2E (end-to-end) Tests through the GUI. |
 | `gui_test: none` | Saved when the project declines to set up a way to test through the GUI. |
 | `test_runner: none` | Saved when the project declines to add a test runner. |
 | `pbt_library: none` | Saved when the project declines to add a PBT library. |
