@@ -85,16 +85,24 @@ The flow skill goes on to the last step without asking you for approval, and tak
 - The rules of the project say that a person takes a step of the flow, such as "a person merges".
 - Claude Code refused the command that merges.
 - The rules of the project do not describe how to release.
+- The atdd skill reported that the task is not complete.
+- A command of a step failed, and the flow skill cannot repair it.
 
 A request that holds two or more changes that do not depend on each other does not fit in one task, so the flow skill splits it into tasks and takes them one at a time, in order. It writes the tasks as a list to `tasks.md` under `docs/issues/` and checks the item of a task each time it commits that task. It calls the atdd skill, commits, and opens a pull request for each task. The setting `flow_until` decides how far one run goes.
 
 | `flow_until` | How far one run goes |
 |---|---|
-| `commit`, `pr` | Takes the first task to that step and ends. The report names the tasks that are left. |
+| `commit`, `pr` | Takes one task to that step and ends. The report names the tasks that are left. |
 | `merge` | Merges every task, one after the other. |
 | `release` | Merges every task, one after the other, and releases one time at the end. |
 
-Resuming a flow that was interrupted, and taking the tasks that are left in a later run, are not built yet.
+When a run ends with tasks left, or stops at a step, start the flow skill again and it goes on from there. The report of such a run ends with the command to type.
+
+```text
+To go on: /atdd-kit:flow #12
+```
+
+`#12` is the number of the issue. For a request without an issue, the path of the task list or the words of the request stand there. In each run, the flow skill looks at the branch, the commit, the pull request, and the merge of the request, and at the task list, to see which steps an earlier run did. It does not repeat them: it writes a line that ends with `Done in an earlier run.` for each of them, and goes on from the first step that is not done. For a split request, it starts the next task only after the one before it is merged. When `flow_until` is `commit` or `pr`, a person therefore merges the task first and then types the command of the report. The task list also holds the words of the request, so a later run can take the tasks that are left without the earlier conversation.
 
 ## atdd-kit-upstream
 
