@@ -41,7 +41,7 @@ A project uses each one, replaces it with its own practice, or leaves it out.
 |---|---|---|
 | Interview and PRD | Decides whether a PRD is needed. If so, draws out the problem, the goal, the non-goals, and what must not happen, and writes the PRD. | The atdd skill reads the PRD as input. |
 | Spike | Tries something with throwaway code when nobody knows what to build. | The findings become input. |
-| Splitting | Lists the tasks of a request that is too large for one task, in a PRD or alone. | The tasks go to the atdd skill one at a time. |
+| Splitting | Lists the tasks of a request that is too large for one task. | The tasks go to the atdd skill one at a time. |
 | Design Doc and ADR | Decides whether a design record is needed. If so, writes a Design Doc, an ADR, or both. | The atdd skill reads them as input. |
 | Mock | Shows a mock of a screen before implementation. | The layout becomes material for ACs. |
 | State table | Keeps the states and events of a stateful object in a table. | The rows become material for BCs. |

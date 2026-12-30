@@ -85,11 +85,14 @@ Throwing the code away is original.
 ## Splitting a large request
 
 - List the tasks in the order to do them. Each task must fit in one run of the atdd skill.
-- If the request meets the three questions for a PRD, write one PRD for the whole request and put the list in it.
-- If it does not, write no PRD. Put the list alone in one file. A large internal cleanup is an example.
+- Put the list into `tasks.md` in the folder of the issue, next to the PRD: `docs/issues/<issue>/tasks.md`. Write one checklist item for each task.
+- If the request meets the three questions for a PRD, write one PRD for the whole request. Keep the list out of the PRD.
+- If it does not, write no PRD. The list is then the only file of the folder. A large internal cleanup is an example.
 - Do not build a story map.
 
 Why: The unit that the atdd skill takes is a task, so the split is made in tasks and not in user stories.
+A PRD has five fixed items, and none of them is a list of tasks.
+A file of its own also lets a later session check off a task without editing the PRD.
 
 Source: Original.
 
