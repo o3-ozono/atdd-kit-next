@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Keep two lines of a flow from going unwritten: the line of the first step, and
-the line of the step after `atdd`. lines.sh runs this file.
+"""Keep three lines of a flow from going unwritten: the line of the first step,
+the line of the step after it, and the line of the step after `atdd`. lines.sh
+runs this file.
 
 usage: lines.py read|text|tool <state-folder>
        The event stands on standard input, as the JSON object that Claude Code
@@ -11,14 +12,19 @@ read   After a Bash call. When the command holds steps.sh and the output holds
        waits in the session from here on.
 text   For a text of the reply. A text with a line that starts with
        "Step 1 of " ends the wait, and the session is past its first step line
-       until a text shows a report. From the line of the step `atdd` on, the
-       line of the step after it waits, until a text shows the line of another
-       step. A text that shows a report ends all of these.
+       until a text shows a report. From the line of the first step on, the line
+       of the second step waits, and from the line of the step `atdd` on, the
+       line of the step after it. A text that shows the line of another step
+       ends such a wait. A text that shows a report ends all of these.
 tool   Before a call of Bash, Skill, Write, or Edit. While the line of the first
        step waits, a call that does not read the flow is refused. While the line
-       of the step after `atdd` waits, a call that does the work of that step is
-       refused, and no other call: the atdd skill makes many calls before that
-       step. The reason of a refusal holds the line.
+       of the second step waits, a call that does the work of a later step is
+       refused: a commit, a merge, a push, a call of gh that creates or merges,
+       and the skills of the flow. While the line of the step after `atdd`
+       waits, a call that does the work of that step is refused. No other call
+       is refused: the step `interview` reads the project, and the atdd skill
+       makes many calls before the step after it. The reason of a refusal holds
+       the line.
 
 The state folder holds one file for each session in which a line waits or which
 is past its first step line.
@@ -51,6 +57,17 @@ STEP = re.compile(r"(\d+)\. (.+)")
 STEP_LINE = re.compile(r"Step \d+ of \d+: ")
 ATDD_LINE = re.compile(r"Step \d+ of \d+: atdd\. Next: ")
 
+# The commands that do the work of a step after `interview`.
+STEP_COMMANDS = (
+    ("git", "commit"),
+    ("git", "merge"),
+    ("git", "push"),
+    ("gh", "issue", "create"),
+    ("gh", "pr", "create"),
+    ("gh", "pr", "merge"),
+    ("gh", "release", "create"),
+)
+
 # The start of a here-document: the dash, and the word that ends it.
 HERE_DOCUMENT = re.compile(r"<<(-?)[ \t]*([\"']?)([A-Za-z_]\w*)\2")
 DOUBLE_QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"?', re.DOTALL)
@@ -67,7 +84,8 @@ class State:
     steps  the steps that steps.sh printed last
     line   the line of the first step, while it waits
     past   true while the session is past its first step line
-    next   true while the line of the step after `atdd` waits
+    next   the step whose line started the wait for the line of the next step:
+           "first" or "atdd". Missing while no such line waits
     tail   the unfinished last line of a text that goes on, with the ID of the text
     """
 
@@ -138,13 +156,10 @@ def steps_of(output):
     return steps
 
 
-def step_after_atdd(steps):
-    """Return the step after `atdd` and its line, or two times None."""
-    if not isinstance(steps, list) or "atdd" not in steps[:-1]:
-        return None, None
-    at = steps.index("atdd") + 1
+def step_line(steps, at):
+    """Return the line of the step at an index of the list of steps."""
     end = f"Next: {steps[at + 1]}." if at + 1 < len(steps) else "This is the last step."
-    return steps[at], f"Step {at + 1} of {len(steps)}: {steps[at]}. {end}"
+    return f"Step {at + 1} of {len(steps)}: {steps[at]}. {end}"
 
 
 def simple_commands(text):
@@ -205,28 +220,42 @@ def simple_commands(text):
     yield words
 
 
-def commits(command):
-    """Say whether a shell command runs `git commit`."""
+def programs(command):
+    """Yield `git` or `gh` with the words that name its command, for each simple
+    command of a shell command that runs one of the two."""
     for words in simple_commands(command):
         at = 0
         while at < len(words) and (words[at] in RESERVED or ASSIGNMENT.match(words[at])):
             at += 1
-        if words[at:at + 1] != ["git"]:
-            continue
+        name = words[at:at + 1]
         at += 1
-        while at < len(words) and words[at].startswith("-"):
-            at += 2 if words[at] in GIT_VALUE_OPTIONS else 1
-        if words[at:at + 1] == ["commit"]:
-            return True
-    return False
+        if name == ["git"]:
+            while at < len(words) and words[at].startswith("-"):
+                at += 2 if words[at] in GIT_VALUE_OPTIONS else 1
+            yield ("git", *words[at:at + 1])
+        elif name == ["gh"]:
+            yield ("gh", *words[at:at + 2])
+
+
+def runs(tool, given, commands):
+    """Say whether a call is a Bash call that runs one of the commands."""
+    command = given.get("command")
+    return tool == "Bash" and isinstance(command, str) and any(p in commands for p in programs(command))
 
 
 def does_work_of(step, tool, given):
     """Say whether a call does the work of the step after `atdd`."""
     if step == "commit":
-        command = given.get("command")
-        return tool == "Bash" and isinstance(command, str) and commits(command)
+        return runs(tool, given, (("git", "commit"),))
     return tool == "Skill" and step == f"skill {given.get('skill')}"
+
+
+def does_later_work(steps, tool, given):
+    """Say whether a call does the work of a step after `interview`."""
+    if tool == "Skill":
+        skill = given.get("skill")
+        return skill == "atdd-kit:atdd" or f"skill {skill}" in steps
+    return runs(tool, given, STEP_COMMANDS)
 
 
 def is_report(line):
@@ -263,11 +292,17 @@ def read(data, folder, session):
             return
         state.data = {
             "steps": steps,
-            "line": f"Step 1 of {len(steps)}: interview. Next: {steps[1]}.",
+            "line": step_line(steps, 0),
             "rounds": 0,
             "round_at": 0.0,
         }
         state.save()
+
+
+def wait_for_next(kept, after):
+    """Start the wait for the line of the next step. The same line again starts no new one."""
+    if kept.get("next") != after:
+        kept.update(next=after, rounds=0, round_at=0.0)
 
 
 def text(data, folder, session):
@@ -287,11 +322,11 @@ def text(data, folder, session):
                     kept.pop(key, None)
             elif line.startswith("Step 1 of "):
                 kept.pop("line", None)
-                kept.pop("next", None)
                 kept["past"] = True
+                wait_for_next(kept, "first")
             elif ATDD_LINE.match(line):
-                if kept.get("past") and not kept.get("next"):
-                    kept.update(next=True, rounds=0, round_at=0.0)
+                if kept.get("past"):
+                    wait_for_next(kept, "atdd")
             elif STEP_LINE.match(line):
                 kept.pop("next", None)
         if data.get("final") is False and isinstance(message, str):
@@ -312,10 +347,15 @@ def reason_for(kept, name, given):
     """Return the reason to refuse a call, or None when the call can run."""
     if kept.get("line"):
         return None if reads_flow(name, given) else reason_first(kept["line"])
-    if kept.get("next"):
-        step, line = step_after_atdd(kept.get("steps"))
-        if step and does_work_of(step, name, given):
-            return reason_next(line)
+    steps = kept.get("steps")
+    if not kept.get("next") or not isinstance(steps, list):
+        return None
+    if kept["next"] == "first":
+        return reason_later(steps) if len(steps) > 1 and does_later_work(steps, name, given) else None
+    if "atdd" in steps[:-1]:
+        at = steps.index("atdd") + 1
+        if does_work_of(steps[at], name, given):
+            return reason_next(step_line(steps, at))
     return None
 
 
@@ -327,6 +367,21 @@ def reason_first(line):
         "Then make this call again. "
         "Write the line of each later step in the same way before the work of that step. "
         "Calls that read the flow with steps.sh are not refused."
+    )
+
+
+def reason_later(steps):
+    lines = "\n".join(step_line(steps, at) for at in range(1, len(steps)))
+    return (
+        "This call does the work of a step after `interview`, and no text of your reply has shown the line of such a step. "
+        "When the step `interview` is not finished yet, finish it first. "
+        "Then write to the user the line of each step from the second one up to the step whose work this call does, "
+        "as plain text, each in a line of its own, without bold and without backticks. "
+        "For a step that an earlier run did, the line has this form, with the number and the name of that step:\n"
+        f"Step 2 of {len(steps)}: {steps[1]}. Done in an earlier run.\n"
+        "For a step whose work starts now, take its line from these:\n"
+        f"{lines}\n"
+        "Then make this call again. Write the line of each step after it before the work of that step."
     )
 
 

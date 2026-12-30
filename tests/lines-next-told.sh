@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AC-89-3 of specs/flow/spec.md: a text of the reply that shows the step line of
-# another step or a report ends the wait for the next step line, which is the
-# step line of the step after `atdd`.
+# another step or a report ends the wait for the next step line, which waits
+# after the first step line and after the step line of `atdd`.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -73,5 +73,49 @@ say_part s1 "Step 3 of"
 waits "AC-89-3: the first part of the line does not end the wait"
 say s1 " 3: commit. This is the last step."
 free "AC-89-3: the line that arrived in two parts"
+say s1 "Flow: complete"
+
+# The wait after the first step line. Each text ends it.
+for text in \
+  "Step 2 of 4: issue. Next: atdd." \
+  "Step 2 of 4: issue. Done in an earlier run." \
+  "Step 4 of 4: commit. This is the last step." \
+  "I found the commit of an earlier run.
+
+Step 3 of 4: atdd. Done in an earlier run." \
+  "Flow: stopped at issue"; do
+  in_interview s1 '1. interview
+2. issue
+3. atdd
+4. commit'
+  waits "the wait after the first step line, before the text '$text'"
+  say s1 "$text"
+  free "AC-89-3: after the first step line and the text '$text'"
+  say s1 "Flow: complete"
+done
+# Texts that do not end it.
+for text in \
+  "$short_line" \
+  "The request has no open points." \
+  "Task 1 of 2: Fix the typo in the README" \
+  "An earlier run did Step 2 of 3: atdd."; do
+  in_interview s1
+  say s1 "$text"
+  waits "AC-89-3: after the first step line, the text '$text' does not end the wait"
+  say s1 "Flow: complete"
+done
+# The step line of `atdd` ends this wait and starts the one for the step after it.
+in_interview s1 '1. interview
+2. atdd
+3. commit
+4. pr'
+call s1 Skill "atdd-kit:atdd"
+assert_refused "the atdd skill before its line"
+say s1 "Step 2 of 4: atdd. Next: commit."
+call s1 Skill "atdd-kit:atdd"
+assert_run "AC-89-3: the atdd skill after its line"
+call s1 Bash "git push"
+assert_run "AC-89-3: a call that only the wait after the first step line holds"
+waits "AC-89-3: the line of the step after atdd waits now"
 
 finish

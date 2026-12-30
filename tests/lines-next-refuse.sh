@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# AC-89-2 of specs/flow/spec.md: while the next step line waits, which is the
-# step line of the step after `atdd`, the hook refuses a call that does the work
-# of that step, with a reason that holds the line. It does not refuse another
-# call, because the atdd skill makes many calls in the step `atdd`.
+# AC-89-2 of specs/flow/spec.md: while the next step line waits, the hook
+# refuses a held call with a reason that holds the line, and no other call.
+# After the step line of `atdd`, a held call does the work of the step after
+# `atdd`: the atdd skill makes many calls of its own in that step. After the
+# first step line, a held call does the work of a later step.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -124,5 +125,72 @@ say s4 "Step 2 of 4: atdd. Next: commit."
 call s4 Bash "git commit -m change"
 assert_refused "AC-89-2: after the flow was read again"
 assert_contains "AC-89-2: the line of the flow that was read last" "$(reason)" "Step 3 of 4: commit. Next: pr."
+
+# After the first step line: each call that does the work of a later step.
+long_flow='1. interview
+2. issue
+3. skill write-design
+4. atdd
+5. skill review-tools:review-code
+6. commit
+7. pr
+8. merge
+9. release'
+for command in \
+  'git commit -q -m "feat: a change"' \
+  'git switch main && git merge --no-ff work/fix-typo -m "merge the fix" && git push origin main' \
+  'git -C /project merge work/fix-typo' \
+  'git push -u origin work/fix-typo' \
+  'cd /project; git -c user.name=test push' \
+  'gh issue create --title "A bug" --body-file body.md' \
+  'gh pr create --fill' \
+  'GH_REPO=owner/project gh pr merge 12 --squash' \
+  'git tag v1.2.0 && gh release create v1.2.0'; do
+  in_interview s5 "$long_flow"
+  call s5 Bash "$command"
+  assert_refused "AC-89-2: in the step interview: $command"
+  assert_contains "AC-89-2: the reason in the step interview for: $command" "$(reason)" "Step 2 of 9: issue. Next: skill write-design."
+  say s5 "Flow: complete"
+done
+for skill in "atdd-kit:atdd" "write-design" "review-tools:review-code"; do
+  in_interview s5 "$long_flow"
+  call s5 Skill "$skill"
+  assert_refused "AC-89-2: in the step interview: the skill $skill"
+  say s5 "Flow: complete"
+done
+
+# After the first step line: the calls of the step interview.
+in_interview s5 "$long_flow"
+for command in \
+  "git fetch; git status -sb; git branch -avv; git log --all --graph --oneline; cat README.md" \
+  "git show 58e4d5c" \
+  "git log --merges --grep merge" \
+  "git merge-base main work/fix-typo" \
+  "git stash list" \
+  "git switch -c work/fix-typo" \
+  "gh pr list --state merged" \
+  "gh pr view 12 --json state" \
+  "gh issue view 12" \
+  "gh release list" \
+  'echo "Next I run git merge and gh pr create."' \
+  'cat > notes.md <<NOTES
+git push
+gh pr merge 12
+NOTES' \
+  "$read_command"; do
+  call s5 Bash "$command"
+  assert_run "AC-89-2: in the step interview: $command"
+done
+call s5 Skill "atdd-kit:setup"
+assert_run "AC-89-2: in the step interview: a skill that is no step of the flow"
+call s5 Skill "review-code"
+assert_run "AC-89-2: in the step interview: a skill with a part of the name of a step"
+call s5 Write "$PWD/docs/issues/12/tasks.md"
+assert_run "AC-89-2: in the step interview: a Write call"
+call s5 Edit "$PWD/docs/issues/12/tasks.md"
+assert_run "AC-89-2: in the step interview: an Edit call"
+# The line still waits after them.
+call s5 Bash "git merge work/fix-typo"
+assert_refused "AC-89-2: in the step interview: a merge after the other calls"
 
 finish
