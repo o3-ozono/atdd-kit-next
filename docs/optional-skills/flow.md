@@ -92,10 +92,12 @@ The setup skill decides the flow with the user and changes it later.
 - Apply a change that the answer names, and save. Do not ask the user to confirm what was saved.
 - Write the name of a skill into a key only when the session offers a skill of exactly that name. For another name, save nothing and tell the user.
 - Do not change the settings of Claude Code.
+- In a reply, show the steps in a code block, exactly as `flow.sh` printed them.
 
 Why: Most of the four values follow from the skills that the session offers and from the rules of the project, so a question for each key would ask what is already known.
 One question about a whole proposal lets the user see the flow before anything is saved.
 A name that the session does not offer would stop the flow at that step, on a later day and in the middle of a request.
+The name of a step is a word that the user types and compares, and in a list the agent added backticks to some names. A code block leaves no room for that.
 
 Source: Original, with two tools as the model for a proposal that the user confirms once.
 The setup of [BMAD][bmad] tells the agent: "Ask once whether they want to change any values, and make clear they can ask for suggestions on any item."
@@ -295,9 +297,11 @@ In the run that failed, the skill did the right work and wrote no line of a step
 
 - Ask as the methodology says: with the question tool of the session when it offers one, and in the text of the reply when it offers none, see [Use the question tool of the session for questions](../methodology/rules.md#use-the-question-tool-of-the-session-for-questions).
 - For a flow, give the steps in the call of the tool, in one line.
+- When the setup skill asks in its reply, end the reply with the question and its question mark. Do not write the question as a request, such as "Tell me what to change".
 - In the interview for a PRD, the options of the tool carry no answer, see [Interview rules](requirements.md#interview-rules).
 
 Why: The user may see only the question while it is open, so the call has to carry the steps that the question is about.
+A reply that ends with a request reads like the end of a report, and the user can miss that the agent waits.
 
 Source: Original.
 In Claude Code the tool is `AskUserQuestion`. The [tools reference][cctools] describes it: "Asks multiple-choice questions to gather requirements or clarify ambiguity."
@@ -324,6 +328,16 @@ The table counts the runs that passed: the skill asked with the tool, and no tex
 | atdd | 12 of 13 runs | 2 of 2 runs |
 
 For the prd skill, a run passed only when each call also held one question and no option other than `None` and `Not decided yet`.
+
+Tried on the same day for the replies of the setup skill in a session without a question tool.
+"After" is the text of the skill that asks for the code block and gives an example of the question.
+
+| Reply | Before | After |
+|---|---|---|
+| Shows a decided flow, and holds one question mark | 31 of 34 runs | 35 of 35 runs |
+| Shows a decided flow, and holds the steps in a code block | 23 of 34 runs | 35 of 35 runs |
+| Shows a proposal, and holds the steps in a code block | 1 of 5 runs | 5 of 5 runs |
+| Shows the flow after a change, and holds the steps in a code block | 1 of 8 runs | 5 of 5 runs |
 
 ## Merge and release in Claude Code
 
