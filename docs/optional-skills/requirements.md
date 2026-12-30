@@ -48,7 +48,8 @@ The set of five items and leaving out user stories are original.
 
 ## Interview rules
 
-- Ask one question in each turn.
+- Ask one question at a time: one in a turn, or one in a call of the question tool of the session.
+- With a question tool, give two options and no other: `None` and `Not decided yet`, in the language of the conversation. Put no candidate answer into an option. The user writes the answer in their own words.
 - Draw the essence of the product out of the user: what the problem is, what to achieve, what to build. Do not present a finished list of candidates for the user to pick from. Offering options is fine for methods, such as how to measure.
 - Use the user's own words. Keep internal IDs and framework terms out of the questions.
 - When the problem, the goal, or a non-goal changes during the interview, record the change, the reason, and the date in the PRD.
@@ -56,6 +57,7 @@ The set of five items and leaving out user stories are original.
 - When the user says the feature is for everyone, ask once who needs it most.
 
 Why: A list of candidates from the agent fills the PRD with general answers that are not the user's.
+A question tool asks multiple-choice questions, and options with candidate answers would be that list in another form. So the options say only that there is none, or that the item is not decided yet.
 
 Source: Original.
 
