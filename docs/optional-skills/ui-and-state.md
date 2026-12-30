@@ -15,13 +15,13 @@ Source: Original.
 ## What the atdd skill knows about UI
 
 The atdd skill only reads what this group of skills writes.
-If a file defines the names of screens or states, it uses those names in the ACs.
+If a file defines the names of screens or states, it uses those names in the acceptance criteria (ACs).
 When it looks for gaps, it uses the list of entry points and the state table.
 It works without any of these files.
 The atdd skill does not define the file format or the test framework.
-Making the map, writing E2E Tests, and setting up the e2e framework belong to one optional skill.
+Making the map, writing E2E (end-to-end) Tests, and setting up the [e2e framework][e2e], a test framework of that name, belong to one optional skill.
 
-Why: EARS already has a place for a state (While) and for a trigger (When), so shared names are all the ACs need from a map.
+Why: EARS (Easy Approach to Requirements Syntax), the set of sentence patterns for the ACs, already has a place for a state (While) and for a trigger (When), so shared names are all the ACs need from a map.
 
 Source: Original. The patterns are in [Mavin, EARS][mavin].
 
@@ -46,7 +46,7 @@ Putting start methods and locators on the nodes, and the three-part form, are or
 
 This project uses the [e2e framework][e2e] for E2E Tests of a UI.
 
-- Do not build Page Objects. The goal given to `agent.act` carries the way to operate the screens.
+- Do not build Page Objects. The goal given to `agent.act`, the call of the framework that operates the application toward a goal in text, carries the way to operate the screens.
 - Write one test for each AC that is assigned to an E2E Test through the GUI, in three parts.
 
 | EARS | Part of the test | Taken from the map |
@@ -58,7 +58,7 @@ This project uses the [e2e framework][e2e] for E2E Tests of a UI.
 - Use `agent.assert`, where a model judges the screen, only when the result cannot be pinned to one wording.
 - Do not write a test whose purpose is to walk every edge.
 - Check transitions that must not happen, conditional transitions, and the cells of the table of screen states in a layer below E2E Test.
-- The rule against rewriting tests after red covers the goal text and the `expect` lines in the test files. It does not cover the recordings under `.e2e/cache/`, which e2e rebuilds when the UI changes.
+- The rule against rewriting tests after red, which is the failure of a test before the implementation, covers the goal text and the `expect` lines in the test files. It does not cover the recordings under `.e2e/cache/`, which e2e rebuilds when the UI changes.
 - For each node and edge of the map, list whether an acceptance test uses it. Report the nodes and edges without a test. Do not treat the list as a duty to write tests.
 - Treat the table of entry points and the table of screen states as candidates for tests. Not every row needs a test.
 
@@ -77,7 +77,7 @@ The e2e documentation was read from the repository files. Nothing here was run o
 
 - Keep one table for each stateful object. Rows are states and columns are events.
 - Leave no cell empty. Where a combination causes no transition, write "ignored" or "not allowed".
-- Use the rows as material for BCs, and check them with PBT.
+- Use the rows as material for behavior contracts (BCs), which give the preconditions, postconditions, and invariants of an operation, and check them with property-based testing (PBT).
 
 Why: An empty cell can mean "not allowed" or "nobody decided". Filling every cell removes the second meaning.
 

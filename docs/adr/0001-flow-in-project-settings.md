@@ -8,7 +8,7 @@ Accepted
 
 The flow skill carries a request from a first conversation to a commit, a pull request, a merge, or a release.
 Projects differ in the skills they call before and after the atdd skill, in whether they track work in issues, and in how far an agent may go on its own.
-The PRD of the flow skill (`docs/issues/78/prd.md`) names two outcomes that must not happen: the skill acts against what the project set, and the skill goes on while the project has not decided.
+The PRD (product requirements document) of the flow skill (`docs/issues/78/prd.md`) names two outcomes that must not happen: the skill acts against what the project set, and the skill goes on while the project has not decided.
 
 Three places could hold the flow.
 

@@ -23,7 +23,7 @@ The flow of a project is the list of steps that a request goes through, from the
 | `interview` | Always. |
 | `issue` | When the project creates an issue for a request that names none. |
 | `skill <name>` | Once for each skill that the project calls before the atdd skill. |
-| `atdd` | Always. |
+| `atdd` | Always. The atdd skill writes the tests and implements the request. |
 | `skill <name>` | Once for each skill that the project calls after the atdd skill. |
 | `commit` | Always. |
 | `pr` | When the agent goes on to the pull request, the merge, or the release. |
@@ -36,7 +36,7 @@ The flow of a project is the list of steps that a request goes through, from the
 Why: Projects differ in the documents they write and in how far an agent may go, so one fixed list of skills does not fit every project.
 A fixed order with a few settings leaves few values to check, and a script can check them all.
 A free list of steps would allow a merge before the implementation, and each such list would have to be detected.
-The decision and the options that lost are in [ADR 0001](../adr/0001-flow-in-project-settings.md).
+The decision and the options that lost are in an architecture decision record, [ADR 0001](../adr/0001-flow-in-project-settings.md).
 
 Source: Original.
 
@@ -59,7 +59,7 @@ A name of a skill is `<skill>`, or `<plugin>:<skill>` for a skill of a plugin.
 - Read how far the agent goes from `flow_until` alone. Read how to do a step, such as the format of a commit message or the way to merge, from the rules of the project.
 - When a rule of the project forbids a step that the settings include, stop before that step and tell the user.
 
-Why: The PRD of the flow skill names two outcomes that must not happen.
+Why: The PRD (product requirements document) of the flow skill names two outcomes that must not happen.
 The agent does what the user did not intend, such as a merge that the project left to a person.
 Or the agent goes on while the project has not decided what it does.
 A default would let a skill go on in a project that never decided, so a missing key stops the skill.
@@ -119,7 +119,7 @@ The user starts it with `/atdd-kit:flow` and the request.
 - Go on to the last step of the flow in the run that the user started. Do not stop to ask for approval before a step of the flow.
 - Take no step after the last step of the flow.
 - In the step `interview`, ask only about a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. Ask nothing when there is no such point.
-- Call the atdd skill for every request. It decides by its own rules whether the request needs ACs.
+- Call the atdd skill for every request. It decides by its own rules whether the request needs acceptance criteria (ACs).
 - Stop before the last step only in the cases of the table below.
 - End with a report that holds the line `Flow: complete` or the line `Flow: stopped at <step>`. For a request that was split, a third line is possible, see [Taking a request that does not fit in one task](#taking-a-request-that-does-not-fit-in-one-task).
 - When the run did not reach the last step, end the report with the line that the user types to go on, see [Taking up a request that an earlier run left](#taking-up-a-request-that-an-earlier-run-left).

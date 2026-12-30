@@ -2,6 +2,9 @@
 
 This file belongs to the [optional skills](README.md).
 
+A PRD (product requirements document) gives the problem that a request solves, the goal, the non-goals, and what must not happen.
+The atdd skill then turns the request into acceptance tests and implements it.
+
 ## When to write a PRD
 
 Write a PRD only when the answer to all three questions is yes.
@@ -32,7 +35,7 @@ Source: Original.
 
 Rules:
 
-- Do not write a list of features. The conditions to verify belong to the ACs.
+- Do not write a list of features. The conditions to verify belong to the acceptance criteria (ACs), which the atdd skill writes.
 - Do not write user stories as a separate artifact. Who needs what goes into the problem and the goal.
 
 Why: A document between the PRD and the ACs states the same content a third time.
@@ -53,7 +56,7 @@ The set of five items and leaving out user stories are original.
 - Draw the essence of the product out of the user: what the problem is, what to achieve, what to build. Do not present a finished list of candidates for the user to pick from. Offering options is fine for methods, such as how to measure.
 - Use the user's own words. Keep internal IDs and framework terms out of the questions.
 - When the problem, the goal, or a non-goal changes during the interview, record the change, the reason, and the date in the PRD.
-- When an answer stays vague, dig once. If it stays vague, stop writing the PRD and suggest a spike.
+- When an answer stays vague, dig once. If it stays vague, stop writing the PRD and suggest a [spike](#spike).
 - When the user says the feature is for everyone, ask once who needs it most.
 
 Why: A list of candidates from the agent fills the PRD with general answers that are not the user's.
