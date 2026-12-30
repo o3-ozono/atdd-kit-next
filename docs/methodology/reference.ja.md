@@ -144,6 +144,10 @@ atdd スキルはプロジェクトのルートにある `.atdd-kit/config.yml` 
 | `spec_page` | ページの場所。`artifact` は非公開の Web ページ、`local` はファイルだけ、`none` はページなしを表す。 |
 | `writing_check` | ページの文章を検査するスキルまたはコマンドの名前。 |
 
+同じファイルにはプロジェクトの流れを表す 4 つのキー `flow_before`、`flow_after`、`flow_issue`、`flow_until` もある。
+setup スキルがこれらを保存し、flow スキルが読む。[Flow settings](../optional-skills/flow.md#flow-settings) を参照。
+atdd スキルはこれらを読まない。
+
 決まり:
 
 - atdd スキルの中に、E2E Test の特定のスキルの名前を書かない。名前は設定から読む。
