@@ -2,6 +2,9 @@
 
 This file belongs to the [optional skills](README.md).
 
+A Design Doc describes the design of one task: the boundaries that change and the options that lost.
+An ADR (architecture decision record) holds one decision, its context, and its consequences.
+
 ## When to write a Design Doc or an ADR
 
 | Question | If yes |
@@ -26,7 +29,7 @@ The [Rust RFC process][rustrfc] sends bug fixes through the normal pull request 
 | Item | Content |
 |---|---|
 | Background | What the reader must know to follow the design. |
-| Goals and non-goals | If a PRD exists, point to it and do not copy. |
+| Goals and non-goals | If a PRD (product requirements document) exists, point to it and do not copy. |
 | Design | The boundaries that change: modules, data shapes, connections to outside systems. No implementation steps. |
 | Alternatives | Each option that lost, with the reason it lost. |
 | Open points | Questions that are not answered yet. |
@@ -82,7 +85,7 @@ Deleting the Design Doc is original, and the outside sources recommend the oppos
 
 ## Connection to the atdd skill
 
-- Run the design skill after the PRD and before the atdd skill.
+- Run the design skill after the PRD and before the atdd skill, which writes the tests and implements the task.
 - The design skill can also be run during implementation, when a decision that meets one of the three questions comes up.
 - Do not keep a log of decisions. Ask the user what a person must decide. Put a rejected option in an ADR only when it meets the three questions.
 
