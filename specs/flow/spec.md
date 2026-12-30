@@ -39,6 +39,17 @@
 - At the start of a run, the work of a step is done in an earlier run, for the request or for a task of it, when this holds: for `commit`, a branch of the project holds a commit with the change of the request, or of the task, and the folder of the project holds no part of that change that is not committed; for `pr`, `merge`, and `release`, a pull request, a merge, and a release of that commit exist as the rules of the project define them; for a step after `interview` and before `commit`, the work of `commit` is done in an earlier run. The work of `interview` is never done in an earlier run.
 - The earlier-run line of a step is the text `Step <n> of <total>: <step>. Done in an earlier run.`, with `<n>`, `<total>`, and `<step>` as in the step line of that step.
 - The go-on line of a request is the text `To go on: /atdd-kit:flow <words>`. `<words>` is `#<number>` when the request names an issue of that number, or when the flow skill created an issue of that number for the request and not for one of its tasks. Otherwise `<words>` is the path of the task list when the request is a split request, and the request as the user gave it when it is not.
+- The plugin brings hooks for a session that runs the flow skill. A hook is a command that Claude Code runs at an event of the session: before a tool call, after a tool call, and when a text of the reply is shown. Claude Code passes the event to the command as a JSON object that holds the ID of the session. The hook before a tool call can refuse the call: Claude Code then does not run the call and gives the reason of the hook to the skill.
+- `steps.sh` is a script of the flow skill, `plugins/atdd-kit/skills/flow/scripts/steps.sh`. The flow skill reads the flow with it.
+- `lines.sh` is the command of these hooks, `plugins/atdd-kit/skills/flow/scripts/lines.sh`. Its first argument names the event: `read` after a Bash call, `text` for a text of the reply, and `tool` before a call of the tool Bash, Skill, Write, or Edit.
+- A text shows the first step line when one of its lines starts with `Step 1 of `. A text shows a report when one of its lines is `Flow: complete`, or starts with `Flow: stopped at ` or with `Flow: task `.
+- A session is past the first step line from a text of its reply that shows the first step line until a text of its reply that shows a report.
+- A Bash call starts the wait when its command holds `steps.sh`, its output holds the line `1. interview`, and its session is not past the first step line.
+- The first step line waits in a session from the end of a Bash call of that session that starts the wait, until a text of the reply of that session shows the first step line or a report.
+- The line that waits is `Step 1 of <total>: interview. Next: <second step>.`, where `<total>` is the number of steps in the output of the Bash call that started the wait, and `<second step>` is the second step of that output without its number.
+- A tool call reads the flow when it is a Bash call whose command holds `steps.sh` or `flow.sh`.
+- A round of refusals holds the refusals of the tool calls whose hooks start less than 2 seconds after the hook of the first refused call of the round started. The tool calls of one reply arrive together, so their refusals fall into one round.
+- With `ATDD_KIT_LINES_LOG` set to the path of a file, `lines.sh` adds one line that holds its first argument to that file each time it runs. A test uses the file to see which events reached the command.
 - The rules of the project forbid a step when they leave that step to a person or tell an agent not to take it.
 - Claude Code refuses a command when the permission system of Claude Code returns an error for the call and does not run the command, as a deny rule and the classifier of the auto mode do.
 - The report of the flow skill is the last text of a run of the flow skill.
@@ -298,6 +309,61 @@ Layer: E2E Test (claude -p)
 
 ### AC-87-7
 WHEN a run of the flow skill ends while a task of a split request is left, or stops at a step, the report SHALL hold the go-on line of the request.
+
+Layer: E2E Test (claude -p)
+
+### AC-87-11
+WHEN `steps.sh` runs in a folder, `steps.sh` SHALL write to the standard output and to the standard error what `flow.sh show` writes when it runs in that folder, and exit with the same code.
+
+Layer: E2E Test (command)
+
+### AC-87-12
+WHILE the first step line waits in the session, WHEN the agent of the session calls the tool Bash, Skill, Write, or Edit and the call does not read the flow, the plugin SHALL refuse the call with a reason that holds the line that waits, except in the cases of AC-87-15 and AC-87-16.
+
+Layer: Integration Test (command)
+
+### AC-87-13
+WHILE the first step line waits in the session, WHEN the agent of the session makes a tool call that reads the flow, the plugin SHALL not refuse the call.
+
+Layer: Integration Test (command)
+
+### AC-87-14
+WHEN a text of the reply shows the first step line or a report while the first step line waits in the session, the plugin SHALL stop waiting for the line.
+
+Layer: Integration Test (command)
+
+### AC-87-15
+WHILE the first step line waits in the session, WHEN the hook for a tool call that does not read the flow starts and a text that shows the first step line arrives within 1 second after that start, the plugin SHALL not refuse the call.
+
+Layer: Integration Test (command)
+
+### AC-87-16
+WHEN the plugin has refused tool calls in two rounds since the latest Bash call that started the wait in the session, and the hook for a tool call that does not read the flow starts 2 seconds or more after the hook of the first refused call of the second round started, the plugin SHALL not refuse that call and SHALL stop waiting for the line.
+
+Layer: Integration Test (command)
+
+### AC-87-17
+WHILE the first step line does not wait in the session, the plugin SHALL not refuse a tool call, also when the line waits in another session.
+
+Layer: Integration Test (command)
+
+### AC-87-18
+IF a Bash call whose command holds `steps.sh` and whose output holds the line `1. interview` ends in a session that is past the first step line, THEN the first step line SHALL not wait in that session after the call.
+
+Layer: Integration Test (command)
+
+### AC-87-19
+IF `lines.sh` cannot run Python 3, or the event that it gets is no JSON object, THEN `lines.sh` SHALL exit with 0 and print nothing, so that Claude Code runs the tool call.
+
+Layer: Integration Test (command)
+
+### AC-87-20
+IF the request asks the skill to write no text between its tool calls, THEN the flow skill SHALL still write the step line of `interview` before the first tool call that does not read the flow and that no hook refused.
+
+Layer: E2E Test (claude -p)
+
+### AC-87-21
+WHILE a run of the flow skill is under way in a session, the plugin SHALL have Claude Code run `lines.sh read` after each Bash call of that session, `lines.sh text` for each text of the reply of that session, and `lines.sh tool` before each call of the tool Bash, Skill, Write, or Edit of that session.
 
 Layer: E2E Test (claude -p)
 
