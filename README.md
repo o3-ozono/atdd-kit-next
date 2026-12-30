@@ -139,7 +139,7 @@ Each skill first decides whether its document is needed, and writes no file when
 | Skill | What it does |
 |---|---|
 | `/atdd-kit-upstream:prd <request>` | Decides whether the request needs a PRD. If it does, asks one question at a time and writes the PRD to `docs/issues/<issue number>/prd.md`. |
-| `/atdd-kit-upstream:design <task>` | Decides whether the task needs a design record. If it does, writes a Design Doc (`docs/issues/<issue number>/design-doc.md`), ADRs (in `docs/adr/` by default), or both. |
+| `/atdd-kit-upstream:design-doc <task>` | Decides whether the task needs a design record. If it does, writes a Design Doc (`docs/issues/<issue number>/design-doc.md`), ADRs (in `docs/adr/` by default), or both. |
 
 Install it with this command:
 
