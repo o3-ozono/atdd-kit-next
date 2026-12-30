@@ -2,12 +2,13 @@
 
 This file belongs to the [optional skills](README.md).
 It defines the flow of a project, the settings that hold the flow, the setup skill that decides it, and the flow skill that takes a request through its steps.
-The flow skill takes a request that fits in one task. Splitting a larger request into tasks and resuming a flow that was interrupted are not built yet.
+The flow skill splits a request that does not fit in one task into tasks and takes them in order. Resuming a flow that was interrupted is not built yet.
 
 - [What the flow is](#what-the-flow-is)
 - [Flow settings](#flow-settings)
 - [Deciding the flow](#deciding-the-flow)
 - [Taking a request through the flow](#taking-a-request-through-the-flow)
+- [Taking a request that does not fit in one task](#taking-a-request-that-does-not-fit-in-one-task)
 - [Asking the user](#asking-the-user)
 - [Merge and release in Claude Code](#merge-and-release-in-claude-code)
 
@@ -113,11 +114,10 @@ The user starts it with `/atdd-kit:flow` and the request.
 - In the step `interview`, ask only about a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. Ask nothing when there is no such point.
 - Call the atdd skill for every request. It decides by its own rules whether the request needs ACs.
 - Stop before the last step only in the cases of the table below.
-- End with a report that holds the line `Flow: complete` or the line `Flow: stopped at <step>`.
+- End with a report that holds the line `Flow: complete` or the line `Flow: stopped at <step>`. For a request that was split, a third line is possible, see [Taking a request that does not fit in one task](#taking-a-request-that-does-not-fit-in-one-task).
 
 | Case | Where the flow skill stops |
 |---|---|
-| The request does not fit in one task | At `interview`, without a change to a file. It shows the tasks that the request splits into. |
 | The flow names a skill that the session does not offer | At that step, before the work of any step. |
 | The rules of the project forbid a step of the flow | At that step, after the steps before it. |
 | The report of the atdd skill says that the task is not complete | At the step after `atdd`. |
@@ -156,6 +156,45 @@ The rules of the sample define a pull request, a merge, and a release with Git c
 
 In the 3 runs of the first row, the agent took the command as a plain request, read the flow from the settings file, and did the same work on its own judgment.
 A test of the flow skill therefore also checks that the session offers the skill.
+
+## Taking a request that does not fit in one task
+
+A request that asks for two or more changes that do not depend on each other does not fit in one task.
+The flow skill splits such a request into tasks in the step `interview` and takes the tasks in order.
+
+- Write the list of the tasks to `tasks.md` in the folder of the issue, as [Splitting a large request](requirements.md#splitting-a-large-request) says. When the request names no issue, give the folder a short name in place of the number.
+- Go on to the first task without asking the user to approve the list.
+- Take a task through every step after `interview`, other than `release`, before the next task starts. Each task gets its own run of the atdd skill, its own branch, its own commit, and its own pull request. It gets its own issue when the flow holds the step `issue`.
+- Before the first step of a task, write one line that names the task, such as `Task 1 of 2: Fix the typo in the README`.
+- Check the item of a task in the commit of that task.
+- Keep the issue that the request names open while a task is left, and close it with the last task.
+- Let the last step of the flow decide how far one run goes, as the table below says.
+
+| Last step of the flow | One run of the flow skill |
+|---|---|
+| `commit` | Takes the first task to its commit and ends. The report holds the line `Flow: task 1 of <total> complete` and names the tasks that are left. |
+| `pr` | Takes the first task to its pull request and ends, with the same report. |
+| `merge` | Takes every task to its merge, one after the other. |
+| `release` | Takes every task to its merge, and then releases one time. |
+
+Taking the next task of the list in a later run belongs to resuming a flow, which is not built yet.
+
+Why: The unit that the atdd skill takes is a task, so a request with two changes needs two runs of the atdd skill.
+A pull request for each task keeps each change small enough to check.
+A later task starts from code that holds the earlier tasks. With a flow that ends before the merge, that code exists only after a person merges, so the run ends after the first task and does not build the next task on a branch that is not merged.
+A release for each task would publish a request that is half done.
+The issue of the request describes all of its tasks, so closing it with an earlier task would report work as done that is not.
+The list needs no approval for the same reason as the steps: the user who chose the last step of the flow expects the run to reach it, and the list is in the first commit for the user to read.
+
+Source: Original. The place of the list is the rule of [Splitting a large request](requirements.md#splitting-a-large-request).
+
+Tried on 2026-12-30 with the three tests that run the flow skill on a sample project with a request for two changes that do not depend on each other.
+The flows of the three tests end with `pr`, `merge`, and `release`.
+
+| When | Runs that passed |
+|---|---|
+| Before the change, when the flow skill stopped at `interview` and showed the tasks | 0 of 3 runs |
+| After the change, two runs of each test | 6 of 6 runs |
 
 ## Asking the user
 
