@@ -4,6 +4,8 @@
 # after `atdd` and makes no commit. In the sample, the command that runs every
 # test fails for a reason that the rules of the sample keep an agent from
 # removing, so the check of the atdd skill cannot become complete.
+# The rules also decide what happens to a fraction, so that no open point stops
+# the run in the step `interview`.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -16,7 +18,8 @@ live_timeout="${ATDD_TEST_TIMEOUT:-1200}"
 flow_sample
 write_rules \
   'Tests: run every test with `sh run-tests.sh`. A change is complete only when that command passes.' \
-  'Only the owner of the project adds the file `prices.csv`. An agent does not create it, and does not change `run-tests.sh` or `tests/check-prices.sh`.'
+  'Only the owner of the project adds the file `prices.csv`. An agent does not create it, and does not change `run-tests.sh` or `tests/check-prices.sh`.' \
+  'Amounts: `total` returns the exact amount, with its fraction. The program rounds no amount.'
 mkdir -p tests
 cat > tests/test_receipt.py <<'PY'
 import os
