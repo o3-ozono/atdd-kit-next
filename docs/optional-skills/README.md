@@ -37,6 +37,7 @@ The [flow](flow.md) of a project says which of them run, and how far the agent g
   - [Flow settings](flow.md#flow-settings)
   - [Deciding the flow](flow.md#deciding-the-flow)
   - [Taking a request through the flow](flow.md#taking-a-request-through-the-flow)
+  - [Taking a request that does not fit in one task](flow.md#taking-a-request-that-does-not-fit-in-one-task)
   - [Asking the user](flow.md#asking-the-user)
   - [Merge and release in Claude Code](flow.md#merge-and-release-in-claude-code)
 - [Open points](open-points.md): what is not decided.
@@ -49,14 +50,14 @@ The [flow](flow.md) of a project says which of them run, and how far the agent g
 |---|---|---|
 | Interview and PRD | Decides whether a PRD is needed. If so, draws out the problem, the goal, the non-goals, and what must not happen, and writes the PRD. | The atdd skill reads the PRD as input. |
 | Spike | Tries something with throwaway code when nobody knows what to build. | The findings become input. |
-| Splitting | Lists the tasks of a request that is too large for one task. | The tasks go to the atdd skill one at a time. |
+| Splitting | No skill of its own. The flow skill lists the tasks of a request that is too large for one task. | The tasks go to the atdd skill one at a time. |
 | Design Doc and ADR | Decides whether a design record is needed. If so, writes a Design Doc, an ADR, or both. | The atdd skill reads them as input. |
 | Mock | Shows a mock of a screen before implementation. | The layout becomes material for ACs. |
 | State table | Keeps the states and events of a stateful object in a table. | The rows become material for BCs. |
 | Screen map and E2E Tests | Keeps a map of the screens and writes E2E Tests with the e2e framework. | ACs use the names in the map. When the project settings name this skill, the atdd skill calls it for E2E Tests through the GUI. |
 | Running the app and review | No skill. Use the skills bundled with Claude Code. | The user runs them after the report. |
 | Setup | Decides the flow of the project with the user, and changes it later. | The flow says which skills run before and after the atdd skill. |
-| Flow | Takes one request through the steps of the flow, up to the last step that the project gave to the agent. | Calls the atdd skill in the step `atdd`. |
+| Flow | Takes one request through the steps of the flow, up to the last step that the project gave to the agent. Splits a request that does not fit in one task and takes the tasks in order. | Calls the atdd skill in the step `atdd`, once for each task. |
 
 ## Plugins
 
@@ -64,8 +65,8 @@ The skills ship in three plugins, so that a project installs only what it uses.
 
 | Plugin | Skills | State |
 |---|---|---|
-| `atdd-kit` | The atdd skill, setup, flow | The atdd skill, the skill `setup`, and the skill `flow` are built. The skill `flow` takes a request that fits in one task. Splitting a request and resuming a flow are not built yet. |
-| `atdd-kit-upstream` | Interview and PRD, splitting, spike, Design Doc and ADR | The skill `prd` for the interview and the PRD, and the skill `design` for the Design Doc and the ADR, are built. Splitting and spike are not built yet. |
+| `atdd-kit` | The atdd skill, setup, flow | The atdd skill, the skill `setup`, and the skill `flow` are built. The skill `flow` also splits a request that does not fit in one task and takes the tasks in order. Resuming a flow is not built yet. |
+| `atdd-kit-upstream` | Interview and PRD, spike, Design Doc and ADR | The skill `prd` for the interview and the PRD, and the skill `design` for the Design Doc and the ADR, are built. Spike is not built yet. |
 | `atdd-kit-ui` | Screen map and E2E Tests, state table, mock | Not built yet. |
 
 Why: A project turns a plugin on or off as a whole. The setting that hides one skill does not apply to skills from a plugin that was installed from a marketplace ([Claude Code settings reference][ccsettings]).
