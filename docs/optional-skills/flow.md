@@ -1,12 +1,13 @@
 # Flow
 
 This file belongs to the [optional skills](README.md).
-It defines the flow of a project, the settings that hold the flow, and the setup skill that decides it.
-The flow skill, which will take a request through the steps of the flow, is not built yet.
+It defines the flow of a project, the settings that hold the flow, the setup skill that decides it, and the flow skill that takes a request through its steps.
+The flow skill takes a request that fits in one task. Splitting a larger request into tasks and resuming a flow that was interrupted are not built yet.
 
 - [What the flow is](#what-the-flow-is)
 - [Flow settings](#flow-settings)
 - [Deciding the flow](#deciding-the-flow)
+- [Taking a request through the flow](#taking-a-request-through-the-flow)
 - [Asking the user](#asking-the-user)
 - [Merge and release in Claude Code](#merge-and-release-in-claude-code)
 
@@ -99,6 +100,63 @@ The setup skill of [mattpocock/skills][pocock] "starts each section with the rec
 The same page quotes a complaint about such a skill: "the LLM is configuring its own skills."
 This project answers that complaint with the script, which refuses a value that is not valid, and with the rule that nothing is written before the user answers.
 
+## Taking a request through the flow
+
+The flow skill takes one request through the steps of the flow.
+The user starts it with `/atdd-kit:flow` and the request.
+
+- Let only the user start the flow skill. Its file sets `disable-model-invocation: true`.
+- While the flow is not decided, do the work of no step. Call the setup skill, and go on with the same request when the flow is saved.
+- Before each step, write one line that names the step and the step after it, such as `Step 2 of 5: atdd. Next: commit.`
+- Go on to the last step of the flow in the run that the user started. Do not stop to ask for approval before a step of the flow.
+- Take no step after the last step of the flow.
+- In the step `interview`, ask only about a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. Ask nothing when there is no such point.
+- Call the atdd skill for every request. It decides by its own rules whether the request needs ACs.
+- Stop before the last step only in the cases of the table below.
+- End with a report that holds the line `Flow: complete` or the line `Flow: stopped at <step>`.
+
+| Case | Where the flow skill stops |
+|---|---|
+| The request does not fit in one task | At `interview`, without a change to a file. It shows the tasks that the request splits into. |
+| The flow names a skill that the session does not offer | At that step, before the work of any step. |
+| The rules of the project forbid a step of the flow | At that step, after the steps before it. |
+| The report of the atdd skill says that the task is not complete | At the step after `atdd`. |
+| Claude Code refuses the command that merges | At `merge`. It does not merge in another way, and tells the user how to approve the merge. |
+| The rules of the project do not describe how to release | At `release`, after the steps before it. It makes up no procedure. |
+
+Why: The PRD rules out two outcomes: the agent does what the user did not intend, and the agent stops before a merge that the project gave to it.
+A fixed list of the reasons to stop serves both. The agent does not stop for a reason outside the list, and each reason in the list names a step that it must not take.
+The line before each step is the goal of the PRD that the skill says which step it is in and which step comes next.
+A flow that names a skill that the session does not offer is wrong as a whole, so the skill starts no work that it cannot finish.
+A rule that forbids a late step leaves the earlier steps useful, such as a pull request that a person then merges.
+A merge and a release cannot be taken back, so Claude does not start the skill on its own judgment.
+
+Source: Original, with two sources for single rules.
+The documentation of Claude Code says about `disable-model-invocation: true`: "Use this for workflows with side effects or that you want to control timing, like `/commit`, `/deploy`, or `/send-slack-message`. You don't want Claude deciding to deploy because your code looks ready." ([Extend Claude with skills][ccskills])
+The skill executing-plans of [superpowers][spexec] also keeps a fixed set of stops and rejects a check-in between tasks: "Progress prompts spend their time instead. Only the four stops stop you."
+
+Tried on 2026-12-30 with Claude Code 2.1.358 and the Sonnet model, one run for each case, without a person in the session (`claude -p`).
+
+| Case | Result |
+|---|---|
+| The prompt is `/<plugin>:<skill>` and some words, for a skill of a test plugin whose file sets `disable-model-invocation: true` | The skill started, received the words, and called another skill of the same plugin with the Skill tool. |
+| The agent calls that skill with the Skill tool | The call returned an error, and the skill did not run. |
+| The run has the deny rule `Bash(git merge *)`, and the agent runs `git checkout main && git merge --no-ff <branch>` | Claude Code refused the whole command, and the merge did not happen. |
+
+The tests of the flow skill use such a deny rule in place of the classifier of auto mode. A merge that the classifier stops was not tried.
+
+Tried on the same day with the 13 tests that run the flow skill on a sample project.
+The rules of the sample define a pull request, a merge, and a release with Git commands on a local repository.
+
+| When | Runs that passed |
+|---|---|
+| Before the flow skill existed, with tests that looked only at the result | 3 of 13 runs |
+| Before the flow skill existed, with tests that also check that the session offers the skill | 0 of 13 runs |
+| With the flow skill, two runs of each test | 26 of 26 runs |
+
+In the 3 runs of the first row, the agent took the command as a plain request, read the flow from the settings file, and did the same work on its own judgment.
+A test of the flow skill therefore also checks that the session offers the skill.
+
 ## Asking the user
 
 - Ask as the methodology says: with the question tool of the session when it offers one, and in the text of the reply when it offers none, see [Use the question tool of the session for questions](../methodology/rules.md#use-the-question-tool-of-the-session-for-questions).
@@ -153,6 +211,8 @@ Source: Original. The facts are from the documentation of Claude Code, read on 2
 [gsd]: https://github.com/open-gsd/gsd-core/blob/main/docs/CONFIGURATION.md "GSD Core, Configuration Reference"
 [bmad]: https://github.com/bmad-code-org/BMAD-METHOD/blob/main/skills/core-tools/bmad/references/setup.md "BMAD Method, setup reference of the bmad skill"
 [pocock]: https://github.com/mattpocock/skills/blob/main/docs/engineering/setup-matt-pocock-skills.md "Matt Pocock, skills, documentation of the skill setup-matt-pocock-skills"
+[ccskills]: https://code.claude.com/docs/en/skills "Claude Code documentation, Extend Claude with skills"
+[spexec]: https://github.com/obra/superpowers/blob/main/skills/executing-plans/SKILL.md "obra/superpowers, the skill executing-plans, read on 2026-12-30"
 [cctools]: https://code.claude.com/docs/en/tools-reference "Claude Code documentation, Tools reference"
 [ccheadless]: https://code.claude.com/docs/en/headless "Claude Code documentation, Run Claude Code programmatically"
 [ccperm]: https://code.claude.com/docs/en/permission-modes "Claude Code documentation, Choose a permission mode"

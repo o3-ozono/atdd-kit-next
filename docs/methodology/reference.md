@@ -144,6 +144,10 @@ The settings are shared by the team, so the project commits the file.
 | `spec_page` | Where the page goes: `artifact` for a private web page, `local` for a file only, `none` for no page. |
 | `writing_check` | The name of a skill or a command that checks the text of the page. |
 
+The same file holds the four keys of the flow of the project: `flow_before`, `flow_after`, `flow_issue`, and `flow_until`.
+The setup skill saves them and the flow skill reads them, see [Flow settings](../optional-skills/flow.md#flow-settings).
+The atdd skill does not read them.
+
 Rules:
 
 - Do not write the name of a specific skill for E2E Tests in the atdd skill. Read the name from the settings.
