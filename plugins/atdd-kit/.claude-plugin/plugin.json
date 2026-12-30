@@ -1,6 +1,6 @@
 {
   "name": "atdd-kit",
-  "description": "Acceptance test-driven development (ATDD) for one coding task: acceptance criteria, tests first, and a completion check that a script decides.",
+  "description": "Acceptance test-driven development (ATDD) for one coding task: acceptance criteria, tests first, and a completion check that a script decides. The flow skill takes a request through the steps that the project set, up to the commit, the pull request, the merge, or the release.",
   "author": {
     "name": "o3-ozono"
   }

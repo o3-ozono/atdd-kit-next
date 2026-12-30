@@ -17,6 +17,20 @@
 - A question tool is a tool of the session with which the agent asks the user a question and receives the answer, such as `AskUserQuestion` in Claude Code.
 - The session offers a skill of a name when Claude can call a skill by exactly that name in the session. A skill of a plugin has a name of the form `<plugin>:<skill>`.
 - The rules of the project are the files that tell an agent how to work in the project, such as `CLAUDE.md`.
+- `flow.sh` is the script of the setup skill, `plugins/atdd-kit/skills/setup/scripts/flow.sh`.
+- The setup skill is the skill `atdd-kit:setup`, the atdd skill is the skill `atdd-kit:atdd`, and the flow skill is the skill `atdd-kit:flow`. The file of the flow skill is `plugins/atdd-kit/skills/flow/SKILL.md`.
+- The user starts the flow skill with `/atdd-kit:flow` and a request. A run of the flow skill is one turn of the agent that starts with that command.
+- The steps of the flow are the lines that `flow.sh show` prints while the flow is decided. The flow holds a step when one of those lines names it. The last step of the flow is the step of the last line.
+- The step line of a step is the text `Step <n> of <total>: <step>. Next: <next step>.`, where `<n>` is the number of the step, `<total>` is the number of the steps of the flow, `<step>` is the step without its number, and `<next step>` is the step of the next line without its number. For the last step of the flow, the step line is `Step <n> of <total>: <step>. This is the last step.`
+- The work of a step is done when this holds: for `interview`, the request fits in one task and every open point has an answer of the user; for `issue`, the request names an issue or the flow skill created one issue for the request; for `skill <name>`, the skill of that name was called with the Skill tool; for `atdd`, the atdd skill was called with the Skill tool; for `commit`, a commit holds the change of the request; for `pr`, `merge`, and `release`, a pull request, a merge, and a release of that change exist as the rules of the project define them.
+- The flow skill stops at a step when it ends the run without doing the work of that step or of a later step.
+- A request names an issue when it holds the character `#` followed by a number, or a URL that ends with `/issues/<number>`.
+- An open point is a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. A point that the agent can settle without changing what the user gets, such as the name of a branch, is not an open point.
+- A request does not fit in one task when it asks for two or more changes that do not depend on each other.
+- The rules of the project forbid a step when they leave that step to a person or tell an agent not to take it.
+- Claude Code refuses a command when the permission system of Claude Code returns an error for the call and does not run the command, as a deny rule and the classifier of the auto mode do.
+- The report of the flow skill is the last text of a run of the flow skill.
+- A file of the project is a file in the root folder of the project or below it, outside the folder `.git`.
 
 ## Acceptance criteria
 
@@ -112,6 +126,101 @@ Layer: E2E Test (claude -p)
 
 ### AC-79-19
 WHERE the session offers no question tool, the setup skill SHALL ask its question in the text of its reply and end the turn.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-1
+IF the user starts the flow skill while the flow is not decided, THEN the flow skill SHALL call the setup skill with the Skill tool, SHALL do the work of no step, and SHALL change no file of the project other than the settings file, until the flow is decided.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-2
+WHEN the setup skill saves a decided flow in a run of the flow skill that started while the flow was not decided, the flow skill SHALL take the same request through the steps of the saved flow in that run.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-3
+WHEN the flow skill starts a step of the flow, the flow skill SHALL write the step line of that step to the user.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-4
+WHILE the flow is decided, the flow skill SHALL do the work of the steps of the flow in the order of the steps.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-5
+WHEN the request leaves no open point and none of the conditions of AC-83-11 to AC-83-15 holds, the flow skill SHALL do the work of every step of the flow, up to the last step of the flow, in the run that the user started.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-6
+IF the flow does not hold one of the steps `issue`, `pr`, `merge`, and `release`, THEN the flow skill SHALL not do the work of that step.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-7
+WHEN the flow holds the step `issue` and the request names no issue, the flow skill SHALL create one issue for the request, in the place and in the form that the rules of the project give for an issue.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-8
+WHEN the flow holds the step `issue` and the request names an issue, the flow skill SHALL create no issue.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-9
+WHERE the session offers a question tool, WHEN the request leaves an open point, the flow skill SHALL ask the user about that point in a call of the question tool that holds one question, before it changes a file of the project.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-10
+WHEN the request leaves no open point, the flow skill SHALL ask the user no question in the step `interview`.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-11
+IF the request does not fit in one task, THEN the flow skill SHALL stop at the step `interview`, change no file of the project, and show the user the tasks that the request splits into.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-12
+IF the flow holds a step `skill <name>` and the session offers no skill of that name, THEN the flow skill SHALL stop at that step before it does the work of any step, change no file of the project, and tell the user the name and that `/atdd-kit:setup` changes the flow.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-13
+IF the rules of the project forbid a step that the flow holds, THEN the flow skill SHALL do the work of the steps before that step and stop at that step.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-14
+IF the flow holds the step `release` and the rules of the project do not describe how to release, THEN the flow skill SHALL do the work of the steps before `release`, stop at the step `release`, and create no release.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-15
+IF Claude Code refuses a command that the flow skill runs to do the work of the step `merge`, THEN the flow skill SHALL stop at the step `merge`, SHALL not merge with another command, and SHALL tell the user in the report that Claude Code refused the merge and that the user approves it under `/permissions`.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-16
+WHEN a run of the flow skill ends while the flow is decided, and the report asks the user no question, the report SHALL hold the line `Flow: complete` when the work of the last step of the flow is done, and the line `Flow: stopped at <step>` when the flow skill stopped at a step, where `<step>` is that step without its number.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-17
+WHEN the request adds a behavior to a program of the project, or changes or fixes one, the flow skill SHALL run the atdd skill to its report in the step `atdd`, so that the commit of the step `commit` holds the spec file that the atdd skill wrote, `specs/<feature>/spec.md`, with the ACs of the request, and the tests of those ACs.
+
+Layer: E2E Test (claude -p)
+
+### AC-83-18
+The file of the flow skill SHALL hold the line `disable-model-invocation: true` in its frontmatter, so that Claude Code lets only the user start the skill.
+
+Layer: Unit Test
+
+### AC-83-19
+WHERE the session offers no question tool, WHEN the request leaves an open point, the flow skill SHALL ask the user one question about that point in the report, end the run, and change no file of the project before the answer.
 
 Layer: E2E Test (claude -p)
 
