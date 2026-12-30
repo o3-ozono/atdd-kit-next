@@ -4,6 +4,7 @@
 # asks one question in its reply, and writes no key before the answer. When the
 # user accepts the proposal, the skill saves it with flow.sh and shows the steps.
 # The proposal names only skills that the session offers.
+# AC-90-1: both replies show the steps in a code block, as `flow.sh` printed them.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -40,6 +41,8 @@ if [ "$live_ran" -eq 1 ]; then
   # AC-79-8: the saved values are those of the proposal, so their steps are the
   # steps that the first reply showed.
   has_steps "AC-79-8: the reply that shows the proposal" "$first" "$shown"
+  has_steps_block "AC-90-1: the reply that shows the proposal" "$first" "$shown"
+  has_steps_block "AC-90-1: the reply after the proposal was saved" "$report" "$shown"
   # AC-79-12: the session offers every skill that the proposal names.
   for setting in flow_before flow_after; do
     for name in $(names_of "$setting"); do

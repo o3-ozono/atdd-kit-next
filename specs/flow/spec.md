@@ -396,6 +396,11 @@ WHEN the plugin has refused tool calls in two rounds since the next step line be
 
 Layer: Integration Test (command)
 
+### AC-90-1
+WHEN the setup skill shows the user the steps of the flow or of a proposal in the text of its reply, the setup skill SHALL show them in one code block that holds between its opening and closing fence exactly the lines that `flow.sh show` printed for the flow or `flow.sh steps` printed for the proposal, in the same order, with no character changed.
+
+Layer: E2E Test (claude -p)
+
 ## Behavior contracts
 
 ### BC-79-1 write one key with flow.sh set

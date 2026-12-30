@@ -3,6 +3,8 @@
 # the setup skill say what to change, the skill saves the keys that the change
 # names, leaves every other line of the settings file as it is, and shows the
 # steps after the change, without a question.
+# AC-90-1: the reply after the change shows the steps in a code block, as
+# `flow.sh show` printed them.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -30,6 +32,7 @@ pbt_library: none" "$(cat "$proj/$settings_file")"
 4. commit
 5. pr
 6. merge"
+  has_steps_block "AC-90-1: the reply after the change" "$report" "$(cd "$proj" && bash "$flow" show)"
   assert_eq "AC-79-14: the question marks in the reply after the change" "0" "$(marks "$report")"
 fi
 
