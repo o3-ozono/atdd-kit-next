@@ -27,7 +27,7 @@ Most requests need no PRD, and a PRD for a small or clear request only repeats t
 
 1. Write no file other than the PRD. Do not change code, tests, settings, or other documents, also when the request asks for a change to the code. The change itself is the work of the step after this skill.
 2. Write no PRD and no lighter substitute for a request that needs none.
-3. Ask one question in each turn.
+3. Ask one question at a time: one in a turn, or one in a call of a tool for asking the user.
 4. Do not wait for approval of the PRD. Ask the user only what is open.
 
 ## Step 1: Decide whether the request needs a PRD
@@ -62,12 +62,20 @@ Draw four items out of the user.
 In each turn, read which of the four items the request and the answers so far state. An answer that says there is none states the item.
 
 - If all four items are stated, go to step 3 in the same turn.
-- Otherwise ask about one item that is missing, and end the turn.
+- Otherwise ask about one item that is missing.
 
-Rules for a turn that asks:
+The way to ask depends on the session.
+Before you ask, look through the tools of the session for one that asks the user.
 
-- Ask one question. The reply is one or two sentences and holds exactly one question mark. Do not add a second question, an example in the form of a question, or a list of questions.
-- Write no file.
+| The session | How to ask |
+|---|---|
+| Offers a tool for asking the user a question, such as `AskUserQuestion` in Claude Code | Ask with that tool: one question in one call. Write no question in the text of your reply. Give exactly two options, with the labels `None` and `Not decided yet` in the language of the conversation, and say in the description of each what it means for the item. Put no answer of your own into an option, because a list of candidates fills the PRD with answers that are not the user's. The user writes the answer in their own words. The answer `None` says that there is none, which states the item. The answer `Not decided yet` is a vague answer. When the tool returns the answer, read the items again as at the start of this step, in the same turn. |
+| Offers no such tool | Ask in the text of your reply and end the turn. The reply is one or two sentences and holds exactly one question mark. |
+
+Rules for a question:
+
+- Ask one question. Do not add a second question, an example in the form of a question, or a list of questions.
+- Write no file before all four items are stated.
 - Draw the answer out of the user. Do not present a finished list of candidates for the user to pick from. Offering options is fine for methods, such as how to measure the goal.
 - Use the words of the user. Keep internal IDs and the terms of this skill out of the question.
 - Take everything that an answer states, also when it answers more than the question asked. Do not ask again about an item that an answer states.

@@ -32,6 +32,17 @@ Most tasks need no design record, and a Design Doc for a small change is waste. 
 3. Do not wait for approval of a Design Doc or an ADR. Ask the user only what a person must decide.
 4. Do not keep a log of decisions. Put a rejected option into an ADR only when the choice meets one of the three questions.
 
+## How to ask
+
+This skill asks the user in two cases: which folder to use when two or more folders hold ADRs, and an open point that a person must decide.
+A question inside a long reply is easy to miss, so the way to ask depends on the session.
+Before you ask, look through the tools of the session for one that asks the user.
+
+| The session | How to ask |
+|---|---|
+| Offers a tool for asking the user a question, such as `AskUserQuestion` in Claude Code | Ask with that tool. Write no question in the text of your reply. The user may see only the question while it is open, so say in the call what the question is about. When you ask for the folder of the ADRs, give the path of each folder that holds ADRs as an option. Go on with the answer in the same turn. |
+| Offers no such tool | Ask in the text of your reply and end the turn. |
+
 ## Step 1: Decide which records the task needs
 
 Answer the three questions from the task.
