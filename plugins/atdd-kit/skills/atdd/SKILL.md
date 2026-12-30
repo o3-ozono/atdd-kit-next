@@ -73,6 +73,17 @@ The file is shared by the team, so leave it for the project to commit.
 A one-time question is a question whose answer you save in this file, so that the next task does not ask it again.
 `spec_language` sets the language of the spec file only. Talk to the user in the language of the conversation.
 
+## How to ask
+
+A question inside a long reply is easy to miss, and the user cannot tell which sentence waits for an answer.
+This section holds for every question of this skill: a point that the request does not decide, a one-time question, an AC that you ask to leave without a test, and a change to a test, an AC, or a BC after red.
+Before you ask, look through the tools of the session for one that asks the user.
+
+| The session | How to ask |
+|---|---|
+| Offers a tool for asking the user a question, such as `AskUserQuestion` in Claude Code | Ask with that tool. Write no question in the text of your reply. The user may see only the question while it is open, so name in the call what the question is about, such as the function or the file. For a question with fixed answers, such as a one-time question, give each answer as an option and say what it means. Go on with the answer in the same turn. |
+| Offers no such tool | Ask in the text of your reply and end the turn. |
+
 ## Step 1: Classify the task
 
 Answer these questions in order.
