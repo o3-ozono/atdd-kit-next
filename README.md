@@ -81,13 +81,20 @@ Four settings in `.atdd-kit/config.yml` hold the flow. When you start the flow s
 
 The flow skill goes on to the last step without asking you for approval, and takes no step after it. It reads the format of a commit message and the way to merge from the rules of the project, such as `CLAUDE.md`. In these cases it stops before the last step and reports the step at which it stopped and the reason.
 
-- The request does not fit in one task.
 - The session does not offer a skill that `flow_before` or `flow_after` names.
 - The rules of the project say that a person takes a step of the flow, such as "a person merges".
 - Claude Code refused the command that merges.
 - The rules of the project do not describe how to release.
 
-Splitting a request that does not fit in one task, and resuming a flow that was interrupted, are not built yet.
+A request that holds two or more changes that do not depend on each other does not fit in one task, so the flow skill splits it into tasks and takes them one at a time, in order. It writes the tasks as a list to `tasks.md` under `docs/issues/` and checks the item of a task each time it commits that task. It calls the atdd skill, commits, and opens a pull request for each task. The setting `flow_until` decides how far one run goes.
+
+| `flow_until` | How far one run goes |
+|---|---|
+| `commit`, `pr` | Takes the first task to that step and ends. The report names the tasks that are left. |
+| `merge` | Merges every task, one after the other. |
+| `release` | Merges every task, one after the other, and releases one time at the end. |
+
+Resuming a flow that was interrupted, and taking the tasks that are left in a later run, are not built yet.
 
 ## atdd-kit-upstream
 
