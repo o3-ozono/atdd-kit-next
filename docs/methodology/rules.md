@@ -5,6 +5,8 @@
 This file belongs to the [methodology](README.md).
 Each group of rules ends with "Why" and "Source". [README.md](README.md#how-to-read-these-documents) explains both.
 
+The atdd skill runs acceptance test-driven development (ATDD): it writes the tests that decide completion before the implementation, and implements until they pass.
+
 ## Why ATDD
 
 A coding agent that writes tests after it has seen the implementation can write tests that only confirm what the code already does.
@@ -16,7 +18,7 @@ Agents have also been observed making tests pass without solving the problem.
 Rules:
 
 - Write the acceptance test before the implementation.
-- Confirm that the acceptance test is red before implementing.
+- Confirm that the acceptance test fails before implementing. This state is called red.
 - Decide completion by the results of the acceptance tests. [Step 4](#step-4-check-the-completion-conditions-and-report) gives the exact conditions.
 - Do not change a test to make it pass.
 
@@ -34,9 +36,15 @@ External for the observed agent behavior and for the weight of ATDD, as linked a
 The atdd skill has four steps.
 
 1. Classify the task.
-2. Write the ACs.
+2. Write the acceptance criteria (ACs) and the behavior contracts (BCs).
 3. Write the tests first, then implement.
 4. Check the completion conditions and report.
+
+An AC is one condition that the finished task must satisfy.
+A BC gives the preconditions and postconditions of an operation, and the invariants of the object that the operation works on.
+Red is the state in which a test fails before the implementation exists, for the reason the test was written to detect.
+The spec file holds the ACs and the BCs of one feature, and the page shows the user the points to check before the implementation.
+[Terms](terms.md) gives the meaning of the other terms.
 
 ![The four steps, what each one leaves behind, and when it waits for an answer](figures/steps.svg)
 
@@ -45,10 +53,10 @@ So does the question whether an AC may stay without a test. See [When a way to v
 
 Rules:
 
-- Accept the request in any form: a spoken request, an issue, a PRD, or a spec from another tool.
+- Accept the request in any form: a spoken request, an issue, a PRD (product requirements document), or a spec from another tool.
 - Take requirements as input, not ACs. Write the ACs and the BCs inside the atdd skill.
 - Do not build a mechanism for plugging skills in upstream. Whatever runs upstream hands over a request, and the form does not matter.
-- Work without any optional skill. If a PRD, a Design Doc, or an ADR exists, read it as input.
+- Work without any optional skill. If a PRD, a Design Doc, or an ADR (architecture decision record) exists, read it as input.
 - Keep out of the atdd skill every step that a project can do in its own way. Requirements, design, UI design, and review belong to the optional skills.
 
 Why: Projects settle requirements and design in different ways.
@@ -63,7 +71,7 @@ Ask the questions below in order.
 | Question | If the answer is no |
 |---|---|
 | Does the request change the behavior of code? | The request is out of scope. Make the change and write nothing else. Typos, comments, and documentation-only changes fall here. |
-| Is enough known to write the ACs? | Ask the user only the points that cannot be decided from the request. If they stay undecided, hand the request to an interview or a spike. Both are optional skills. |
+| Is enough known to write the ACs? | Ask the user only the points that cannot be decided from the request. If they stay undecided, hand the request to an interview or a [spike](../optional-skills/requirements.md#spike). Both are optional skills. |
 | Does the request fit in one task? | Split the request into tasks and take them one at a time. Writing the list of tasks, and a PRD for the whole when one is needed, is the job of an optional skill. |
 
 Then choose the task type.
@@ -108,7 +116,7 @@ Source: Original.
 
 ### Write each AC as one EARS sentence
 
-Use one of the EARS patterns.
+Use one of the patterns of EARS (Easy Approach to Requirements Syntax), a set of sentence patterns for requirements.
 
 | Pattern | Use it when | Form |
 |---|---|---|
@@ -153,6 +161,8 @@ The rules for IDs are original. A spec file lives across many tasks, and its tes
 ### Write a BC for each operation
 
 An AC and a BC describe the same operation in two ways. Neither is a part of the other.
+An acceptance test checks an AC with one example.
+As a rule, property-based testing (PBT) checks a BC: a test generates many inputs that satisfy a condition, and checks that a property holds for each of them.
 
 ![The range of a BC with the situations of AC-1 and AC-2 inside it and AC-3 outside it](figures/ac-bc.svg)
 
@@ -250,6 +260,7 @@ Whether tasks with this reading need fewer changes after red has not been checke
 
 The layer of a test depends on how much of the application runs.
 A test of an API can belong to any of the three layers.
+E2E stands for end-to-end.
 
 | Layer | What runs | Example for an API |
 |---|---|---|
@@ -407,7 +418,7 @@ Rules:
 
 - Write the properties for each BC before the implementation. See [Check each BC with PBT](#check-each-bc-with-pbt).
 - For a bug fix, confirm that the reproduction test is red with the reported symptom before fixing.
-- For a bug fix, guard the behavior that the fix could break. Confirm before the fix that its regression tests pass. For each test that was added for it, break the code of that behavior on purpose, record the failing run of the test with `record.sh broken`, and restore the code. `record.sh guard` records an added test only after that run.
+- For a bug fix, guard the behavior that the fix could break. Confirm before the fix that its regression tests pass. For each test that was added for it, break the code of that behavior on purpose, record the failing run of the test with `record.sh broken`, and restore the code. `record.sh` is the [script that records the test runs](reference.md#the-completion-check). `record.sh guard` records an added test only after that run.
 - When the text of an AC changes and its test passes before the implementation, record the AC as held. First break the code of that behavior on purpose, record the failing run of the test with `record.sh broken`, and restore the code. Do this only for an AC that stood before the task. A new AC needs red.
 - For a behavior-preserving change, confirm that the guarding tests pass before the change.
 - Make every existing test pass.

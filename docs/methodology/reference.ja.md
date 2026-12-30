@@ -3,7 +3,15 @@
 [English](reference.md)
 
 このファイルは[方法論](README.ja.md)の一部である。
-仕様ファイル、完了の検査、プロジェクトの設定を説明する。
+受け入れテスト駆動開発（acceptance test-driven development、ATDD）を行う atdd スキルの仕様ファイル、完了の検査、プロジェクトの設定を説明する。
+
+仕様ファイルは受け入れ基準（acceptance criterion、AC）と BC（behavior contract）を保存する。
+AC は完成したタスクが満たさなければならない条件の 1 つで、EARS（Easy Approach to Requirements Syntax）の文型で書く。
+BC は操作の事前条件と事後条件、および操作の対象となるオブジェクトの不変条件を示す。プロパティベーステスト（property-based testing、PBT）が、生成した多数の入力で BC を検査する。
+red は実装がまだ無いときにテストが失敗している状態である。
+regression test は変更の前に記録し、変更のあとも成功しなければならないテストである。コマンドと ID では `guard` と書く。
+ページはスクリプトが仕様ファイルとシートから作る HTML のページで、シートはユーザーが確認する点をエージェントが書くファイルである。
+ほかの用語の意味は[用語](terms.ja.md)にある。
 
 ## 仕様ファイル
 
@@ -135,9 +143,9 @@ atdd スキルはプロジェクトのルートにある `.atdd-kit/config.yml` 
 
 | キー | 内容 |
 |---|---|
-| `spec_language` | `en` や `ja` のような、AC と BC の文の言語。任意のスキルは、PRD、Design Doc、ADR にも同じ設定を使う。 |
+| `spec_language` | `en` や `ja` のような、AC と BC の文の言語。任意のスキルは、PRD（product requirements document）、Design Doc、ADR（architecture decision record）にも同じ設定を使う。 |
 | `spec_dir` | 仕様ファイルのフォルダ。既定値は `specs` である。 |
-| `e2e_skill` | GUI を通す E2E Test を書くために atdd スキルが呼び出すスキルの名前。 |
+| `e2e_skill` | GUI を通す E2E Test（end-to-end test）を書くために atdd スキルが呼び出すスキルの名前。 |
 | `gui_test: none` | GUI を通してテストする方法をプロジェクトが用意しないと答えたときに保存する。 |
 | `test_runner: none` | プロジェクトがテストランナーを追加しないと答えたときに保存する。 |
 | `pbt_library: none` | プロジェクトが PBT ライブラリを追加しないと答えたときに保存する。 |

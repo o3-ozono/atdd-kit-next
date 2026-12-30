@@ -6,11 +6,12 @@ This file belongs to the [methodology](README.md).
 
 Tried on 2026-12-25 with Claude Code 2.1.358 and the Sonnet model, without a person in the session (`claude -p`), with the plugin loaded from its folder.
 Each task was one small change to a sample project without a GUI.
+In a complete check, the script of the skill found every completion condition met. [Terms](terms.md) gives the meaning of the terms, such as guard, page, and sheet.
 
 | Case | Runs | Result |
 |---|---|---|
-| New feature in a command-line program (Node.js, the built-in test runner), with settings | 3 | Each run wrote the spec file with 3 to 5 ACs and one BC, recorded red for each before implementing, and ended with a complete check. The report listed each AC, the BC that was checked with examples instead of PBT, and the assumptions. |
-| Bug fix (Python, unittest), with the spec language set to Japanese | 1 | One AC from the steps to reproduce, written in Japanese with the EARS keywords in English. `record.sh` refused the first test file because it did not hold the ID. The agent added the ID, recorded red with the reported symptom, and fixed the bug. |
+| New feature in a command-line program (Node.js, the built-in test runner), with settings | 3 | Each run wrote the spec file with 3 to 5 acceptance criteria (ACs) and one behavior contract (BC), recorded for each that its test fails before implementing (red), and ended with a complete check. The report listed each AC, the BC that was checked with examples instead of property-based testing (PBT), and the assumptions. |
+| Bug fix (Python, unittest), with the spec language set to Japanese | 1 | One AC from the steps to reproduce, written in Japanese with the keywords of EARS (Easy Approach to Requirements Syntax) in English. `record.sh`, the script that records the test runs, refused the first test file because it did not hold the ID. The agent added the ID, recorded red with the reported symptom, and fixed the bug. |
 | Behavior-preserving change (Python) | 1 | The agent added tests for behavior that the existing tests did not guard, recorded the guard before the change, and ended with a complete check. It wrote no spec file. |
 | New feature without a settings file | 1 | The agent asked the one-time questions about the spec language and a PBT library, together with one point that it could not decide, and stopped. After the answers it saved them to the settings file and finished. |
 
@@ -25,7 +26,7 @@ Tried on 2026-12-26 in the same way, after the guard for a bug fix was added. Th
 
 Neither run wrote the ACs to the user before the spec file.
 
-Tried on 2026-12-27 in the same way, after the page and the reader were added. The settings gave `spec_page: local` and a command as the writing check, unless the row says otherwise.
+Tried on 2026-12-27 in the same way, after the page and the reader, a subagent that checks what the sentences of the ACs mean, were added. The settings gave `spec_page: local` and a command as the writing check, unless the row says otherwise.
 
 | Case | Runs | Result |
 |---|---|---|
@@ -43,7 +44,7 @@ The task ended with a complete check. Its spec file is `specs/completion-check/s
 The second task added the guard for a bug fix to the same spec file, and also ended with a complete check.
 The third task, on 2026-12-27, added the page. Its spec file is `specs/spec-page/spec.md`.
 The fourth task, on the same day, turned the page into a figure of the ACs and the BCs, on the same spec file. It ended with a complete check.
-As part of that task, one run of the skill on the Python sample wrote both range lines for its BC, with two ACs inside the range and two outside. The agent that changed the skill read the lines, and each AC was in the right place.
+As part of that task, one run of the skill on the Python sample wrote the two lines that name the ACs inside and outside the range of its BC, with two ACs inside the range and two outside. The agent that changed the skill read the lines, and each AC was in the right place.
 The fifth task, on the same day, limited the page to one purpose: comparing the ACs and the BCs with the request before the implementation. The page lost the states of the check, and the skill no longer updates it after the check.
 The sixth task, on 2026-12-28, added `record.sh held` and the state held for an AC whose text changed and whose test passes before the implementation.
 The seventh task, on the same day, let an ID carry the number of its issue in front. Its own ACs have no number, because they were recorded before the scripts could read one.
@@ -62,4 +63,4 @@ In the same runs, the agent still wrote the spec file before it wrote the ACs to
 Tried on 2026-12-28 for the rule that asked for the ACs as text in the reply before the spec file. The step was worded in 10 ways, and the skill ran 36 times with `claude -p`. In no run did a text with the ACs come before the tool call that wrote the spec file. The rule and its form were removed from the skill.
 In a project that builds no page, the agent now gives the path of the spec file before the first test. The instruction names the next output, as the one for the place of the page does. Before the change, the run of `tests/skill-spec-place.sh` wrote the spec file and the tests in one command and gave the path only in the report. After it, the run gave the path in a line between the command that wrote the spec file and the command that wrote the first test.
 
-These points were not tried: a project with a GUI, a call to a skill for E2E Tests, an AC that no test can verify, a change to a test after red, and whether the points that the agent chooses for the page are the ones that a user needs to check.
+These points were not tried: a project with a GUI, a call to a skill for E2E (end-to-end) Tests, an AC that no test can verify, a change to a test after red, and whether the points that the agent chooses for the page are the ones that a user needs to check.
