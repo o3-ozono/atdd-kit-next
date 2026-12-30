@@ -8,22 +8,28 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
 . "$root/tests/helpers/lines.sh"
 
-# The shortest flow.
+# The shortest flow. Each refused call gets a wait of its own, which read_flow
+# starts: the hook gives way after two rounds of refusals, and in a slow run the
+# refusals of one wait would fall into more rounds.
 read_flow s1
 call s1 Bash "git status"
 assert_refused "AC-87-12: a Bash call that does not read the flow"
 assert_contains "AC-87-12: the reason of the refusal" "$(reason)" "$short_line"
+read_flow s1
 call s1 Skill "atdd-kit:atdd"
 assert_refused "AC-87-12: a Skill call"
 assert_contains "AC-87-12: the reason for the Skill call" "$(reason)" "$short_line"
+read_flow s1
 call s1 Write "$PWD/README.md"
 assert_refused "AC-87-12: a Write call"
 assert_contains "AC-87-12: the reason for the Write call" "$(reason)" "$short_line"
+read_flow s1
 call s1 Edit "$PWD/README.md"
 assert_refused "AC-87-12: an Edit call"
 assert_contains "AC-87-12: the reason for the Edit call" "$(reason)" "$short_line"
 
 # AC-87-13: the calls that read the flow.
+read_flow s1
 call s1 Bash 'bash "/plugin/skills/flow/scripts/steps.sh"'
 assert_run "AC-87-13: a Bash call of steps.sh"
 call s1 Bash 'bash "/plugin/skills/setup/scripts/flow.sh" show; echo "exit $?"'
