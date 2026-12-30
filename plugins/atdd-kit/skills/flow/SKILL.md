@@ -3,6 +3,21 @@ name: flow
 description: Takes one request through the flow of the project in one go, from the first questions about its open points to the last step that the project gave to the agent. Splits a request that does not fit in one task into tasks and takes them in order. Takes up a request that an earlier run left unfinished, without repeating the steps that are done. The steps are an issue, the skills before the atdd skill, the atdd skill, the skills after it, the commit, the pull request, the merge, and the release. Only the user starts this skill, with /atdd-kit:flow and a request.
 disable-model-invocation: true
 argument-hint: "[request]"
+hooks:
+  PostToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/scripts/lines.sh" read'
+  MessageDisplay:
+    - hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/scripts/lines.sh" text'
+  PreToolUse:
+    - matcher: "Bash|Skill|Write|Edit"
+      hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/flow/scripts/lines.sh" tool'
 ---
 
 # Take a request through the flow
@@ -19,7 +34,7 @@ A merge that the project left to a person is not what the user intended, and nei
 
 ## Rules
 
-1. Take the steps that `flow.sh show` prints, in that order. Add no step, skip none, and take none after the last one. The only step that you do not take is one that an earlier run did, see [Work of an earlier run](#work-of-an-earlier-run). A request that does not fit in one task goes through the steps after `interview` once for each of its tasks, see [A split request](#a-split-request).
+1. Take the steps that `steps.sh` prints, in that order. Add no step, skip none, and take none after the last one. The only step that you do not take is one that an earlier run did, see [Work of an earlier run](#work-of-an-earlier-run). A request that does not fit in one task goes through the steps after `interview` once for each of its tasks, see [A split request](#a-split-request).
 2. Take no step while the flow is not decided. A project that never decided how far you go gets no commit, no pull request, and no merge from you.
 3. Do not stop before the last step to ask for approval. Stop early only in the cases of [When to stop early](#when-to-stop-early).
 4. Read how to do a step from the rules of the project: `CLAUDE.md`, `AGENTS.md`, and `CONTRIBUTING.md`, where they exist. They give the name of a branch, the format of a commit message, and the way to open a pull request, to merge, and to release. Read how far to go from the flow alone.
@@ -28,10 +43,10 @@ A merge that the project left to a person is not what the user intended, and nei
 
 ## Read the flow
 
-Run the script of the setup skill from the root folder of the project.
+Run this script from the root folder of the project.
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/../setup/scripts/flow.sh" show
+bash "${CLAUDE_SKILL_DIR}/scripts/steps.sh"
 ```
 
 | Result | Do this |
@@ -39,16 +54,17 @@ bash "${CLAUDE_SKILL_DIR}/../setup/scripts/flow.sh" show
 | The script prints the steps and exits with the code 0 | The flow is decided. Go to [Check the flow](#check-the-flow). |
 | The script exits with the code 1 | The flow is not decided. Do the work of no step and change no file. Call the skill `atdd-kit:setup` with the Skill tool and follow it. It decides the flow with the user and saves it. |
 
-When the setup skill has saved the flow, in this turn or in a later one, run `flow.sh show` again and go on with the same request.
+When the setup skill has saved the flow, in this turn or in a later one, run `steps.sh` again and go on with the same request.
 Do not ask the user to give the request again.
 
 ## Check the flow
 
 Check the whole flow before the first step, so that you do not start work that the flow cannot finish.
 
-1. For each step `skill <name>`, look through the skills of the session for one of exactly that name. A skill of a plugin has the name `<plugin>:<skill>`.
+1. For each step `skill <name>`, look through the skills of the session for one of exactly that name. A skill of a plugin has the name `<plugin>:<skill>`. This needs no tool call.
 2. When the session offers no skill of that name, stop at that step. Do the work of no step and change no file. Tell the user the name, and that `/atdd-kit:setup` changes the flow.
-3. Read the rules of the project.
+3. Otherwise write the line of `interview` to the user now, before any other tool call. [Take the steps](#take-the-steps) gives its form. The plugin refuses every call of Bash, Skill, Write, and Edit that comes after the flow is read and before that line, because a run that goes on without the line tends to write no line at all.
+4. Read the rules of the project. This and the work of the other steps come after the line.
 
 ## Take the steps
 
