@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-atdd-kit-next distributes plugins for acceptance test-driven development (ATDD) with Claude Code. It holds two plugins now. `atdd-kit` takes one coding task from writing the acceptance criteria (ACs) to the completion check. `atdd-kit-upstream` is an optional plugin to use before `atdd-kit`. Its skills write a PRD (a document of the requirements), a Design Doc (a document of the design), and ADRs (records of architecture decisions).
+atdd-kit-next distributes plugins for acceptance test-driven development (ATDD) with Claude Code. It holds two plugins now. `atdd-kit` takes one coding task from writing the acceptance criteria (ACs) to the completion check. It also holds the flow skill, which takes a request on to the commit or the merge. `atdd-kit-upstream` is an optional plugin to use before `atdd-kit`. Its skills write a PRD (a document of the requirements), a Design Doc (a document of the design), and ADRs (records of architecture decisions).
 
 A coding agent that writes tests after it has seen the implementation tends to write tests that only confirm what the code already does. So `atdd-kit` has the agent write the tests before the implementation, and a script decides completion.
 
@@ -56,6 +56,38 @@ Call the atdd skill with a request in a Claude Code session.
 The skill takes the task through the steps in "What it does". It saves the ACs and the BCs in the spec file `specs/<feature>/spec.md`. Before it writes the first test, it tells you where to read them: the place of the page, or the path of the spec file in a project that builds no page. After the completion check it reports the result for each AC.
 
 The skill asks about a point that is fixed for the project, such as the language of the ACs, when it first needs the answer. It saves the answer in `.atdd-kit/config.yml` and does not ask again.
+
+## Take a request through the flow
+
+`atdd-kit` also holds the flow skill, which takes one request to the last step of the flow of the project. The flow is the list of steps that a request goes through. It starts with questions about the open points of the request and ends with the step that the project chose: the commit, the pull request, the merge, or the release.
+
+```text
+/atdd-kit:flow Reduce the price by 10 percent when the total is 10000 yen or more
+```
+
+| Skill | What it does |
+|---|---|
+| `/atdd-kit:flow <request>` | Takes the request through the steps of the flow and calls the atdd skill on the way. At the start of each step, it tells you in one line which step it is in and which step comes next. It starts only when you type this command. |
+| `/atdd-kit:setup [change]` | Decides the flow of the project with you. Use it also to change a flow that is decided. |
+
+Four settings in `.atdd-kit/config.yml` hold the flow. When you start the flow skill in a project whose flow is not decided, the setup skill proposes one value for each of the four settings, from the skills of the session and the rules of the project, and asks one time whether to start with them.
+
+| Setting | What it decides |
+|---|---|
+| `flow_before` | The skills to call before the atdd skill |
+| `flow_after` | The skills to call after the atdd skill |
+| `flow_issue` | Whether to create an issue for a request that names none |
+| `flow_until` | The last step that the agent takes: `commit`, `pr`, `merge`, or `release` |
+
+The flow skill goes on to the last step without asking you for approval, and takes no step after it. It reads the format of a commit message and the way to merge from the rules of the project, such as `CLAUDE.md`. In these cases it stops before the last step and reports the step at which it stopped and the reason.
+
+- The request does not fit in one task.
+- The session does not offer a skill that `flow_before` or `flow_after` names.
+- The rules of the project say that a person takes a step of the flow, such as "a person merges".
+- Claude Code refused the command that merges.
+- The rules of the project do not describe how to release.
+
+Splitting a request that does not fit in one task, and resuming a flow that was interrupted, are not built yet.
 
 ## atdd-kit-upstream
 
