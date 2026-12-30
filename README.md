@@ -10,7 +10,7 @@ The repository distributes two plugins.
 
 | Plugin | Content |
 |---|---|
-| `atdd-kit` | The atdd skill takes one coding task from writing the conditions of completion to the completion check. The plugin also holds the flow skill, which takes a request on to the commit or the merge. |
+| `atdd-kit` | Holds one skill, the atdd skill. It takes a coding request from writing the conditions of completion to the completion check, and goes on to the commit or the merge as the settings of the project say. |
 | `atdd-kit-upstream` | An optional plugin to use before `atdd-kit`. Its skills write documents of the requirements and the design. |
 
 ## What it does
@@ -73,56 +73,62 @@ Call the atdd skill with a request in a Claude Code session.
 /atdd-kit:atdd Reduce the price by 10 percent when the total is 10000 yen or more
 ```
 
-The skill takes the task through the steps in "What it does". It saves the ACs and the BCs in the spec file `specs/<feature>/spec.md`. Before it writes the first test, it tells you where to read them: the place of the page, or the path of the spec file in a project that builds no page. After the completion check it reports the result for each AC.
+In a project that has not used it before, the skill first asks one time how far to take a request, see "Take a request through the flow". Then it takes the task through the steps in "What it does". It saves the ACs and the BCs in the spec file `specs/<feature>/spec.md`. Before it writes the first test, it tells you where to read them: the place of the page, or the path of the spec file in a project that builds no page. After the completion check it reports the result for each AC.
 
 The skill asks about a point that is fixed for the project, such as the language of the ACs, when it first needs the answer. It saves the answer in `.atdd-kit/config.yml` and does not ask again.
 
 ## Take a request through the flow
 
-`atdd-kit` also holds the flow skill, which takes one request to the last step of the flow of the project. The flow is the list of steps that a request goes through. It starts with the flow skill asking about the open points of the request, and ends with the step that the project chose: the commit, the pull request (PR), the merge, or the release.
+The atdd skill takes one request to the last step of the flow of the project. The flow is the list of steps that a request goes through. It starts with a step in which the skill asks about the open points of the request, and ends with the step that the project chose: the report, the commit, the pull request (PR), the merge, or the release. The order of the steps is fixed, and the four steps of "What it does" are one step with the name `atdd`.
 
 ```text
-/atdd-kit:flow Reduce the price by 10 percent when the total is 10000 yen or more
+open points → issue → skills of flow_before → atdd → skills of flow_after → commit → PR → merge → release
 ```
 
-| Skill | What it does |
-|---|---|
-| `/atdd-kit:flow <request>` | Takes the request through the steps of the flow and calls the atdd skill on the way. At the start of each step, it tells you in one line which step it is in and which step comes next. It starts only when you type this command. |
-| `/atdd-kit:setup [change]` | Decides the flow of the project with you. Use it also to change a flow that is decided. |
-
-Four settings in `.atdd-kit/config.yml` hold the flow. When you start the flow skill in a project whose flow is not decided, the setup skill proposes one value for each of the four settings, from the skills of the session and the rules of the project, and asks one time whether to start with them.
+Four settings in `.atdd-kit/config.yml` decide which of these steps the skill takes. At the start of each step, it tells you in one line which step it is in and which step comes next.
 
 | Setting | What it decides |
 |---|---|
-| `flow_before` | The skills to call before the atdd skill |
-| `flow_after` | The skills to call after the atdd skill |
+| `flow_before` | The skills to call before the step `atdd` |
+| `flow_after` | The skills to call after the step `atdd` |
 | `flow_issue` | Whether to create an issue for a request that names none |
-| `flow_until` | The last step that the agent takes: `commit`, `pr`, `merge`, or `release` |
+| `flow_until` | The last step that the agent takes: `report`, `commit`, `pr`, `merge`, or `release`. With `report`, the agent changes the files and ends with the report, without a commit |
 
-The flow skill goes on to the last step without asking you for approval, and takes no step after it. It reads the format of a commit message and the way to merge from the rules of the project, such as `CLAUDE.md`. In these cases it stops before the last step and reports the step at which it stopped and the reason.
+When you give the first request in a project whose flow is not decided, the skill proposes one value for each of the four settings, from the skills of the session and the rules of the project, and asks one time whether to start with them. Write in your answer what you want to change. The skill saves the answer and goes on with the request that you gave. It asks nothing about the flow for later requests. To see or change a flow that is decided, call the atdd skill too.
+
+```text
+/atdd-kit:atdd Show me the flow
+/atdd-kit:atdd Change the flow to end with the PR
+```
+
+The skill goes on to the last step without asking you for approval, and takes no step after it. For a request that changes what code does, Claude can start the atdd skill although you did not type the command, and it then also goes on to the step in `flow_until`. In a project where a person merges, set `flow_until` to `report`, `commit`, or `pr`.
+
+The skill reads the format of a commit message and the way to merge from the rules of the project, such as `CLAUDE.md`. In these cases it stops before the last step. It reports the step at which it stopped, the reason, and what you do before it can go on.
 
 - The session does not offer a skill that `flow_before` or `flow_after` names.
 - The rules of the project say that a person takes a step of the flow, such as "a person merges".
 - Claude Code refused the command that merges.
 - The rules of the project do not describe how to release.
-- The atdd skill reported that the task is not complete.
-- A command of a step failed, and the flow skill cannot repair it.
+- The completion check still says that the task is not complete, and the skill cannot repair it.
+- A command of a step failed, and the skill cannot repair it.
 
-A request that holds two or more changes that do not depend on each other does not fit in one task, so the flow skill splits it into tasks and takes them one at a time, in order. It writes the tasks as a list to `tasks.md` under `docs/issues/` and checks the item of a task each time it commits that task. It calls the atdd skill, commits, and opens a pull request for each task. The setting `flow_until` decides how far one run goes.
+A request that holds two or more changes that do not depend on each other does not fit in one task, so the skill splits it into tasks and takes them one at a time, in order. It writes the tasks as a list to `docs/issues/<number of the issue>/tasks.md`, with a short name in place of the number for a request without an issue, and checks the item of a task each time it finishes that task. Each task gets its own ACs and tests, its own commit, and its own pull request. The setting `flow_until` decides how far one run goes.
 
 | `flow_until` | How far one run goes |
 |---|---|
-| `commit`, `pr` | Takes one task to that step and ends. The report names the tasks that are left. |
+| `report`, `commit`, `pr` | Takes one task to that step and ends. The report names the tasks that are left. |
 | `merge` | Merges every task, one after the other. |
 | `release` | Merges every task, one after the other, and releases one time at the end. |
 
-When a run ends with tasks left, or stops at a step, start the flow skill again and it goes on from there. The report of such a run ends with the command to type.
+When a run ends with tasks left, or stops at a step, start the atdd skill again and it goes on from there. The report of such a run ends with the command to type.
 
 ```text
-To go on: /atdd-kit:flow #12
+To go on: /atdd-kit:atdd #12
 ```
 
-`#12` is the number of the issue. For a request without an issue, the path of the task list or the words of the request stand there. In each run, the flow skill looks at the branch, the commit, the pull request, and the merge of the request, and at the task list, to see which steps an earlier run did. It does not repeat them: it writes a line that ends with `Done in an earlier run.` for each of them, and goes on from the first step that is not done. For a split request, it starts the next task only after the one before it is merged. When `flow_until` is `commit` or `pr`, a person therefore merges the task first and then types the command in the last line of the report. The task list also holds the words of the request, so a later run can take the tasks that are left without the earlier conversation.
+`#12` is the number of the issue. For a request without an issue, the path of the task list or the words of the request stand there. In each run, the skill looks at the branch, the commit, the pull request, and the merge of the request, and at the task list, to see which steps an earlier run did. It does not repeat them: it writes a line that ends with `Done in an earlier run.` in its reply for each of them, and goes on from the first step that is not done.
+
+For a split request with `flow_until` set to `commit` or `pr`, the skill starts the next task only after the commit of the one before it is in the default branch. A person merges the work branch or the pull request first and then types the command in the last line of the report. With `report`, the skill takes the first task whose item is not checked, whether or not the earlier change is committed. The task list also holds the words of the request, so a later run can take the tasks that are left without the earlier conversation.
 
 ## atdd-kit-upstream
 

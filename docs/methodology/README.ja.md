@@ -4,6 +4,7 @@
 
 このフォルダのドキュメントは、このリポジトリのスキルがどう動作するかと、それぞれの決まりがどこに由来するかを定める。
 中心は atdd スキルで、1 つのタスクに対して受け入れテスト駆動開発（acceptance test-driven development、ATDD）を行う。受け入れ基準（acceptance criterion、AC）とそのテストを実装より先に書く。
+atdd スキルはユーザーの依頼を、コミットやマージのようにプロジェクトが決めた最後の手順まで進めることもする。その決まりは [Flow](../optional-skills/flow.md) にある。
 その周りのスキル（要求、設計、UI と状態、アプリの実行、レビュー）は任意である。
 それらは [optional-skills](../optional-skills/README.md) のドキュメントが定める。
 

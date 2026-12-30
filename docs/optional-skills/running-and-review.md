@@ -14,13 +14,14 @@ Claude Code bundles skills for both.
 
 Rules:
 
-- The atdd skill, which implements a task and ends with a report of the test results, calls none of these skills. After the report, the user runs `/verify` and `/code-review`.
+- The atdd skill, which implements a task and reports the test results, calls none of these skills on its own. After the report, the user runs `/verify` and `/code-review`.
+- To run a review before the commit, a project names a skill that Claude can call in the setting `flow_after`, see [Flow settings](flow.md#flow-settings).
 - Use `/verify` for what tests verify poorly: whether the result is what was asked for, and defects that appear only in the real environment. An acceptance criterion (AC) with an E2E (end-to-end) Test is already checked against the running app.
 - When running the app exposes a hole in the ACs, add the AC in a new task.
 - Record the launch steps once for each project with `/run-skill-generator`.
 - Put the review rules of a project in its root `REVIEW.md`. This project ships none.
 - Do not leave to the review the two checks that the atdd skill makes: that no test was rewritten after its failure before the implementation (red) was recorded, and that the test of every AC passed.
-- This project has no tiers of human verification, no checklist in the pull request, and no steps for pull requests or merging.
+- This project has no tiers of human verification and no checklist in the pull request. How to open and to merge a pull request comes from the rules of each project.
 
 Why: Claude cannot run the bundled `/verify` on its own, so a step in the atdd skill that calls it would not work.
 The pre-commit instruction of Claude Code applies to a skill named `verify` at the enterprise, personal, or project level, and plugin skills do not count. A plugin therefore cannot ship that check.

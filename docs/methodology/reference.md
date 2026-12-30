@@ -153,8 +153,7 @@ The settings are shared by the team, so the project commits the file.
 | `writing_check` | The name of a skill or a command that checks the text of the page. |
 
 The same file holds the four keys of the flow of the project: `flow_before`, `flow_after`, `flow_issue`, and `flow_until`.
-The setup skill saves them and the flow skill reads them, see [Flow settings](../optional-skills/flow.md#flow-settings).
-The atdd skill does not read them.
+The atdd skill saves them when it decides the flow with the user, and reads them at the start of each request. It does both only with its scripts, see [Flow settings](../optional-skills/flow.md#flow-settings).
 
 Rules:
 
