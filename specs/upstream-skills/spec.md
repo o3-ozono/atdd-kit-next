@@ -2,12 +2,12 @@
 
 The plugin `atdd-kit-upstream` holds two skills that a project can use before the atdd skill.
 The prd skill decides whether a request needs a PRD, interviews the user, and writes the PRD.
-The design skill decides whether a task needs a Design Doc or an ADR, and writes them.
+The design-doc skill decides whether a task needs a Design Doc or an ADR, and writes them.
 The rules of both skills are in `docs/optional-skills/`.
 
 ## Definitions
 
-- The prd skill is the skill `prd` of the plugin `atdd-kit-upstream`, and the design skill is the skill `design` of that plugin. A user runs them as `/atdd-kit-upstream:prd <request>` and `/atdd-kit-upstream:design <request>`.
+- The prd skill is the skill `prd` of the plugin `atdd-kit-upstream`, and the design-doc skill is the skill `design-doc` of that plugin. A user runs them as `/atdd-kit-upstream:prd <request>` and `/atdd-kit-upstream:design-doc <request>`.
 - A turn starts with a message of the user and ends with the reply of the skill. The reply is the last text that the skill writes in the turn. The first turn starts with the command that runs the skill.
 - A skill writes a file when it creates, changes, or removes a file of the project.
 - A question mark is the character `?` or the character `？`.
@@ -18,7 +18,7 @@ The rules of both skills are in `docs/optional-skills/`.
 - The three questions for a design record are: (1) Does the task create or change a module boundary, a data shape, or a connection to an outside system? (2) Does the task include a decision that is hard to reverse later? (3) Are there two or more realistic options, and does the choice change the design of other parts?
 - A request names an issue when it holds the character `#` followed by the number of the issue, such as `#12`, or a URL whose path ends with `/issues/` and that number. The number of an issue is written in the digits `0` to `9`, without a zero in front.
 - The issue folder of a request that names an issue is `docs/issues/<number>/`, where `<number>` is the number of that issue. The issue folder of a request that names no issue is `docs/issues/<name>/`, where the skill chooses `<name>`.
-- The PRD of a request is the file `prd.md` in the issue folder of the request. The task of the design skill is what the request to the skill asks for. The Design Doc of a task is the file `design-doc.md` in the issue folder of that request.
+- The PRD of a request is the file `prd.md` in the issue folder of the request. The task of the design-doc skill is what the request to the skill asks for. The Design Doc of a task is the file `design-doc.md` in the issue folder of that request.
 - The five items of a PRD are the headings `## Problem`, `## Goal`, `## Non-goals`, `## What must not happen`, and `## Open points`. The five items of a Design Doc are the headings `## Background`, `## Goals and non-goals`, `## Design`, `## Alternatives`, and `## Open points`. The four items of an ADR are the headings `## Status`, `## Context`, `## Decision`, and `## Consequences`. These headings stay in English in every language.
 - The status of an ADR is one of the words `Proposed`, `Accepted`, and `Superseded`, in English in every language.
 - An ADR is a Markdown file whose name is a number, a hyphen, and a short title, such as `0002-round-half-up.md`. When exactly one folder of the project holds ADRs, the ADR folder is that folder. When no folder of the project holds an ADR, the ADR folder is `docs/adr/`.
@@ -27,7 +27,7 @@ The rules of both skills are in `docs/optional-skills/`.
 ## Acceptance criteria
 
 ### AC-43-1
-The marketplace definition `.claude-plugin/marketplace.json` SHALL list the plugin `atdd-kit-upstream` with the source `./plugins/atdd-kit-upstream`, and the folder `plugins/atdd-kit-upstream/skills/` SHALL hold the skill folders `prd` and `design`, each with a file `SKILL.md` whose frontmatter gives the name of its folder.
+The marketplace definition `.claude-plugin/marketplace.json` SHALL list the plugin `atdd-kit-upstream` with the source `./plugins/atdd-kit-upstream`, and the folder `plugins/atdd-kit-upstream/skills/` SHALL hold exactly two folders, `prd` and `design-doc`, each with a file `SKILL.md` whose frontmatter gives the name of its folder.
 
 Layer: Unit Test
 
@@ -67,47 +67,47 @@ IF the user gives a vague answer to a question of the interview and a vague answ
 Layer: E2E Test (claude -p)
 
 ### AC-43-9
-IF the answer to all three questions for a design record is no, THEN the design skill SHALL write no file and SHALL end the turn with a reply that holds the words `No design record`.
+IF the answer to all three questions for a design record is no, THEN the design-doc skill SHALL write no file and SHALL end the turn with a reply that holds the words `No design record`.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-10
-WHEN the answer to question 1 for a design record is yes and the answer to question 2 is no, the design skill SHALL write the Design Doc of the task and SHALL write no ADR.
+WHEN the answer to question 1 for a design record is yes and the answer to question 2 is no, the design-doc skill SHALL write the Design Doc of the task and SHALL write no ADR.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-11
-WHEN the design skill writes a Design Doc, the Design Doc SHALL hold the five items of a Design Doc as its only level-2 headings, in the order Background, Goals and non-goals, Design, Alternatives, Open points, and SHALL say, in the lines before the heading `## Background`, that the file is a working file to delete in the commit that completes the task.
+WHEN the design-doc skill writes a Design Doc, the Design Doc SHALL hold the five items of a Design Doc as its only level-2 headings, in the order Background, Goals and non-goals, Design, Alternatives, Open points, and SHALL say, in the lines before the heading `## Background`, that the file is a working file to delete in the commit that completes the task.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-12
-WHEN the answer to question 2 for a design record is yes, the design skill SHALL write the Design Doc of the task and one ADR for each decision that is hard to reverse, and the Design Doc SHALL give the file name of each of those ADRs.
+WHEN the answer to question 2 for a design record is yes, the design-doc skill SHALL write the Design Doc of the task and one ADR for each decision that is hard to reverse, and the Design Doc SHALL give the file name of each of those ADRs.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-13
-WHEN the answer to question 3 for a design record is yes, the answers to questions 1 and 2 are no, and the task holds one decision, the design skill SHALL write one ADR and no Design Doc.
+WHEN the answer to question 3 for a design record is yes, the answers to questions 1 and 2 are no, and the task holds one decision, the design-doc skill SHALL write one ADR and no Design Doc.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-14
-WHEN the design skill writes an ADR, the ADR SHALL hold one level-1 heading with the title of the decision and the four items of an ADR as its only level-2 headings, in the order Status, Context, Decision, Consequences.
+WHEN the design-doc skill writes an ADR, the ADR SHALL hold one level-1 heading with the title of the decision and the four items of an ADR as its only level-2 headings, in the order Status, Context, Decision, Consequences.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-15
-IF the decision of a new ADR replaces the decision of an existing ADR, so that the existing decision no longer holds, THEN the design skill SHALL change the item Status of the existing ADR so that it holds the word `Superseded` and the file name of the new ADR, and SHALL change nothing else in the existing ADR.
+IF the decision of a new ADR replaces the decision of an existing ADR, so that the existing decision no longer holds, THEN the design-doc skill SHALL change the item Status of the existing ADR so that it holds the word `Superseded` and the file name of the new ADR, and SHALL change nothing else in the existing ADR.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-16
-WHEN the design skill writes a Design Doc or an ADR, the skill SHALL write the sentences under the headings in the language that `spec_language` gives.
+WHEN the design-doc skill writes a Design Doc or an ADR, the skill SHALL write the sentences under the headings in the language that `spec_language` gives.
 
 Layer: E2E Test (claude -p)
 
 ### AC-43-17
-WHEN the design skill has written a Design Doc or an ADR in the first turn and the request says that nothing else is open, the skill SHALL end the turn with a reply that gives the path of each file it wrote and holds no question mark.
+WHEN the design-doc skill has written a Design Doc or an ADR in the first turn and the request says that nothing else is open, the skill SHALL end the turn with a reply that gives the path of each file it wrote and holds no question mark.
 
 Layer: E2E Test (claude -p)
 
@@ -117,7 +117,7 @@ The prd skill SHALL write no file other than the PRD of the request.
 Layer: E2E Test (claude -p)
 
 ### AC-43-19
-The design skill SHALL write no file other than the Design Doc of the task and the ADRs in the ADR folder.
+The design-doc skill SHALL write no file other than the Design Doc of the task and the ADRs in the ADR folder.
 
 Layer: E2E Test (claude -p)
 
@@ -132,12 +132,12 @@ WHEN the prd skill writes a PRD for a request that names no issue, the prd skill
 Layer: E2E Test (claude -p)
 
 ### AC-76-3
-WHEN the design skill writes a Design Doc for a request that names an issue, the design skill SHALL write the Design Doc to the file `docs/issues/<number>/design-doc.md`, where `<number>` is the number of that issue.
+WHEN the design-doc skill writes a Design Doc for a request that names an issue, the design-doc skill SHALL write the Design Doc to the file `docs/issues/<number>/design-doc.md`, where `<number>` is the number of that issue.
 
 Layer: E2E Test (claude -p)
 
 ### AC-76-4
-WHEN the design skill writes a Design Doc for a request that names no issue, the design skill SHALL write the Design Doc to a file `docs/issues/<name>/design-doc.md`, where `<name>` starts with a letter from `a` to `z` and holds only the letters `a` to `z`, the digits `0` to `9`, and hyphens.
+WHEN the design-doc skill writes a Design Doc for a request that names no issue, the design-doc skill SHALL write the Design Doc to a file `docs/issues/<name>/design-doc.md`, where `<name>` starts with a letter from `a` to `z` and holds only the letters `a` to `z`, the digits `0` to `9`, and hyphens.
 
 Layer: E2E Test (claude -p)
 

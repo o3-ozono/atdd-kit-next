@@ -66,7 +66,7 @@ Run `flow.sh show`.
 
    | Key | The value to propose |
    |---|---|
-   | `flow_before` | The skills of the session that write a document before the implementation, in the order requirements, screens, design. `atdd-kit-upstream:prd, atdd-kit-upstream:design` is such a value in a session that offers those two skills. `none` when the session offers no such skill. |
+   | `flow_before` | The skills of the session that write a document before the implementation, in the order requirements, screens, design. `atdd-kit-upstream:prd, atdd-kit-upstream:design-doc` is such a value in a session that offers those two skills. `none` when the session offers no such skill. |
    | `flow_after` | The skills that the rules of the project tell you to run after the implementation, such as a review. Otherwise `none`. |
    | `flow_issue` | `create` when the rules of the project say that work starts from an issue. Otherwise `none`. |
    | `flow_until` | The last step that the rules of the project let an agent take. When the rules leave a step to a person, propose a step before it. When the rules do not say, propose `pr`, or `commit` in a project without a Git remote. |

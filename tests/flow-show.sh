@@ -18,12 +18,12 @@ shown() {
 # AC-79-1: every kind of step.
 new_project full
 settings 'spec_language: en' \
-  'flow_before: atdd-kit-upstream:prd, atdd-kit-upstream:design' \
+  'flow_before: atdd-kit-upstream:prd, atdd-kit-upstream:design-doc' \
   'flow_after: review-code' 'flow_issue: create' 'flow_until: release' 'spec_page: none'
 shown "AC-79-1: every kind of step" "1. interview
 2. issue
 3. skill atdd-kit-upstream:prd
-4. skill atdd-kit-upstream:design
+4. skill atdd-kit-upstream:design-doc
 5. atdd
 6. skill review-code
 7. commit

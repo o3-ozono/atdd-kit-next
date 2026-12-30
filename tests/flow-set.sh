@@ -60,11 +60,11 @@ flow_until: pr" "saved flow_issue: create" flow_issue create
 new_project names
 settings 'spec_language: en'
 saved "names with spaces around them" "spec_language: en
-flow_before: atdd-kit-upstream:prd, mock, atdd-kit-upstream:design" \
-  "saved flow_before: atdd-kit-upstream:prd, mock, atdd-kit-upstream:design" \
-  flow_before ' atdd-kit-upstream:prd ,mock,   atdd-kit-upstream:design '
+flow_before: atdd-kit-upstream:prd, mock, atdd-kit-upstream:design-doc" \
+  "saved flow_before: atdd-kit-upstream:prd, mock, atdd-kit-upstream:design-doc" \
+  flow_before ' atdd-kit-upstream:prd ,mock,   atdd-kit-upstream:design-doc '
 saved "one name with spaces around it" "spec_language: en
-flow_before: atdd-kit-upstream:prd, mock, atdd-kit-upstream:design
+flow_before: atdd-kit-upstream:prd, mock, atdd-kit-upstream:design-doc
 flow_after: review_code-2" "saved flow_after: review_code-2" flow_after '  review_code-2 '
 
 # refused <label> <argument of set>...: the settings file stays as it is.

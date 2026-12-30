@@ -43,7 +43,7 @@ assert_refused "AC-87-12: a Bash call after the calls that read the flow"
 # A flow whose second step calls a skill, with every kind of step.
 read_flow s2 '1. interview
 2. skill atdd-kit-upstream:prd
-3. skill atdd-kit-upstream:design
+3. skill atdd-kit-upstream:design-doc
 4. atdd
 5. skill review-code
 6. commit

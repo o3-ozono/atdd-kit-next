@@ -40,7 +40,7 @@ examined() {
 new_project steps
 mkdir -p docs
 printf 'A file of the project.\n' > docs/notes.md
-for before in none prd 'prd,mock,atdd-kit-upstream:design'; do
+for before in none prd 'prd,mock,atdd-kit-upstream:design-doc'; do
   for after in none review 'review,audit'; do
     for issue in create none; do
       for until in commit pr merge release; do

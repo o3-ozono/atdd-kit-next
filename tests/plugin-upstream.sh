@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # AC-43-1 of specs/upstream-skills/spec.md: the marketplace definition lists the
-# plugin atdd-kit-upstream, and the plugin holds the skills prd and design.
+# plugin atdd-kit-upstream, and the plugin holds the skills prd and design-doc
+# and no other skill.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -33,8 +34,12 @@ check(len(entries) == 1, f"AC-43-1: marketplace.json lists atdd-kit-upstream {le
 source = entries[0].get("source") if entries else None
 check(source == "./plugins/atdd-kit-upstream", f"AC-43-1: the source of atdd-kit-upstream is {source!r}")
 
-for skill in ("prd", "design"):
-    path = os.path.join("plugins", "atdd-kit-upstream", "skills", skill, "SKILL.md")
+skills = os.path.join("plugins", "atdd-kit-upstream", "skills")
+folders = sorted(d for d in os.listdir(skills) if os.path.isdir(os.path.join(skills, d))) if os.path.isdir(skills) else []
+check(folders == ["design-doc", "prd"], f"AC-43-1: the folders in {skills} are {folders}")
+
+for skill in ("prd", "design-doc"):
+    path = os.path.join(skills, skill, "SKILL.md")
     if not os.path.isfile(path):
         check(False, f"AC-43-1: {path} is missing")
         continue
