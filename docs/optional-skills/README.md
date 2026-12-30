@@ -5,7 +5,7 @@ The documents in [methodology](../methodology/README.md) define the atdd skill, 
 
 The atdd skill works without any of these skills.
 A project uses each one, replaces it with its own practice, or leaves it out.
-The [flow](flow.md) of a project says which of them run, and how far the agent goes after the atdd skill.
+The [flow](flow.md) of a project says which of them run, and how far the atdd skill goes after the implementation.
 
 ## Contents
 
@@ -32,12 +32,13 @@ The [flow](flow.md) of a project says which of them run, and how far the agent g
   - [Mock](ui-and-state.md#mock)
   - [Open point: how much operation knowledge to keep](ui-and-state.md#open-point-how-much-operation-knowledge-to-keep)
 - [Running the app and review](running-and-review.md): what the user runs after the report.
-- [Flow](flow.md): the steps from a request to the merge or the release, the settings that hold them, the setup skill, and the flow skill.
+- [Flow](flow.md): the steps from a request to the report, the merge, or the release, the settings that hold them, and how the atdd skill takes them.
   - [What the flow is](flow.md#what-the-flow-is)
   - [Flow settings](flow.md#flow-settings)
   - [Deciding the flow](flow.md#deciding-the-flow)
   - [Taking a request through the flow](flow.md#taking-a-request-through-the-flow)
   - [Taking a request that does not fit in one task](flow.md#taking-a-request-that-does-not-fit-in-one-task)
+  - [Taking up a request that an earlier run left](flow.md#taking-up-a-request-that-an-earlier-run-left)
   - [Asking the user](flow.md#asking-the-user)
   - [Merge and release in Claude Code](flow.md#merge-and-release-in-claude-code)
 - [Open points](open-points.md): what is not decided.
@@ -55,14 +56,13 @@ The figure shows what each optional skill adds to that work.
 |---|---|---|
 | Interview and PRD | Decides whether a PRD is needed. If so, draws out the problem, the goal, the non-goals, and what must not happen, and writes the PRD. | The atdd skill reads the PRD as input. |
 | Spike | Tries something with throwaway code when nobody knows what to build. | The findings become input. |
-| Splitting | No skill of its own. The flow skill lists the tasks of a request that is too large for one task. | The tasks go to the atdd skill one at a time. |
+| Splitting | No skill of its own. The atdd skill lists the tasks of a request that is too large for one task. | The atdd skill takes the tasks one at a time. |
 | Design Doc and ADR | Decides whether a design record is needed. If so, writes a Design Doc, an ADR, or both. | The atdd skill reads them as input. |
 | Mock | Shows a mock of a screen before implementation. | The layout becomes material for ACs. |
 | State table | Keeps the states and events of a stateful object in a table. | The rows become material for BCs. |
 | Screen map and E2E Tests | Keeps a map of the screens and writes E2E Tests with e2e, a [test framework of that name](ui-and-state.md#e2e-tests). | ACs use the names in the map. When the project settings name this skill, the atdd skill calls it for E2E Tests through the GUI. |
 | Running the app and review | No skill. Use the skills bundled with Claude Code. | The user runs them after the report. |
-| Setup | Decides the flow of the project with the user, and changes it later. | The flow says which skills run before and after the atdd skill. |
-| Flow | Takes one request through the steps of the flow, up to the last step that the project gave to the agent. Splits a request that does not fit in one task and takes the tasks in order. Takes a request up where an earlier run left it. | Calls the atdd skill in the step `atdd`, once for each task. |
+| Flow | No skill of its own. The settings say which skills run before and after the implementation, and what the last step is. | The atdd skill decides the flow with the user, and takes each request through it. |
 
 ## Plugins
 
@@ -70,7 +70,7 @@ The skills ship in three plugins, so that a project installs only what it uses.
 
 | Plugin | Skills | State |
 |---|---|---|
-| `atdd-kit` | The atdd skill, setup, flow | The atdd skill, the skill `setup`, and the skill `flow` are built. The skill `flow` also splits a request that does not fit in one task and takes the tasks in order, and takes a request up where an earlier run left it. |
+| `atdd-kit` | The atdd skill | Built. |
 | `atdd-kit-upstream` | Interview and PRD, spike, Design Doc and ADR | The skill `prd` for the interview and the PRD, and the skill `design-doc` for the Design Doc and the ADR, are built. Spike is not built yet. |
 | `atdd-kit-ui` | Screen map and E2E Tests, state table, mock | Not built yet. |
 

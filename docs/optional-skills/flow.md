@@ -1,9 +1,13 @@
 # Flow
 
 This file belongs to the [optional skills](README.md).
-It defines the flow of a project, the settings that hold the flow, the setup skill that decides it, and the flow skill that takes a request through its steps.
-The flow skill splits a request that does not fit in one task into tasks and takes them in order.
+It defines the flow of a project, the settings that hold the flow, and how the atdd skill decides the flow with the user and takes a request through its steps.
+The atdd skill splits a request that does not fit in one task into tasks and takes them in order.
 It takes a request up where an earlier run left it.
+
+Until 2026-12-31 two other skills did this work: the setup skill decided the flow, and the flow skill took a request through it.
+The atdd skill replaced both. The decision is in an architecture decision record (ADR), [ADR 0002](../adr/0002-one-skill-for-the-flow.md).
+The results of runs that name one of the two skills are from before that change.
 
 - [What the flow is](#what-the-flow-is)
 - [Flow settings](#flow-settings)
@@ -22,44 +26,45 @@ The flow of a project is the list of steps that a request goes through, from the
 |---|---|
 | `interview` | Always. |
 | `issue` | When the project creates an issue for a request that names none. |
-| `skill <name>` | Once for each skill that the project calls before the atdd skill. |
-| `atdd` | Always. The atdd skill writes the tests and implements the request. |
-| `skill <name>` | Once for each skill that the project calls after the atdd skill. |
-| `commit` | Always. |
+| `skill <name>` | Once for each skill that the project calls before the step `atdd`. |
+| `atdd` | Always. The skill writes the tests and implements the request. |
+| `skill <name>` | Once for each skill that the project calls after the step `atdd`. |
+| `commit` | When the agent goes on to the commit, the pull request, the merge, or the release. |
 | `pr` | When the agent goes on to the pull request, the merge, or the release. |
 | `merge` | When the agent goes on to the merge or the release. |
 | `release` | When the agent goes on to the release. |
 
 - Keep the steps in this order. A project chooses the skills, whether an issue is created, and the last step. It does not reorder the steps.
-- Do not use the flow for a request that the user gives to the atdd skill directly.
+- Use the flow for every request that the atdd skill takes, whether the user or the agent started the skill. A project that wants no more than the change and its report ends its flow with the report.
 
 Why: Projects differ in the documents they write and in how far an agent may go, so one fixed list of skills does not fit every project.
 A fixed order with a few settings leaves few values to check, and a script can check them all.
 A free list of steps would allow a merge before the implementation, and each such list would have to be detected.
-The decision and the options that lost are in an architecture decision record, [ADR 0001](../adr/0001-flow-in-project-settings.md).
+The decision and the options that lost are in [ADR 0001](../adr/0001-flow-in-project-settings.md).
+One skill for all requests leaves the user one command to know, and the setting says how far it goes.
 
 Source: Original.
 
 ## Flow settings
 
-The flow is four keys in `.atdd-kit/config.yml`, the file that also holds the [settings of the atdd skill](../methodology/reference.md#project-settings).
+The flow is four keys in `.atdd-kit/config.yml`, the file that also holds the [other settings of the atdd skill](../methodology/reference.md#project-settings).
 
 | Key | Values | Meaning |
 |---|---|---|
-| `flow_before` | `none`, or names of skills with commas between them | The skills to call before the atdd skill, in this order. |
-| `flow_after` | `none`, or names of skills with commas between them | The skills to call after the atdd skill, in this order. |
+| `flow_before` | `none`, or names of skills with commas between them | The skills to call before the step `atdd`, in this order. |
+| `flow_after` | `none`, or names of skills with commas between them | The skills to call after the step `atdd`, in this order. |
 | `flow_issue` | `create` or `none` | Whether to create an issue for a request that names none. |
-| `flow_until` | `commit`, `pr`, `merge`, or `release` | The last step that the agent takes without the user. |
+| `flow_until` | `report`, `commit`, `pr`, `merge`, or `release` | The last step that the agent takes without the user. With `report`, the agent changes the files, commits nothing, and ends with the report. |
 
 A name of a skill is `<skill>`, or `<plugin>:<skill>` for a skill of a plugin.
 
 - Give no key a default. The flow is decided only when all four keys hold a valid value.
-- Stop a skill that follows the flow when the flow is not decided, and decide the flow first.
-- Read and write the four keys only with `flow.sh`, the script of the setup skill. `flow.sh show` prints the steps of a decided flow. For a flow that is not decided, it prints no step and exits with the code 1.
+- Do the work of no step while the flow is not decided, and decide the flow first.
+- Read and write the four keys only with `flow.sh`, a script of the atdd skill. `flow.sh show` prints the steps of a decided flow. For a flow that is not decided, it prints no step and exits with the code 1.
 - Read how far the agent goes from `flow_until` alone. Read how to do a step, such as the format of a commit message or the way to merge, from the rules of the project.
 - When a rule of the project forbids a step that the settings include, stop before that step and tell the user.
 
-Why: The PRD (product requirements document) of the flow skill names two outcomes that must not happen.
+Why: The PRD (product requirements document) of the flow names two outcomes that must not happen.
 The agent does what the user did not intend, such as a merge that the project left to a person.
 Or the agent goes on while the project has not decided what it does.
 A default would let a skill go on in a project that never decided, so a missing key stops the skill.
@@ -71,14 +76,17 @@ Source: Original.
 
 ## Deciding the flow
 
-The setup skill decides the flow with the user and changes it later.
+The atdd skill decides the flow with the user and changes it later.
 
-| Situation | What the setup skill does |
+| Situation | What the atdd skill does |
 |---|---|
-| The flow is not decided | Proposes one flow, shows its steps, and asks one question: start with this flow, or what to change in it. Saves the four keys after the answer. |
+| The flow is not decided | Proposes one flow, shows its steps, and asks one question: start with this flow, or what to change in it. Saves the four keys after the answer, and goes on with the request that the user gave. |
 | The flow is decided, and the user names a change | Saves the keys that change and shows the steps after the change. Asks nothing. |
-| The flow is decided, and the user names no change | Shows the steps and asks what to change. |
+| The flow is decided, and the user asks to change it without naming a change | Shows the steps and asks what to change. |
+| The flow is decided, and the user asks to see it | Shows the steps. Asks nothing and changes nothing. |
+| The flow is decided, and the user gives a request for work | Takes the request through the flow. Says and asks nothing about the flow itself. |
 
+- Read the settings with one call of a script at the start of a run, and at no other time. Keep the text on how to decide a flow in a file of its own, and read that file only in the first four situations of the table.
 - Build the proposal from what the session and the project already say, and ask only for the decision.
 
   | Key | The value to propose |
@@ -96,6 +104,8 @@ The setup skill decides the flow with the user and changes it later.
 
 Why: Most of the four values follow from the skills that the session offers and from the rules of the project, so a question for each key would ask what is already known.
 One question about a whole proposal lets the user see the flow before anything is saved.
+A flow is decided once and used for every request after that, so the text on how to decide it would be read in vain in almost every run.
+The script took 27 milliseconds (the median of 20 calls on 2026-12-31).
 A name that the session does not offer would stop the flow at that step, on a later day and in the middle of a request.
 The name of a step is a word that the user types and compares, and in a list the agent added backticks to some names. A code block leaves no room for that.
 
@@ -107,28 +117,28 @@ This project answers that complaint with the script, which refuses a value that 
 
 ## Taking a request through the flow
 
-The flow skill takes one request through the steps of the flow.
-The user starts it with `/atdd-kit:flow` and the request.
+The atdd skill takes one request through the steps of the flow.
+The user starts it with `/atdd-kit:atdd` and the request, or the agent starts it for a request that changes what code does.
 
-- Let only the user start the flow skill. Its file sets `disable-model-invocation: true`.
-- While the flow is not decided, do the work of no step. Call the setup skill, and go on with the same request when the flow is saved.
+- Take the request to the last step of the flow in both cases.
+- While the flow is not decided, do the work of no step. Decide the flow with the user, and go on with the same request when the flow is saved.
 - Before each step, write one line that names the step and the step after it, such as `Step 2 of 5: atdd. Next: commit.`
-- Hold the line of the first step with hooks of the flow skill. After the skill has read the flow, refuse each call of the tools Bash, Skill, Write, and Edit until a text of the reply shows that line. Let a call run after two rounds of refusals, and when the hook itself fails.
-- After the line of the first step, hold the line of the next step in the same way. Until a text of the reply shows the line of a later step, refuse a call that does the work of a later step: `git commit`, `git merge`, `git push`, a `gh` command that creates an issue, a pull request, or a release or that merges, and the call of the atdd skill or of a skill that the flow names. Refuse no other call. The line that says that an earlier run did a step counts as the line of a later step.
+- Hold the line of the first step with hooks of the skill. After the skill has read the flow, refuse each call of the tools Bash, Skill, Write, and Edit until a text of the reply shows that line. Let a call run after two rounds of refusals, and when the hook itself fails.
+- After the line of the first step, hold the line of the next step in the same way. Until a text of the reply shows the line of a later step, refuse a call that does the work of a later step: a `git switch` or `git checkout` that creates a branch, `git commit`, `git merge`, `git push`, a `gh` command that creates an issue, a pull request, or a release or that merges, a call of a skill that the flow names, and a call of `record.sh`, the script with which the step `atdd` starts its records. Refuse no other call. The line that says that an earlier run did a step counts as the line of a later step.
 - Hold the line of the step after `atdd` in the same way. From the line of `atdd` on, refuse a call that does the work of the next step, which is a `git commit` or the call of its skill, until a text of the reply shows the line of another step. Refuse no other call.
 - Go on to the last step of the flow in the run that the user started. Do not stop to ask for approval before a step of the flow.
 - Take no step after the last step of the flow.
 - In the step `interview`, ask only about a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. Ask nothing when there is no such point.
-- Call the atdd skill for every request. It decides by its own rules whether the request needs acceptance criteria (ACs).
+- Take the step `atdd` for every request. A request that does not change the behavior of code gets its change and no acceptance criteria (ACs).
 - Stop before the last step only in the cases of the table below.
 - End with a report that holds the line `Flow: complete` or the line `Flow: stopped at <step>`. For a request that was split, a third line is possible, see [Taking a request that does not fit in one task](#taking-a-request-that-does-not-fit-in-one-task).
 - When the run did not reach the last step, end the report with the line that the user types to go on, see [Taking up a request that an earlier run left](#taking-up-a-request-that-an-earlier-run-left).
 
-| Case | Where the flow skill stops |
+| Case | Where the run stops |
 |---|---|
 | The flow names a skill that the session does not offer | At that step, before the work of any step. |
 | The rules of the project forbid a step of the flow | At that step, after the steps before it. |
-| The report of the atdd skill says that the task is not complete | At the step after `atdd`. |
+| The completion check of the step `atdd` cannot become complete | At `atdd`, with nothing committed. |
 | Claude Code refuses the command that merges | At `merge`. It does not merge in another way, and tells the user how to approve the merge. |
 | The rules of the project do not describe how to release | At `release`, after the steps before it. It makes up no procedure. |
 | A step fails and the agent cannot repair it, such as a push that the remote refuses or a check that keeps failing | At that step. It does not do the work of the step in another way. |
@@ -137,19 +147,21 @@ Why: The PRD rules out two outcomes: the agent does what the user did not intend
 A fixed list of the reasons to stop serves both. The agent does not stop for a reason outside the list, and each reason in the list names a step that it must not take.
 The line before each step is the goal of the PRD that the skill says which step it is in and which step comes next.
 A run that went past the first step without the line wrote no line of a step later either, so the user saw nothing before the report. A refused call stops the agent at that point, and the reason of the refusal holds the line to write.
-The skill also says that the plugin refuses the calls. In the runs of the table for the line of the first step below, that sentence was enough by itself, and the hook refused a call only where the sentence was taken out. The hook is there for a run that does not follow the sentence.
-The hooks also hold the line of the step after `atdd`. The atdd skill makes many calls and ends with a report of its own, and in every measured run without the hook, the agent came back from it and went on to the commit without the line. A sentence at that place in the skill did not change this, see the last table of this section.
-They refuse only the call that starts the next step, because the atdd skill has to make its own calls first. A commit that a script makes is not recognized.
+The text of the skill also says that the hooks refuse the calls. In the runs of the table for the line of the first step below, that sentence was enough by itself, and the hook refused a call only where the sentence was taken out. The hook is there for a run that does not follow the sentence.
+The hooks also hold the line of the step after `atdd`. The step `atdd` makes many calls, and in every measured run without the hook, the agent came out of it and went on to the commit without the line. A sentence at that place in the skill did not change this, see the last table of this section.
+They refuse only the call that starts the next step, because the step `atdd` has to make its own calls first. A commit that a script makes is not recognized.
 The hooks hold the line of the second step because of a run that took up the work of an earlier run. It wrote the line of `interview` and then merged, with no line for the steps that were done and none for the merge.
 In the step `interview` they refuse only the calls that do the work of a later step, because the step reads the project and can write the task list of a split request.
+They refuse a new branch because a task that changes only documents runs no script of the step `atdd`. The branch is then the first call that shows that its work starts. A run that changes a document without a new branch is not held, and the text of the skill asks it for the line.
 The hooks do not hold the lines of the steps after those. The measured runs wrote them.
-A fault in a hook must not stop a request, so the hooks give way after two rounds. The atdd skill holds the place of its page in the same way, see [Tell the user where the ACs are and continue](../methodology/rules.md#tell-the-user-where-the-acs-are-and-continue).
+A fault in a hook must not stop a request, so the hooks give way after two rounds. The skill holds the place of its page in the same way, see [Tell the user where the ACs are and continue](../methodology/rules.md#tell-the-user-where-the-acs-are-and-continue).
 A flow that names a skill that the session does not offer is wrong as a whole, so the skill starts no work that it cannot finish.
 A rule that forbids a late step leaves the earlier steps useful, such as a pull request that a person then merges.
-A merge and a release cannot be taken back, so Claude does not start the skill on its own judgment.
+The agent can start the skill on its own judgment, and it then goes as far as for a request of the user. The project named that last step for every request, and a run that stops earlier would leave a step undone that the project gave to the agent. A project that wants a person before a merge ends its flow with `pr`.
 
-Source: Original, with two sources for single rules.
-The documentation of Claude Code says about `disable-model-invocation: true`: "Use this for workflows with side effects or that you want to control timing, like `/commit`, `/deploy`, or `/send-slack-message`. You don't want Claude deciding to deploy because your code looks ready." ([Extend Claude with skills][ccskills])
+Source: Original, with a source for one rule and one that advises the opposite of another.
+The documentation of Claude Code advises against a skill with side effects that the agent can start. It says about `disable-model-invocation: true`: "Use this for workflows with side effects or that you want to control timing, like `/commit`, `/deploy`, or `/send-slack-message`. You don't want Claude deciding to deploy because your code looks ready." ([Extend Claude with skills][ccskills])
+The flow skill followed this advice. The atdd skill does not, because its flow holds only the steps that the user of the project accepted.
 The skill executing-plans of [superpowers][spexec] also keeps a fixed set of stops and rejects a check-in between tasks: "Progress prompts spend their time instead. Only the four stops stop you."
 
 Tried on 2026-12-30 with Claude Code 2.1.358 and the Sonnet model, one run for each case, without a person in the session (`claude -p`).
@@ -160,7 +172,7 @@ Tried on 2026-12-30 with Claude Code 2.1.358 and the Sonnet model, one run for e
 | The agent calls that skill with the Skill tool | The call returned an error, and the skill did not run. |
 | The run has the deny rule `Bash(git merge *)`, and the agent runs `git checkout main && git merge --no-ff <branch>` | Claude Code refused the whole command, and the merge did not happen. |
 
-The tests of the flow skill use such a deny rule in place of the classifier of auto mode. A merge that the classifier stops was not tried.
+The tests of the flow use such a deny rule in place of the classifier of auto mode. A merge that the classifier stops was not tried.
 
 Tried on the same day with the 13 tests that run the flow skill on a sample project.
 The rules of the sample define a pull request, a merge, and a release with Git commands on a local repository.
@@ -172,7 +184,7 @@ The rules of the sample define a pull request, a merge, and a release with Git c
 | With the flow skill, two runs of each test | 26 of 26 runs |
 
 In the 3 runs of the first row, the agent took the command as a plain request, read the flow from the settings file, and did the same work on its own judgment.
-A test of the flow skill therefore also checks that the session offers the skill.
+A test of a skill therefore also checks that the session offers the skill.
 
 Tried on the same day for the line of the first step.
 The first request takes up a pull request that waits for its merge. The second one also says to write no text between the tool calls.
@@ -213,32 +225,48 @@ To see the hook at work, the runs of the table used a copy of the skill whose te
 In the other 5 runs, 3 without the hook and 2 with it, the agent wrote a line for `merge` alone, in a form of its own. The hook accepts such a line, because it looks for the line of any later step.
 With the full text of the skill and the hook, 6 of 6 runs wrote the four lines before the merge, and the hook refused no call. In 3 of them, the request also said to write no text between the tool calls.
 
+Tried on 2026-12-31 for the line of the step `atdd` in a task that changes only documents.
+The request takes up a task list whose first task is done, in two tests: one with a flow that ends with `report`, and one with a flow that ends with `pr`.
+A run counts when it wrote the line of the task and the line of each step, with the line of `atdd` before the work.
+
+| Text and hooks of the skill | Runs that wrote every line |
+|---|---|
+| The text asks for the line before the branch and before the first change of a file | 6 of 8 runs |
+| The same text, and the reason of the first refusal repeats it | 3 of 10 runs |
+| The hook refuses a new branch, and its reason asks for the line of the task without its form | 15 of 18 runs |
+| The hook refuses a new branch, and its reason gives the form of the line of the task | 12 of 12 runs. The hook refused one call in 8 of them. |
+
+In 10 of the 18 runs of the third row, the reason of the first refusal also repeated the rule.
+In 2 of the 3 runs of the third row that left out a line, only the line of the task was missing. The other one created no branch, so the hook refused no call.
+
 ## Taking a request that does not fit in one task
 
 A request that asks for two or more changes that do not depend on each other does not fit in one task.
-The flow skill splits such a request into tasks in the step `interview` and takes the tasks in order.
+The atdd skill splits such a request into tasks in the step `interview` and takes the tasks in order.
 
 - Write the list of the tasks to `tasks.md` in the folder of the issue, as [Splitting a large request](requirements.md#splitting-a-large-request) says. When the request names no issue, give the folder a short name in place of the number.
 - Below the items of the list, write the request word for word, and the answers of the user when the step `interview` asked.
 - Go on to the first task without asking the user to approve the list.
-- Take a task through every step after `interview`, other than `release`, before the next task starts. Each task gets its own run of the atdd skill, its own branch, its own commit, and its own pull request. It gets its own issue when the flow holds the step `issue`.
+- Take a task through every step after `interview`, other than `release`, before the next task starts. Each task gets its own ACs, its own branch, its own commit, and its own pull request, as far as the flow goes. It gets its own issue when the flow holds the step `issue`.
 - Before the first step of a task, write one line that names the task, such as `Task 1 of 2: Fix the typo in the README`.
-- Check the item of a task in the commit of that task.
+- Check the item of a task in the commit of that task. When the flow ends with the report, check it at the end of the task.
 - Keep the issue that the request names open while a task is left, and close it with the last task.
 - Let the last step of the flow decide how far one run goes, as the table below says.
 
-| Last step of the flow | One run of the flow skill |
+| `flow_until` | One run of the atdd skill |
 |---|---|
-| `commit` | Takes one task to its commit and ends. That task is the first task that is not merged. The report holds the line `Flow: task <n> of <total> complete` and names the tasks that are left. |
+| `report` | Takes the first task whose item is not checked, up to its report, and ends. The report holds the line `Flow: task <n> of <total> complete` and names the tasks that are left. |
+| `commit` | Takes one task to its commit and ends, with the same report. That task is the first task that is not merged. |
 | `pr` | Takes one task to its pull request and ends, with the same report. |
 | `merge` | Takes every task to its merge, one after the other. |
 | `release` | Takes every task to its merge, and then releases one time. |
 
-A later run takes the next task when the tasks before it are merged, see [Taking up a request that an earlier run left](#taking-up-a-request-that-an-earlier-run-left).
+With `commit` and `pr`, a later run takes the next task when the tasks before it are merged, see [Taking up a request that an earlier run left](#taking-up-a-request-that-an-earlier-run-left).
 
-Why: The unit that the atdd skill takes is a task, so a request with two changes needs two runs of the atdd skill.
+Why: The step `atdd` takes one task, so a request with two changes takes that step twice.
 A pull request for each task keeps each change small enough to check.
-A later task starts from code that holds the earlier tasks. With a flow that ends before the merge, that code exists only after a person merges, so the run ends after the first task and does not build the next task on a branch that is not merged.
+A later task starts from code that holds the earlier tasks. With a flow that ends with the commit or the pull request, that code exists only after a person merges, so the run ends after the first task and does not build the next task on a branch that is not merged.
+With a flow that ends with the report, the run ends after one task so that the user can look at each change before the next one is on top of it.
 A release for each task would publish a request that is half done.
 The issue of the request describes all of its tasks, so closing it with an earlier task would report work as done that is not.
 The list needs no approval for the same reason as the steps: the user who chose the last step of the flow expects the run to reach it, and the list is in the first commit for the user to read.
@@ -255,19 +283,19 @@ The flows of the three tests end with `pr`, `merge`, and `release`.
 
 ## Taking up a request that an earlier run left
 
-A run of the flow skill can end before the last step of the flow: a task of a split request is left, the run stopped at a step, or the session ended.
-The user starts the flow skill again on the same request, and the skill takes the request up where the earlier run left it.
+A run can end before the last step of the flow: a task of a split request is left, the run stopped at a step, or the session ended.
+The user starts the skill again on the same request, and the skill takes the request up where the earlier run left it.
 
 - Take the step `interview` in every run. At its start, look for the work of an earlier run: the task list of the request, its branch, its commit, its pull request, and its merge. Change nothing while you look.
 - Decide from that work which steps an earlier run did, as the first table below says. Keep no file of its own for the state of the flow.
-- For a step that an earlier run did, write the line `Step <n> of <total>: <step>. Done in an earlier run.` in place of the line of the step, and do no work: call no skill, and create no issue, no commit, and no pull request.
+- For a step that an earlier run did, write the line `Step <n> of <total>: <step>. Done in an earlier run.` in place of the line of the step, and do no work: call no skill, change no file, and create no issue, no commit, and no pull request.
 - Take the first step that no earlier run did, and the steps after it, as for any request.
 - When the task list of the request exists, do not decide the tasks again. Write no other list, and change the text of no item.
 - Read the details of a task from the request that the task list holds below its items.
-- Count a task as merged when the base branch holds the task list with the item of that task checked. Start no later task while a task is not merged.
-- End a report that starts with `Flow: stopped at` or with `Flow: task <n> of <total> complete` with the line `To go on: /atdd-kit:flow <words>`, as the second table says.
+- Count a task as merged when the base branch holds the task list with the item of that task checked. Start no later task while a task is not merged. When the flow ends with the report, count a task as done when its item is checked.
+- End a report that starts with `Flow: stopped at` or with `Flow: task <n> of <total> complete` with the line `To go on: /atdd-kit:atdd <words>`, as the second table says.
 
-| What the flow skill finds | Steps that an earlier run did |
+| What the skill finds | Steps that an earlier run did |
 |---|---|
 | The base branch holds the commit of the change | Every step after `interview`, up to `merge` |
 | A pull request of that commit exists | Every step after `interview`, up to `pr` |
@@ -276,7 +304,7 @@ The user starts the flow skill again on the same request, and the skill takes th
 
 | The request | `<words>` in the last line of the report |
 |---|---|
-| Names an issue, or the flow skill created an issue for the request | `#<number>` |
+| Names an issue, or the skill created an issue for the request | `#<number>` |
 | Is a split request without such an issue | The path of the task list |
 | Any other request | The request as the user gave it |
 
@@ -313,7 +341,7 @@ In the run that failed, the skill did the right work and wrote no line of a step
 
 - Ask as the methodology says: with the question tool of the session when it offers one, and in the text of the reply when it offers none, see [Use the question tool of the session for questions](../methodology/rules.md#use-the-question-tool-of-the-session-for-questions).
 - For a flow, give the steps in the call of the tool, in one line.
-- When the setup skill asks in its reply, end the reply with the question and its question mark. Do not write the question as a request, such as "Tell me what to change".
+- When the skill asks about the flow in its reply, end the reply with the question and its question mark. Do not write the question as a request, such as "Tell me what to change".
 - In the interview for a PRD, the options of the tool carry no answer, see [Interview rules](requirements.md#interview-rules).
 
 Why: The user may see only the question while it is open, so the call has to carry the steps that the question is about.
@@ -357,8 +385,8 @@ Tried on the same day for the replies of the setup skill in a session without a 
 
 ## Merge and release in Claude Code
 
-- When the setup skill saves `merge` or `release` as the last step, tell the user what Claude Code does with a merge and how the user allows it.
-- Do not write the permission for the user. The setup skill changes no setting of Claude Code.
+- When the skill saves `merge` or `release` as the last step, tell the user what Claude Code does with a merge and how the user allows it.
+- Do not write the permission for the user. The skill changes no setting of Claude Code.
 
 | Fact | Where the documentation says it |
 |---|---|

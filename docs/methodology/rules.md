@@ -33,7 +33,7 @@ External for the observed agent behavior and for the weight of ATDD, as linked a
 
 ## Scope
 
-The atdd skill has four steps.
+The atdd skill takes each task through four steps.
 
 1. Classify the task.
 2. Write the acceptance criteria (ACs) and the behavior contracts (BCs).
@@ -57,10 +57,12 @@ Rules:
 - Take requirements as input, not ACs. Write the ACs and the BCs inside the atdd skill.
 - Do not build a mechanism for plugging skills in upstream. Whatever runs upstream hands over a request, and the form does not matter.
 - Work without any optional skill. If a PRD, a Design Doc, or an ADR (architecture decision record) exists, read it as input.
-- Keep out of the atdd skill every step that a project can do in its own way. Requirements, design, UI design, and review belong to the optional skills.
+- Keep out of the four steps everything that a project can do in its own way. Requirements, design, UI design, and review belong to the optional skills.
+- Leave to the settings of the project what comes before and after the four steps, up to a merge or a release. The atdd skill reads there which skills to call and how far to go, see [Flow](../optional-skills/flow.md).
 
 Why: Projects settle requirements and design in different ways.
-A skill that only runs ATDD can follow any of them, and a project can replace everything upstream of it.
+The four steps take a request in any form, so they can follow any of these ways, and a project can replace everything upstream of them.
+Projects also differ in how far an agent may go, so the four steps end with a report, and the settings say whether a commit or a merge follows.
 
 Source: Original.
 
@@ -70,9 +72,9 @@ Ask the questions below in order.
 
 | Question | If the answer is no |
 |---|---|
-| Does the request change the behavior of code? | The request is out of scope. Make the change and write nothing else. Typos, comments, and documentation-only changes fall here. |
+| Does the request change the behavior of code? | Make the change and write no AC, no BC, and no test. The four steps end here. Typos, comments, and documentation-only changes fall here. |
 | Is enough known to write the ACs? | Ask the user only the points that cannot be decided from the request. If they stay undecided, hand the request to an interview or a [spike](../optional-skills/requirements.md#spike). Both are optional skills. |
-| Does the request fit in one task? | Split the request into tasks and take them one at a time. Writing the list of tasks, and a PRD for the whole when one is needed, is the job of an optional skill. |
+| Does the request fit in one task? | Split the request into tasks and take them one at a time, see [Taking a request that does not fit in one task](../optional-skills/flow.md#taking-a-request-that-does-not-fit-in-one-task). A PRD for the whole, when one is needed, is the job of an optional skill. |
 
 Then choose the task type.
 
@@ -582,7 +584,7 @@ Source: Original, except the rows covered by the sections above.
 ## When the tests run
 
 A test can run at three stages: on the machine of the developer before a push, on a pull request, and on the main branch after a merge.
-The atdd skill ends with the report and does not run these stages. The rules are for the project that uses it.
+The four steps of the atdd skill end before these stages. The rules are for the project that uses the skill. When the flow of the project goes on to a push or a merge, the skill does it as the project says in its own rules.
 
 | Stage | Tests by default | Tests after a split | When a test fails |
 |---|---|---|---|

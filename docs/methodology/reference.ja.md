@@ -153,8 +153,7 @@ atdd スキルはプロジェクトのルートにある `.atdd-kit/config.yml` 
 | `writing_check` | ページの文章を検査するスキルまたはコマンドの名前。 |
 
 同じファイルにはプロジェクトの流れを表す 4 つのキー `flow_before`、`flow_after`、`flow_issue`、`flow_until` もある。
-setup スキルがこれらを保存し、flow スキルが読む。[Flow settings](../optional-skills/flow.md#flow-settings) を参照。
-atdd スキルはこれらを読まない。
+atdd スキルは、ユーザーと流れを決めたときにこれらを保存し、依頼を始めるたびに読む。保存と読み取りはスキルのスクリプトだけで行う。[Flow settings](../optional-skills/flow.md#flow-settings) を参照。
 
 決まり:
 
