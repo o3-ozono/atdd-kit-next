@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Keep the line of the first step of a flow from going unwritten. lines.sh runs this file.
+"""Keep two lines of a flow from going unwritten: the line of the first step, and
+the line of the step after `atdd`. lines.sh runs this file.
 
 usage: lines.py read|text|tool <state-folder>
        The event stands on standard input, as the JSON object that Claude Code
@@ -10,12 +11,17 @@ read   After a Bash call. When the command holds steps.sh and the output holds
        waits in the session from here on.
 text   For a text of the reply. A text with a line that starts with
        "Step 1 of " ends the wait, and the session is past its first step line
-       until a text shows a report. A text that shows a report ends both.
-tool   Before a call of Bash, Skill, Write, or Edit. While the line waits, a
-       call that does not read the flow is refused, with the line in the reason.
+       until a text shows a report. From the line of the step `atdd` on, the
+       line of the step after it waits, until a text shows the line of another
+       step. A text that shows a report ends all of these.
+tool   Before a call of Bash, Skill, Write, or Edit. While the line of the first
+       step waits, a call that does not read the flow is refused. While the line
+       of the step after `atdd` waits, a call that does the work of that step is
+       refused, and no other call: the atdd skill makes many calls before that
+       step. The reason of a refusal holds the line.
 
-The state folder holds one file for each session in which the line waits or
-which is past its first step line.
+The state folder holds one file for each session in which a line waits or which
+is past its first step line.
 Every way out but a refusal prints nothing and exits with 0, so that Claude
 Code runs the call when something is missing or unreadable.
 """
@@ -42,14 +48,27 @@ OLD = 24 * 60 * 60
 
 TOOLS = ("Bash", "Skill", "Write", "Edit")
 STEP = re.compile(r"(\d+)\. (.+)")
+STEP_LINE = re.compile(r"Step \d+ of \d+: ")
+ATDD_LINE = re.compile(r"Step \d+ of \d+: atdd\. Next: ")
+
+# The start of a here-document: the dash, and the word that ends it.
+HERE_DOCUMENT = re.compile(r"<<(-?)[ \t]*([\"']?)([A-Za-z_]\w*)\2")
+DOUBLE_QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"?', re.DOTALL)
+ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
+# Words that can stand before a simple command.
+RESERVED = ("!", "{", "if", "then", "elif", "else", "while", "until", "do", "time")
+# Options of git whose value can be the next word.
+GIT_VALUE_OPTIONS = ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source")
 
 
 class State:
     """What the hooks know about one session, kept in a file under a lock.
 
-    line  the line that waits, while it waits
-    past  true while the session is past its first step line
-    tail  the unfinished last line of a text that goes on, with the ID of the text
+    steps  the steps that steps.sh printed last
+    line   the line of the first step, while it waits
+    past   true while the session is past its first step line
+    next   true while the line of the step after `atdd` waits
+    tail   the unfinished last line of a text that goes on, with the ID of the text
     """
 
     def __init__(self, folder, session):
@@ -119,6 +138,97 @@ def steps_of(output):
     return steps
 
 
+def step_after_atdd(steps):
+    """Return the step after `atdd` and its line, or two times None."""
+    if not isinstance(steps, list) or "atdd" not in steps[:-1]:
+        return None, None
+    at = steps.index("atdd") + 1
+    end = f"Next: {steps[at + 1]}." if at + 1 < len(steps) else "This is the last step."
+    return steps[at], f"Step {at + 1} of {len(steps)}: {steps[at]}. {end}"
+
+
+def simple_commands(text):
+    """Yield the words of each simple command of a shell command.
+
+    The bodies of here-documents and the comments are left out. This is no full
+    parser: it follows quotes, so that a text that only names a command does not
+    count as that command.
+    """
+    words, word, bodies, i = [], None, [], 0
+    while i < len(text):
+        c = text[i]
+        here = None if text.startswith("<<<", i) else HERE_DOCUMENT.match(text, i)
+        if c == "\\":
+            if text[i + 1:i + 2] != "\n":
+                word = (word or "") + text[i + 1:i + 2]
+            i += 2
+        elif c == "'":
+            end = text.find("'", i + 1)
+            end = len(text) if end < 0 else end
+            word = (word or "") + text[i + 1:end]
+            i = end + 1
+        elif c == '"':
+            quoted = DOUBLE_QUOTED.match(text, i)
+            word = (word or "") + quoted.group(1)
+            i = quoted.end()
+        elif c == "#" and word is None:
+            end = text.find("\n", i)
+            i = len(text) if end < 0 else end
+        elif text.startswith("<<<", i):
+            i += 3
+        elif here:
+            bodies.append((here.group(1), here.group(3)))
+            i = here.end()
+        elif c in " \t;&|()\n":
+            if word is not None:
+                words.append(word)
+                word = None
+            if c not in " \t":
+                yield words
+                words = []
+            i += 1
+            if c == "\n":
+                for dash, name in bodies:
+                    while i < len(text):
+                        end = text.find("\n", i)
+                        end = len(text) if end < 0 else end
+                        line = text[i:end]
+                        i = end + 1
+                        if (line.lstrip("\t") if dash else line) == name:
+                            break
+                bodies = []
+        else:
+            word = (word or "") + c
+            i += 1
+    if word is not None:
+        words.append(word)
+    yield words
+
+
+def commits(command):
+    """Say whether a shell command runs `git commit`."""
+    for words in simple_commands(command):
+        at = 0
+        while at < len(words) and (words[at] in RESERVED or ASSIGNMENT.match(words[at])):
+            at += 1
+        if words[at:at + 1] != ["git"]:
+            continue
+        at += 1
+        while at < len(words) and words[at].startswith("-"):
+            at += 2 if words[at] in GIT_VALUE_OPTIONS else 1
+        if words[at:at + 1] == ["commit"]:
+            return True
+    return False
+
+
+def does_work_of(step, tool, given):
+    """Say whether a call does the work of the step after `atdd`."""
+    if step == "commit":
+        command = given.get("command")
+        return tool == "Bash" and isinstance(command, str) and commits(command)
+    return tool == "Skill" and step == f"skill {given.get('skill')}"
+
+
 def is_report(line):
     return line == "Flow: complete" or line.startswith("Flow: stopped at ") or line.startswith("Flow: task ")
 
@@ -148,8 +258,11 @@ def read(data, folder, session):
     remove_old(folder)
     with State(folder, session) as state:
         if state.data.get("past"):
+            state.data["steps"] = steps
+            state.save()
             return
         state.data = {
+            "steps": steps,
             "line": f"Step 1 of {len(steps)}: interview. Next: {steps[1]}.",
             "rounds": 0,
             "round_at": 0.0,
@@ -170,11 +283,17 @@ def text(data, folder, session):
         for raw in lines:
             line = raw.rstrip()
             if is_report(line):
-                kept.pop("line", None)
-                kept.pop("past", None)
+                for key in ("line", "past", "next"):
+                    kept.pop(key, None)
             elif line.startswith("Step 1 of "):
                 kept.pop("line", None)
+                kept.pop("next", None)
                 kept["past"] = True
+            elif ATDD_LINE.match(line):
+                if kept.get("past") and not kept.get("next"):
+                    kept.update(next=True, rounds=0, round_at=0.0)
+            elif STEP_LINE.match(line):
+                kept.pop("next", None)
         if data.get("final") is False and isinstance(message, str):
             kept["tail"], kept["tail_of"] = lines[-1], message
         else:
@@ -189,7 +308,18 @@ def reads_flow(tool, given):
     return tool == "Bash" and isinstance(command, str) and ("steps.sh" in command or "flow.sh" in command)
 
 
-def reason_for(line):
+def reason_for(kept, name, given):
+    """Return the reason to refuse a call, or None when the call can run."""
+    if kept.get("line"):
+        return None if reads_flow(name, given) else reason_first(kept["line"])
+    if kept.get("next"):
+        step, line = step_after_atdd(kept.get("steps"))
+        if step and does_work_of(step, name, given):
+            return reason_next(line)
+    return None
+
+
+def reason_first(line):
     return (
         "The flow is read, and no text of your reply has shown the line of its first step. "
         "Write this line to the user as plain text, in a line of its own, without bold and without backticks:\n"
@@ -200,13 +330,23 @@ def reason_for(line):
     )
 
 
+def reason_next(line):
+    return (
+        "This call starts the step after `atdd`, and no text of your reply has shown the line of that step. "
+        "When the atdd skill has not reached its report yet, finish it first. "
+        "Then write this line to the user as plain text, in a line of its own, without bold and without backticks:\n"
+        f"{line}\n"
+        "Then make this call again."
+    )
+
+
 def tool(data, folder, session, started):
     state = State(folder, session)
     name = data.get("tool_name")
     given = data.get("tool_input")
     if not state.exists() or name not in TOOLS or not isinstance(given, dict):
         return
-    if not state.read().get("line") or reads_flow(name, given):
+    if not reason_for(state.read(), name, given):
         return
     try:
         wait = float(os.environ.get("ATDD_KIT_LINES_WAIT", WAIT))
@@ -215,23 +355,24 @@ def tool(data, folder, session, started):
     # The text with the line can arrive while this hook runs.
     while time.time() - started < wait:
         time.sleep(0.05)
-        if not state.read().get("line"):
+        if not reason_for(state.read(), name, given):
             return
     with state:
         kept = state.data
-        if not kept.get("line"):
+        reason = reason_for(kept, name, given)
+        if not reason:
             return
         if kept.get("rounds", 0) > 0 and started - kept.get("round_at", 0.0) < ROUND:
             pass
         elif kept.get("rounds", 0) >= ROUNDS:
             kept.pop("line", None)
+            kept.pop("next", None)
             state.save()
             return
         else:
             kept["rounds"] = kept.get("rounds", 0) + 1
             kept["round_at"] = started
             state.save()
-        reason = reason_for(kept["line"])
     print(json.dumps({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
