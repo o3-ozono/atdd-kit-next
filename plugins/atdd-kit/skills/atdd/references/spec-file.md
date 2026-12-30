@@ -1,6 +1,6 @@
 # The spec file
 
-Read this file in step 2 before writing the spec file.
+Read this file before you write the spec file.
 
 ## Where it lives
 

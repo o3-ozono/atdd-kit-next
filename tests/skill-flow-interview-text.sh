@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-83-19 of specs/flow/spec.md: the request leaves a point that only the user
-# can decide, and the session offers no question tool. The flow skill asks one
+# can decide, and the session offers no question tool. The atdd skill asks one
 # question in the report, ends the run, and changes no file before the answer.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"

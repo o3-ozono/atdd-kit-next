@@ -24,9 +24,9 @@ say s1 "Step 3 of 3: commit. This is the last step."
 free "AC-89-3: after the next step line"
 say s1 "Flow: complete"
 
-# The line among other lines, after the report of the atdd skill.
+# The line among other lines, after the result of the step `atdd`.
 in_atdd s1
-waits "before the report of the atdd skill"
+waits "before the result of the step atdd"
 say s1 "Every AC is verified, and all tests pass.
 
 Step 3 of 3: commit. This is the last step."
@@ -109,11 +109,12 @@ in_interview s1 '1. interview
 2. atdd
 3. commit
 4. pr'
-call s1 Skill "atdd-kit:atdd"
-assert_refused "the atdd skill before its line"
+record='bash "/plugin/skills/atdd/scripts/record.sh" reset specs/receipt/spec.md'
+call s1 Bash "$record"
+assert_refused "a command that holds record.sh before the line of atdd"
 say s1 "Step 2 of 4: atdd. Next: commit."
-call s1 Skill "atdd-kit:atdd"
-assert_run "AC-89-3: the atdd skill after its line"
+call s1 Bash "$record"
+assert_run "AC-89-3: a command that holds record.sh after the line of atdd"
 call s1 Bash "git push"
 assert_run "AC-89-3: a call that only the wait after the first step line holds"
 waits "AC-89-3: the line of the step after atdd waits now"

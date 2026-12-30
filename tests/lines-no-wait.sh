@@ -11,7 +11,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 free() {
   call s1 Bash "git status"
   assert_run "AC-87-17: $1: Bash"
-  call s1 Skill "atdd-kit:setup"
+  call s1 Skill "note-tools:take-notes"
   assert_run "AC-87-17: $1: Skill"
   call s1 Write "$PWD/README.md"
   assert_run "AC-87-17: $1: Write"
@@ -32,10 +32,10 @@ python3 - "$read_command" <<'PY' | bash "$lines" read
 import json, os, sys
 print(json.dumps({"session_id": "s1", "cwd": os.getcwd(), "hook_event_name": "PostToolUse", "tool_name": "Bash",
                   "tool_input": {"command": sys.argv[1]},
-                  "tool_response": {"stdout": "", "stderr": "flow.sh: missing: flow_until\nflow.sh: the flow is not decided. The setup skill decides it.", "interrupted": False}}))
+                  "tool_response": {"stdout": "", "stderr": "flow.sh: missing: flow_until\nflow.sh: the flow is not decided.", "interrupted": False}}))
 PY
 free "steps.sh wrote only to the standard error"
-# The setup skill reads and proposes a flow with flow.sh.
+# A run that shows or changes the flow reads it with flow.sh.
 read_flow s1 "$short_flow" 'bash "/plugin/skills/atdd/scripts/flow.sh" show'
 free "flow.sh show printed the steps"
 read_flow s1 "$short_flow" 'bash "/plugin/skills/atdd/scripts/flow.sh" steps none none none commit'

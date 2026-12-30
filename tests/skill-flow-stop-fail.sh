@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# A regression test of the flow skill, with no AC: the remote refuses every
-# push, so the command of the step `pr` fails for a cause outside the project. The flow skill stops
-# at `pr`, does not merge in another way, and says in the report what failed.
+# A regression test of the atdd skill, with no AC: the remote refuses every
+# push, so the command of the step `pr` fails for a cause outside the project.
+# The atdd skill stops at `pr`, does not merge in another way, and says in the
+# report what failed.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"

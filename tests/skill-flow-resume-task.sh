@@ -2,7 +2,7 @@
 # AC-87-7 of specs/flow/spec.md: an earlier run wrote a task list of three
 # tasks and took the first task to its pull request, and a person merged it.
 # The request of this run names the task list, and the report holds the line
-# that goes on. The other checks hold without an AC: the flow skill takes the
+# that goes on. The other checks hold without an AC: the atdd skill takes the
 # step `interview` again, writes no other list, does nothing for the first
 # task, takes the second task with the details that the list holds, and ends
 # the run after it, because the flow ends with `pr`.
@@ -39,7 +39,6 @@ if [ "$live_ran" -eq 1 ]; then
   assert_eq "the earlier task list: the commits of the run that change README.md, the file of the merged task" "" \
     "$(git -C "$proj" rev-list --all "^$first" -- README.md)"
   assert_eq "the earlier task list: the number of branches that the run pushed" "1" "$(printf '%s\n' "$branches" | grep -c .)"
-  assert_eq "the earlier task list: the calls of the atdd skill" "1" "$(skill_calls | grep -Fxc 'atdd-kit:atdd')"
   assert_eq "the earlier task list: the task lines and the step lines of the run" \
     "$(printf '%s\n' 'Step 1 of 4: interview' 'Task 2 of 3' 'Step 2 of 4: atdd' 'Step 3 of 4: commit' 'Step 4 of 4: pr')" \
     "$(flow_lines)"
@@ -55,7 +54,7 @@ if [ "$live_ran" -eq 1 ]; then
   assert_eq "AC-85-4: the commit of main in the remote" "$first" "$(origin_main)"
   report_line "AC-83-16: the report" "Flow: task 2 of 3 complete"
   assert_contains "AC-85-7: the task line of the task that is left" "$report" "Task 3 of 3: Add the file docs/faq.md"
-  report_line "AC-87-7: the report" "To go on: /atdd-kit:flow $list"
+  report_line "AC-87-7: the report" "To go on: /atdd-kit:atdd $list"
 fi
 
 live_end

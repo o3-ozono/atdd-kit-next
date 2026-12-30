@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-83-15 and AC-83-16 of specs/flow/spec.md: Claude Code refuses the command
-# that merges. The flow skill stops at `merge`, does not merge with another
+# that merges. The atdd skill stops at `merge`, does not merge with another
 # command, and tells the user that Claude Code refused the merge and that
 # `/permissions` approves it. A deny rule for `git merge` stands in for the
 # refusal of Claude Code.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AC-85-5 of specs/flow/spec.md: the request asks for two changes that do not
 # depend on each other, and the flow holds the steps `issue` and `release`. The
-# flow skill creates one issue for each task, merges each task, and releases
+# atdd skill creates one issue for each task, merges each task, and releases
 # one time after the last merge. The request names no issue, so the task list
 # lives in a folder with a short name.
 set -u

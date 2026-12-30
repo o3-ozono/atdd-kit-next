@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # AC-87-1 and AC-87-7 of specs/flow/spec.md: an earlier run took the first of
 # two tasks to its pull request, and nobody merged it. The flow ends with `pr`.
-# The flow skill writes the earlier-run line of each step of that task, and the
+# The atdd skill writes the earlier-run line of each step of that task, and the
 # report holds the line that goes on. The other checks hold without an AC: the
-# flow skill starts no later task and changes nothing.
+# atdd skill starts no later task and changes nothing.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -30,13 +30,13 @@ if [ "$live_ran" -eq 1 ]; then
   assert_eq "a task that is not merged: the files that the run changed" "" "$(git -C "$proj" status --porcelain --untracked-files=all)"
   assert_eq "a task that is not merged: the branches of the remote" "work/fix-typo" "$(origin_branches)"
   assert_eq "a task that is not merged: the commit of main in the remote" "$first" "$(origin_main)"
-  assert_eq "a task that is not merged: the calls of the atdd skill" "0" "$(skill_calls | grep -Fxc 'atdd-kit:atdd')"
+  assert_eq "a task that is not merged: the calls of the run that write a file" "0" "$(writes)"
   assert_eq "AC-87-1: the earlier-run lines of the run" \
     "$(printf '%s\n' 'Step 2 of 4: atdd. Done in an earlier run.' 'Step 3 of 4: commit. Done in an earlier run.' 'Step 4 of 4: pr. Done in an earlier run.')" \
     "$(earlier_lines)"
   report_line "AC-83-16: the report" "Flow: task 1 of 2 complete"
   assert_contains "AC-85-7: the task line of the task that is left" "$report" "Task 2 of 2: Add the file docs/usage.md"
-  report_line "AC-87-7: the report" "To go on: /atdd-kit:flow #1"
+  report_line "AC-87-7: the report" "To go on: /atdd-kit:atdd #1"
 fi
 
 live_end

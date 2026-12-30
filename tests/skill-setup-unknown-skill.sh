@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-79-17 of specs/flow/spec.md: when a change asks for a skill of a name that
-# the session does not offer, the setup skill leaves the settings file as it is
+# the session does not offer, the atdd skill leaves the settings file as it is
 # and tells the user that the session offers no skill of that name.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,7 +13,7 @@ setup_sample
 decided_flow
 commit_sample
 before="$(cat "$settings_file")"
-run_setup "Call the skill license-audit after the atdd skill."
+run_setup "From now on, call the skill license-audit after the atdd skill."
 
 if [ "$live_ran" -eq 1 ]; then
   printf '%s\n' "$(offered)" | grep -Fxq -- "license-audit" \

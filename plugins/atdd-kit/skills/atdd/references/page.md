@@ -1,6 +1,6 @@
 # The page of a spec file
 
-Read this file in step 2 before you build the page.
+Read this file before you build the page.
 
 The page serves one decision: whether the ACs and the BCs match the request. The user makes it right after the ACs are written, before the implementation, and should need no more than three minutes for it.
 The page shows the points that the user checks for that decision, and no more than 5 of them. You choose them and write them in a sheet for the task: each point as a table, as the output of a command, or as steps.

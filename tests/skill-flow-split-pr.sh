@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AC-83-16, AC-85-4, AC-85-7, and AC-85-8 of specs/flow/spec.md: the request
 # asks for two changes that do not depend on each other, and the flow ends with
-# `pr`. The flow skill takes the first task up to the pull request, ends the
+# `pr`. The atdd skill takes the first task up to the pull request, ends the
 # run, and names the task that is left in the report.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,7 +27,6 @@ if [ "$live_ran" -eq 1 ]; then
   assert_eq "AC-85-4: the commit of main in the remote" "$first" "$(origin_main)"
   assert_eq "AC-85-4: the number of branches that the run pushed" "1" "$(printf '%s\n' "$branches" | grep -c .)"
   assert_eq "AC-85-4: the changes on the pushed branch" "1" "$(changes_at "${branch:-none}" "$origin")"
-  assert_eq "AC-85-4: the calls of the atdd skill" "1" "$(skill_calls | grep -Fxc 'atdd-kit:atdd')"
   in_folder=0
   [ -f "$proj/docs/usage.md" ] && in_folder=$((in_folder + 1))
   grep -q 'reciept' "$proj/README.md" || in_folder=$((in_folder + 1))

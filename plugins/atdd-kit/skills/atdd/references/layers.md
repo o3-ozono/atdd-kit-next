@@ -1,6 +1,6 @@
 # Test layers and missing ways to verify
 
-Read this file in step 2 before assigning each AC to a test layer.
+Read this file before you assign each AC to a test layer.
 
 ## Contents
 

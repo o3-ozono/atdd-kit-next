@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-79-11 and AC-79-16 of specs/flow/spec.md: when the user answers the
-# proposal of the setup skill with a change, the skill saves the proposal with
+# proposal of the atdd skill with a change, the skill saves the proposal with
 # that change and asks nothing more. When it saves merge as the last step, it
 # tells the user that Claude Code can stop the merge of a pull request that no
 # person approved, and where the user approves a stopped merge.

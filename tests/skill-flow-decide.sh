@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# AC-83-2 of specs/flow/spec.md: when the setup skill saves a decided flow in a
-# run of the flow skill that started while the flow was not decided, the flow
-# skill takes the same request through the steps of the saved flow in that run.
+# AC-83-2 of specs/flow/spec.md: when the atdd skill saves a decided flow in a
+# run with a request for work that started while the flow was not decided, it
+# takes the same request through the steps of the saved flow in that run.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -22,7 +22,7 @@ if [ "$live_ran" -eq 1 ]; then
   if [ "$(calls_of_question_tool)" -ge 1 ]; then
     pass
   else
-    fail "AC-83-2: the setup skill asked no question with the question tool"
+    fail "AC-83-2: the run asked no question with the question tool"
   fi
   last_step_done "AC-83-2"
 fi

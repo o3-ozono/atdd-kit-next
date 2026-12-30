@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# AC-79-14 of specs/flow/spec.md: when the flow is decided and the arguments of
-# the setup skill say what to change, the skill saves the keys that the change
-# names, leaves every other line of the settings file as it is, and shows the
-# steps after the change, without a question.
+# AC-79-14 of specs/flow/spec.md: when the flow is decided and the request to
+# the atdd skill gives a new value in free text, the skill saves the keys that
+# the change names, leaves every other line of the settings file as it is, and
+# shows the steps after the change, without a question.
 # AC-90-1: the reply after the change shows the steps in a code block, as
 # `flow.sh show` printed them.
 set -u

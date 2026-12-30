@@ -1,5 +1,5 @@
-# Helpers for the tests that run the setup skill with `claude -p` on a sample
-# project. Source assert.sh and live.sh first.
+# Helpers for the tests that decide, show, or change the flow with the atdd
+# skill, run with `claude -p` on a sample project. Source assert.sh and live.sh first.
 flow="$plugin/skills/atdd/scripts/flow.sh"
 settings_file=".atdd-kit/config.yml"
 
@@ -15,6 +15,8 @@ live_key() {
 # added its own files.
 setup_sample() {
   new_sample
+  # The flow is not decided until the test saves one.
+  printf 'spec_language: en\nspec_page: none\npbt_library: none\n' > "$settings_file"
   mkdir -p .claude/skills/write-requirements .claude/skills/format-code
   cat > .claude/skills/write-requirements/SKILL.md <<'MD'
 ---
@@ -54,8 +56,9 @@ pbt_library: none
 YML
 }
 
-# run_setup <arguments of the skill>: the first turn of the setup skill.
-run_setup() { run_claude "/atdd-kit:setup${1:+ $1}"; }
+# run_setup [request]: the first turn of the atdd skill with a request about the
+# flow. Without one, the request is to set up the flow.
+run_setup() { run_claude "/atdd-kit:atdd ${1:-Set up the flow of this project.}"; }
 
 # setting <key>: the value of the line of a key in the settings file of the sample.
 setting() { sed -n "s/^$1:[ ]*//p" "$proj/$settings_file"; }

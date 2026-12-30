@@ -2,7 +2,7 @@
 # AC-89-2 of specs/flow/spec.md: while the next step line waits, the hook
 # refuses a held call with a reason that holds the line, and no other call.
 # After the step line of `atdd`, a held call does the work of the step after
-# `atdd`: the atdd skill makes many calls of its own in that step. After the
+# `atdd`: a run makes many calls in that step. After the
 # first step line, a held call does the work of a later step.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -31,7 +31,7 @@ MSG'; do
 done
 assert_contains "AC-89-2: the reason says what to do after the line" "$(reason)" "make this call again"
 
-# Calls of the atdd skill, and calls that only name a commit.
+# Calls of the step `atdd`, and calls that only name a commit.
 for command in \
   "python3 -m unittest" \
   "git status --short && git diff" \
@@ -145,6 +145,7 @@ for command in \
   'gh issue create --title "A bug" --body-file body.md' \
   'gh pr create --fill' \
   'GH_REPO=owner/project gh pr merge 12 --squash' \
+  'git switch -c work/fix-typo' \
   'git tag v1.2.0 && gh release create v1.2.0'; do
   in_interview s5 "$long_flow"
   call s5 Bash "$command"
@@ -152,7 +153,7 @@ for command in \
   assert_contains "AC-89-2: the reason in the step interview for: $command" "$(reason)" "Step 2 of 9: issue. Next: skill write-design."
   say s5 "Flow: complete"
 done
-for skill in "atdd-kit:atdd" "write-design" "review-tools:review-code"; do
+for skill in "write-design" "review-tools:review-code"; do
   in_interview s5 "$long_flow"
   call s5 Skill "$skill"
   assert_refused "AC-89-2: in the step interview: the skill $skill"
@@ -167,7 +168,6 @@ for command in \
   "git log --merges --grep merge" \
   "git merge-base main work/fix-typo" \
   "git stash list" \
-  "git switch -c work/fix-typo" \
   "gh pr list --state merged" \
   "gh pr view 12 --json state" \
   "gh issue view 12" \
@@ -181,7 +181,7 @@ NOTES' \
   call s5 Bash "$command"
   assert_run "AC-89-2: in the step interview: $command"
 done
-call s5 Skill "atdd-kit:setup"
+call s5 Skill "atdd-kit:atdd"
 assert_run "AC-89-2: in the step interview: a skill that is no step of the flow"
 call s5 Skill "review-code"
 assert_run "AC-89-2: in the step interview: a skill with a part of the name of a step"

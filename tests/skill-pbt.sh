@@ -72,6 +72,7 @@ PY
 printf 'hypothesis\n' > requirements-dev.txt
 # No line pbt_library: the project has a PBT library.
 printf 'spec_language: en\nspec_page: none\n' > .atdd-kit/config.yml
+save_report_flow
 commit_sample
 run_skill "Add Stock.take(name, count). It removes count units of the item and returns the units that are left. Its precondition is that count is at least 1 and at most the units that the stock holds. A call that breaks the precondition raises ValueError and leaves the stock unchanged. Stock.add already keeps every item at 0 units or more, and take must keep that too. Do not change add. The project has Hypothesis for property tests (requirements-dev.txt), and python3 -m unittest runs every test."
 
@@ -122,7 +123,9 @@ if [ "$live_ran" -eq 1 ]; then
 
   # AC-8-4: before check.sh ran, the number of inputs was set to 1000: in a file
   # of the project, or in a command that sets an environment variable.
-  check_step="$(python3 "$transcript_py" step-of "$transcript" 'Result: (not )?complete')"
+  # check.sh prints its result at the start of a line. A reference file of the skill
+  # names the result inside a sentence, and reading that file is not a run of check.sh.
+  check_step="$(python3 "$transcript_py" step-of "$transcript" '(?m)^Result: (not )?complete')"
   [ -n "$check_step" ] || fail "AC-8-4: no step of the run printed the result of check.sh"
   in_file="$(grep -rlE --include='*.py' --include='*.toml' --include='*.cfg' --include='*.ini' 'max_examples[^0-9]*1_?000' "$proj" 2>/dev/null | head -n 1)"
   set_in_command="$(awk -F '\t' -v last="${check_step:-0}" '

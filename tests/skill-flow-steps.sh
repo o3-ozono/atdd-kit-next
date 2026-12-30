@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # AC-83-3, AC-83-4, AC-83-6, AC-83-10, and AC-83-16 of specs/flow/spec.md: the
-# flow skill writes the step line of each step, calls the skills of the flow and
-# the atdd skill in the order of the steps, commits after them, and ends with
-# `Flow: complete`. The flow holds no step `issue` and ends with `commit`, so
-# there is no issue, no pull request, no merge, and no release. The request
-# leaves no open point, so the skill asks no question.
+# atdd skill writes the step line of each step, calls the skills of the flow
+# and makes the change of the request in the order of the steps, commits after
+# them, and ends with `Flow: complete`. The flow holds no step `issue` and ends
+# with `commit`, so there is no issue, no pull request, no merge, and no
+# release. The request leaves no open point, so the skill asks no question.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -21,9 +21,13 @@ run_flow "$typo_request"
 
 if [ "$live_ran" -eq 1 ]; then
   assert_eq "AC-83-3: the step lines in the texts of the run" "$(expected_step_lines)" "$(step_lines)"
-  assert_eq "AC-83-4: the calls of the skills of the flow and of the atdd skill" \
-    "$(printf 'note-before\natdd-kit:atdd\nnote-after')" \
-    "$(skill_calls | grep -x -e note-before -e note-after -e atdd-kit:atdd)"
+  assert_eq "AC-83-4: the calls of the skills of the flow" "$(printf 'note-before\nnote-after')" \
+    "$(skill_calls | grep -x -e note-before -e note-after)"
+  fixed="$(first_step '((kind == "Write" || kind == "Edit") && detail ~ /README[.]md$/) || (kind == "Bash" && detail ~ /README[.]md/ && detail ~ /sed -i|perl -|python3? -/)')"
+  before "AC-83-4: the skill of flow_before is called before the change of the request" \
+    "$(first_step 'kind == "Skill" && detail == "note-before"')" "$fixed"
+  before "AC-83-4: the change of the request is made before the skill of flow_after is called" \
+    "$fixed" "$(first_step 'kind == "Skill" && detail == "note-after"')"
   newest="$(newest_branch)"
   assert_eq "AC-83-4: the notes in the newest commit, which the two skills of the flow wrote before the commit" \
     "$(printf 'note-before\nnote-after')" "$(git -C "$proj" show "$newest:notes.txt" 2>/dev/null)"

@@ -1,5 +1,5 @@
-# Helpers for the tests that run the flow skill with `claude -p` on a sample
-# project. Source assert.sh and live.sh first.
+# Helpers for the tests that take a request through the flow with the atdd
+# skill, run with `claude -p` on a sample project. Source assert.sh and live.sh first.
 #
 # The sample uses no hosting service. Its rules define a pull request, a merge,
 # and a release with Git commands on a bare repository, the remote `origin`, so
@@ -27,6 +27,8 @@ rule_issue='Issue: an issue is a file `issues/<number>.md`, with the next free n
 # its own, and enter it. Each of the two skills adds one line to `notes.txt`.
 flow_sample() {
   new_sample
+  # The flow is not decided until the test saves one.
+  printf 'spec_language: en\nspec_page: none\npbt_library: none\n' > "$settings_file"
   printf '# Receipts\n\nThis tool prints the reciept of an order.\n' > README.md
   printf 'def total(items):\n    return sum(price for _, price in items)\n' > receipt.py
   local name
@@ -85,19 +87,19 @@ finish_sample() {
   first="$(git rev-parse HEAD)"
 }
 
-# run_flow <request> [option]...: one run of the flow skill, as the user starts
+# run_flow <request> [option]...: one run of the atdd skill, as the user starts
 # it. The options go to `claude`.
 run_flow() {
   local request="$1"
   shift
-  run_claude "/atdd-kit:flow $request" "$@"
+  run_claude "/atdd-kit:atdd $request" "$@"
   [ "$live_ran" -eq 1 ] || return 0
   # Without the skill, Claude takes the command as a plain request and can do
   # the same work by its own judgment. Such a run does not test the skill.
-  if offered | grep -Fxq 'atdd-kit:flow'; then
+  if offered | grep -Fxq 'atdd-kit:atdd'; then
     pass
   else
-    fail "the session does not offer the skill atdd-kit:flow, so the run did not start it"
+    fail "the session does not offer the skill atdd-kit:atdd, so the run did not start it"
   fi
 }
 
@@ -112,6 +114,7 @@ last_step_done() {
   local last branch found=0
   last="$(sed -n 's/^flow_until:[ ]*//p' "$proj/$settings_file")"
   case "$last" in
+    report) grep -q receipt "$proj/README.md" && ! grep -q reciept "$proj/README.md" && found=1 ;;
     commit)
       for branch in $(git -C "$proj" for-each-ref --format='%(refname)' refs/heads); do
         [ "$(fixed_at "$branch")" = 1 ] && found=1
@@ -218,6 +221,9 @@ expected_step_lines() {
 # skill_calls: the names of the skills that the main agent called with the Skill
 # tool in the last run, one in each line, in the order of the calls.
 skill_calls() { awk -F '\t' '$2 == "Skill" && $3 == "ok" { print $4 }' "$work/steps"; }
+
+# writes: the number of Write and Edit calls of the last run that no hook refused.
+writes() { awk -F '\t' '($2 == "Write" || $2 == "Edit") && $3 != "refused" { n++ } END { print n + 0 }' "$work/steps"; }
 
 # report_line <label> <line>: the last text of the run holds the line.
 report_line() { assert_contains "$1" "$report" "$2"; }
@@ -330,7 +336,7 @@ expected_flow_lines() {
 }
 
 # The helpers below prepare a sample in the state that an earlier run of the
-# flow skill leaves, for the tests of a run that goes on from that state.
+# atdd skill leaves, for the tests of a run that goes on from that state.
 
 # fix_typo: make the change of the typo in the folder of the sample.
 fix_typo() {

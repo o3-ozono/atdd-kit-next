@@ -54,7 +54,7 @@ hint() {
   case "$1" in
     flow_before | flow_after) echo "use none, or names of skills with commas between them" ;;
     flow_issue) echo "use create or none" ;;
-    flow_until) echo "use commit, pr, merge, or release" ;;
+    flow_until) echo "use report, commit, pr, merge, or release" ;;
   esac
 }
 
@@ -68,7 +68,7 @@ saved_form() {
       case "$value" in create | none) printf '%s' "$value" ;; *) return 1 ;; esac
       ;;
     flow_until)
-      case "$value" in commit | pr | merge | release) printf '%s' "$value" ;; *) return 1 ;; esac
+      case "$value" in report | commit | pr | merge | release) printf '%s' "$value" ;; *) return 1 ;; esac
       ;;
     flow_before | flow_after)
       if [ "$value" = none ]; then
@@ -122,7 +122,7 @@ print_steps() {
   if [ "$2" != none ]; then
     for name in $(printf '%s' "$2" | tr ',' ' '); do step "skill $name"; done
   fi
-  step commit
+  case "$4" in commit | pr | merge | release) step commit ;; esac
   case "$4" in pr | merge | release) step pr ;; esac
   case "$4" in merge | release) step merge ;; esac
   case "$4" in release) step release ;; esac
@@ -157,7 +157,7 @@ cmd_show() {
     esac
   done
   if [ "$bad" -ne 0 ]; then
-    echo "flow.sh: the flow is not decided. The setup skill decides it." >&2
+    echo "flow.sh: the flow is not decided. Decide it with the user, as references/setup.md of the atdd skill says." >&2
     exit 1
   fi
   print_steps "$before" "$after" "$issue" "$until"
