@@ -114,6 +114,7 @@ The user starts it with `/atdd-kit:flow` and the request.
 - While the flow is not decided, do the work of no step. Call the setup skill, and go on with the same request when the flow is saved.
 - Before each step, write one line that names the step and the step after it, such as `Step 2 of 5: atdd. Next: commit.`
 - Hold the line of the first step with hooks of the flow skill. After the skill has read the flow, refuse each call of the tools Bash, Skill, Write, and Edit until a text of the reply shows that line. Let a call run after two rounds of refusals, and when the hook itself fails.
+- After the line of the first step, hold the line of the next step in the same way. Until a text of the reply shows the line of a later step, refuse a call that does the work of a later step: `git commit`, `git merge`, `git push`, a `gh` command that creates an issue, a pull request, or a release or that merges, and the call of the atdd skill or of a skill that the flow names. Refuse no other call. The line that says that an earlier run did a step counts as the line of a later step.
 - Hold the line of the step after `atdd` in the same way. From the line of `atdd` on, refuse a call that does the work of the next step, which is a `git commit` or the call of its skill, until a text of the reply shows the line of another step. Refuse no other call.
 - Go on to the last step of the flow in the run that the user started. Do not stop to ask for approval before a step of the flow.
 - Take no step after the last step of the flow.
@@ -139,7 +140,9 @@ A run that went past the first step without the line wrote no line of a step lat
 The skill also says that the plugin refuses the calls. In the runs of the table for the line of the first step below, that sentence was enough by itself, and the hook refused a call only where the sentence was taken out. The hook is there for a run that does not follow the sentence.
 The hooks also hold the line of the step after `atdd`. The atdd skill makes many calls and ends with a report of its own, and in every measured run without the hook, the agent came back from it and went on to the commit without the line. A sentence at that place in the skill did not change this, see the last table of this section.
 They refuse only the call that starts the next step, because the atdd skill has to make its own calls first. A commit that a script makes is not recognized.
-The hooks do not hold the lines of the steps after that. The measured runs wrote them.
+The hooks hold the line of the second step because of a run that took up the work of an earlier run. It wrote the line of `interview` and then merged, with no line for the steps that were done and none for the merge.
+In the step `interview` they refuse only the calls that do the work of a later step, because the step reads the project and can write the task list of a split request.
+The hooks do not hold the lines of the steps after those. The measured runs wrote them.
 A fault in a hook must not stop a request, so the hooks give way after two rounds. The atdd skill holds the place of its page in the same way, see [Tell the user where the ACs are and continue](../methodology/rules.md#tell-the-user-where-the-acs-are-and-continue).
 A flow that names a skill that the session does not offer is wrong as a whole, so the skill starts no work that it cannot finish.
 A rule that forbids a late step leaves the earlier steps useful, such as a pull request that a person then merges.
@@ -196,6 +199,19 @@ The table counts the runs that wrote the line of `commit` before the commit.
 | The sentence and the hook | 4 of 4 runs. The hook refused one call in 4 of them. | 3 of 3 runs. The hook refused one call in 3 of them. |
 
 In the two runs of the third row, the agent wrote the line without a refusal, so a run without the hook can write it too.
+
+Tried on the same day for the line of the second step.
+The request takes up a pull request that waits for its merge, so the lines of `atdd`, `commit`, and `pr` say that an earlier run did the step, and the line of `merge` comes before the merge.
+With the text of the skill as it stood, 1 of 17 runs without the hook wrote no line after the one of `interview` and merged.
+To see the hook at work, the runs of the table used a copy of the skill whose text does not ask for the lines after the one of `interview`.
+
+| Hook for the line of the second step | Runs that started the merge with no line of a later step | What followed in these runs |
+|---|---|---|
+| No | 3 of 6 runs | The merge ran, and the user saw no line before the report. |
+| Yes | 4 of 6 runs | The hook refused the call. The agent wrote the four lines and merged. |
+
+In the other 5 runs, 3 without the hook and 2 with it, the agent wrote a line for `merge` alone, in a form of its own. The hook accepts such a line, because it looks for the line of any later step.
+With the full text of the skill and the hook, 6 of 6 runs wrote the four lines before the merge, and the hook refused no call. In 3 of them, the request also said to write no text between the tool calls.
 
 ## Taking a request that does not fit in one task
 
