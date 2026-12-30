@@ -101,14 +101,11 @@ This project answers that complaint with the script, which refuses a value that 
 
 ## Asking the user
 
-- When the session offers a tool for asking the user a question, ask with that tool, and write no question in the text of the reply.
-- Put what the question is about into the call of the tool. For a flow, give the steps in one line.
-- When the session offers no such tool, ask in the last sentence of the reply and end the turn.
+- Ask as the methodology says: with the question tool of the session when it offers one, and in the text of the reply when it offers none, see [Use the question tool of the session for questions](../methodology/rules.md#use-the-question-tool-of-the-session-for-questions).
+- For a flow, give the steps in the call of the tool, in one line.
+- In the interview for a PRD, the options of the tool carry no answer, see [Interview rules](requirements.md#interview-rules).
 
-Why: A question inside a long reply is easy to miss, and the user cannot tell which sentence waits for an answer.
-A tool shows the question apart from the reply.
-The user may see only the question while it is open, so the question has to carry what it asks about.
-The second way is needed because a session without a person has no such tool.
+Why: The user may see only the question while it is open, so the call has to carry the steps that the question is about.
 
 Source: Original.
 In Claude Code the tool is `AskUserQuestion`. The [tools reference][cctools] describes it: "Asks multiple-choice questions to gather requirements or clarify ambiguity."
@@ -123,7 +120,18 @@ Tried on 2026-12-30 with Claude Code 2.1.358 and the Sonnet model, one run for e
 | The same, with `AskUserQuestion` in `--allowedTools` | The same result. |
 | The same, with an MCP server that offers a tool for asking the user and returns a prepared answer | The agent asked with that tool, received the answer, and went on in the same run. |
 
-The tests of the setup skill use the third case to check that the skill asks with a tool.
+The tests of the skills use the third case to check that a skill asks with a tool.
+
+Tried on the same day with those tests, before and after the rule was written into the skills.
+The table counts the runs that passed: the skill asked with the tool, and no text of the run held a question mark.
+
+| Skill | Before the rule | After the rule |
+|---|---|---|
+| prd | 0 of 2 runs | 3 of 3 runs |
+| design | 2 of 3 runs | 3 of 3 runs |
+| atdd | 12 of 13 runs | 2 of 2 runs |
+
+For the prd skill, a run passed only when each call also held one question and no option other than `None` and `Not decided yet`.
 
 ## Merge and release in Claude Code
 

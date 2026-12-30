@@ -340,6 +340,22 @@ hook は、Claude Code がプラグインに提供する機能を使う。ツー
 [Atlassian][atlassian] は作業を始める前に全チームの承認を必須にすることを、要求のドキュメントのアンチパターンに挙げている。
 作者の[講演][talk]（スライド 18）は、人の関与を上流の段階に置き、下流の段階をエージェントに任せている。
 
+### 質問にはセッションの質問用のツールを使う
+
+- ユーザーに質問するためのツールがセッションにあるときは、そのツールで質問し、返答の文章には質問を書かない。
+- 何についての質問かをツールの呼び出しの中に書く。答えの候補が決まっている質問では、それぞれの答えを選択肢として示す。
+- そのようなツールがセッションに無いときは、返答の文章の中で質問して、ターンを終える。
+
+理由: 長い返答の中にある質問は見落としやすく、どの文が答えを待っているのかがユーザーには分からない。
+ツールは質問を返答とは別に表示する。
+質問が表示されているあいだ、ユーザーには質問しか見えないことがあるので、何についての質問かを呼び出しに含める必要がある。
+人がいないセッションにはこのようなツールが無いので、返答の文章の中で質問する方法も残す。
+この決まりを設ける前は、エージェントが質問の方法を自分で選んでいた。10 回の実行のうち 1 回で、セッションにツールがあるのに、ページの場所を返答の文章の中で尋ねた（[atdd スキルの試行](trial-runs.ja.md#atdd-スキルの試行)を参照）。
+
+出典: 独自。
+Claude Code のこのツールは `AskUserQuestion` である。[tools reference][cctools] はこのツールを "Asks multiple-choice questions to gather requirements or clarify ambiguity."（要求を集めたり、あいまいな点をはっきりさせたりするために、選択式の質問をする）と説明している。
+PRD や設計の記録のスキルのような任意のスキルも、同じ決まりに従う（[Asking the user](../optional-skills/flow.md#asking-the-user) を参照）。
+
 ### 確認ポイントのページを作る
 
 - AC を書いたら、最初のテストの前にページを作り、その場所をユーザーに伝える。タスクの途中で仕様ファイルが変わったら、ページを作り直す。完了の検査のあとは更新しない。
@@ -662,6 +678,7 @@ AC の受け入れテストと BC のプロパティは、それを追加した�
 [mutation]: https://testing.googleblog.com/2021/04/mutation-testing.html "Goran Petrovic, Mutation Testing, Google Testing Blog, April 2021"
 [broadstack]: https://martinfowler.com/bliki/BroadStackTest.html "Martin Fowler, Broad Stack Test, 2013-04-22"
 [wacker]: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html "Mike Wacker, Just Say No to More End-to-End Tests, Google Testing Blog, 2015-04-22"
+[cctools]: https://code.claude.com/docs/en/tools-reference "Claude Code documentation, Tools reference"
 [bestpractices]: https://code.claude.com/docs/en/best-practices "Claude Code documentation, best practices"
 [harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents "Justin Young, Effective harnesses for long-running agents, Anthropic, 2025-11-26"
 [ci]: https://martinfowler.com/articles/continuousIntegration.html "Martin Fowler, Continuous Integration, 2024-01-18"

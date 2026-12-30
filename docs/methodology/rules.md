@@ -340,6 +340,22 @@ The hooks use what Claude Code gives a plugin: a hook that runs before a tool ca
 [Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents.
 The author's [Talk][talk] (slide 18) puts human involvement in the upstream stages and leaves the downstream stages to the agent.
 
+### Use the question tool of the session for questions
+
+- When the session offers a tool for asking the user a question, ask with that tool, and write no question in the text of the reply.
+- Say in the call of the tool what the question is about. For a question with fixed answers, give each answer as an option.
+- When the session offers no such tool, ask in the text of the reply and end the turn.
+
+Why: A question inside a long reply is easy to miss, and the user cannot tell which sentence waits for an answer.
+A tool shows the question apart from the reply.
+The user may see only the question while it is open, so the call has to carry what the question is about.
+A session without a person has no such tool, so asking in the text of the reply stays.
+Before the rule the agent chose the way itself. In 1 of 10 runs it asked where the page goes in a text although the session offered a tool, see [Trial runs of the atdd skill](trial-runs.md#trial-runs-of-the-atdd-skill).
+
+Source: Original.
+In Claude Code the tool is `AskUserQuestion`. The [tools reference][cctools] describes it: "Asks multiple-choice questions to gather requirements or clarify ambiguity."
+The optional skills, such as the skills for a PRD and for design records, follow the same rule, see [Asking the user](../optional-skills/flow.md#asking-the-user).
+
 ### Build a page of the points to check
 
 - Build a page when the ACs are written, before the first test, and tell the user where it is. Build it again when the spec file changes during the task. Do not update it after the completion check.
@@ -662,6 +678,7 @@ No source that was read takes an acceptance test out of every later stage when t
 [mutation]: https://testing.googleblog.com/2021/04/mutation-testing.html "Goran Petrovic, Mutation Testing, Google Testing Blog, April 2021"
 [broadstack]: https://martinfowler.com/bliki/BroadStackTest.html "Martin Fowler, Broad Stack Test, 2013-04-22"
 [wacker]: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html "Mike Wacker, Just Say No to More End-to-End Tests, Google Testing Blog, 2015-04-22"
+[cctools]: https://code.claude.com/docs/en/tools-reference "Claude Code documentation, Tools reference"
 [bestpractices]: https://code.claude.com/docs/en/best-practices "Claude Code documentation, best practices"
 [harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents "Justin Young, Effective harnesses for long-running agents, Anthropic, 2025-11-26"
 [ci]: https://martinfowler.com/articles/continuousIntegration.html "Martin Fowler, Continuous Integration, 2024-01-18"
