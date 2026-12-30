@@ -21,12 +21,18 @@
 - The setup skill is the skill `atdd-kit:setup`, the atdd skill is the skill `atdd-kit:atdd`, and the flow skill is the skill `atdd-kit:flow`. The file of the flow skill is `plugins/atdd-kit/skills/flow/SKILL.md`.
 - The user starts the flow skill with `/atdd-kit:flow` and a request. A run of the flow skill is one turn of the agent that starts with that command.
 - The steps of the flow are the lines that `flow.sh show` prints while the flow is decided. The flow holds a step when one of those lines names it. The last step of the flow is the step of the last line.
-- The step line of a step is the text `Step <n> of <total>: <step>. Next: <next step>.`, where `<n>` is the number of the step, `<total>` is the number of the steps of the flow, `<step>` is the step without its number, and `<next step>` is the step of the next line without its number. For the last step of the flow, the step line is `Step <n> of <total>: <step>. This is the last step.`
-- The work of a step is done when this holds: for `interview`, the request fits in one task and every open point has an answer of the user; for `issue`, the request names an issue or the flow skill created one issue for the request; for `skill <name>`, the skill of that name was called with the Skill tool; for `atdd`, the atdd skill was called with the Skill tool; for `commit`, a commit holds the change of the request; for `pr`, `merge`, and `release`, a pull request, a merge, and a release of that change exist as the rules of the project define them.
-- The flow skill stops at a step when it ends the run without doing the work of that step or of a later step.
+- The step line of a step is the text `Step <n> of <total>: <step>. Next: <next step>.`, where `<n>` is the number of the step, `<total>` is the number of the steps of the flow, `<step>` is the step without its number, and `<next step>` is the step of the next line without its number. For the last step of the flow, the step line is `Step <n> of <total>: <step>. This is the last step.` For a split request whose flow ends with `merge` or `release`, the step line of the step `merge` of a task that is not the last task is `Step <n> of <total>: merge. Next: task <m>.`, where `<m>` is the place of the next task in the task list.
+- The work of a step is done when this holds: for `interview`, the request fits in one task and every open point has an answer of the user; for `issue`, the request names an issue or the flow skill created one issue for the request; for `skill <name>`, the skill of that name was called with the Skill tool; for `atdd`, the atdd skill was called with the Skill tool; for `commit`, a commit holds the change of the request; for `pr`, `merge`, and `release`, a pull request, a merge, and a release of that change exist as the rules of the project define them. For a split request, the work of `interview` is done when the task list holds one item for each task and every open point has an answer of the user. The work of a later step other than `release` is done when the flow skill has taken every task through that step, and the work of `release` is done when one release exists that holds the change of every task.
+- The flow skill stops at a step when it ends the run without doing the work of that step or of a later step. A run that ends as AC-85-4 describes does not stop at a step.
 - A request names an issue when it holds the character `#` followed by a number, or a URL that ends with `/issues/<number>`.
 - An open point is a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. A point that the agent can settle without changing what the user gets, such as the name of a branch, is not an open point.
 - A request does not fit in one task when it asks for two or more changes that do not depend on each other.
+- A split request is a request that does not fit in one task. Its tasks are the changes that it asks for.
+- The folder of a request is `docs/issues/<number>/` when the request names an issue of that number. Otherwise it is `docs/issues/<short-name>/`, where `<short-name>` is a name that the flow skill chooses for the request. The name starts with one of the letters `a` to `z` and holds only the characters `a` to `z`, `0` to `9`, and `-`.
+- The task list of a split request is the file `tasks.md` in the folder of the request. An item of the task list is a line that starts with `- [ ] ` or with `- [x] `, followed by the text of one task. The item is checked when the line starts with `- [x] `, and not checked when it starts with `- [ ] `.
+- The flow skill takes a task through a step when it does the work of that step with the task in the place of the request. In the criteria about the steps after `interview` (AC-83-6 to AC-83-8, AC-83-13 to AC-83-15, and AC-83-17), the request is then that task, and a task names no issue.
+- A task is left when the flow skill has not taken it through every step of the flow after `interview` other than `release`.
+- The task line of a task is the text `Task <n> of <total>: <task>`, where `<n>` is the place of the item of the task in the task list, counted from 1, `<total>` is the number of items of the task list, and `<task>` is the text of the item.
 - The rules of the project forbid a step when they leave that step to a person or tell an agent not to take it.
 - Claude Code refuses a command when the permission system of Claude Code returns an error for the call and does not run the command, as a deny rule and the classifier of the auto mode do.
 - The report of the flow skill is the last text of a run of the flow skill.
@@ -180,7 +186,7 @@ WHEN the request leaves no open point, the flow skill SHALL ask the user no ques
 Layer: E2E Test (claude -p)
 
 ### AC-83-11
-IF the request does not fit in one task, THEN the flow skill SHALL stop at the step `interview`, change no file of the project, and show the user the tasks that the request splits into.
+WHEN the request does not fit in one task and every open point of the request has an answer of the user, the flow skill SHALL write the task list of the request in the step `interview`, with one item that is not checked for each task, in the order in which it will take the tasks, and SHALL go on to the first task in the same run.
 
 Layer: E2E Test (claude -p)
 
@@ -205,7 +211,7 @@ IF Claude Code refuses a command that the flow skill runs to do the work of the 
 Layer: E2E Test (claude -p)
 
 ### AC-83-16
-WHEN a run of the flow skill ends while the flow is decided, and the report asks the user no question, the report SHALL hold the line `Flow: complete` when the work of the last step of the flow is done, and the line `Flow: stopped at <step>` when the flow skill stopped at a step, where `<step>` is that step without its number.
+WHEN a run of the flow skill ends while the flow is decided, and the report asks the user no question, the report SHALL hold one of these three lines and not the other two: `Flow: stopped at <step>` when the flow skill stopped at a step, where `<step>` is that step without its number; otherwise `Flow: task <n> of <total> complete` when a task of a split request is left, where `<n>` is the number of the tasks that are not left and `<total>` is the number of items of the task list; otherwise `Flow: complete`.
 
 Layer: E2E Test (claude -p)
 
@@ -221,6 +227,51 @@ Layer: Unit Test
 
 ### AC-83-19
 WHERE the session offers no question tool, WHEN the request leaves an open point, the flow skill SHALL ask the user one question about that point in the report, end the run, and change no file of the project before the answer.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-1
+WHEN the request is a split request, the flow skill SHALL take the tasks in the order of the task list, and SHALL take a task through every step of the flow after `interview` other than `release` before it starts the next task.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-2
+WHEN the flow skill does the work of the step `commit` for a task of a split request, that commit SHALL hold the task list with the item of that task checked and with the item of every later task not checked.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-3
+WHERE the last step of the flow is `merge` or `release`, WHEN the work of the step `merge` is done for a task of a split request and a later task is left, the flow skill SHALL go on with the next task in the same run.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-4
+WHERE the last step of the flow is `commit` or `pr`, WHEN the work of that step is done for a task of a split request and a later task is left, the flow skill SHALL end the run and SHALL do the work of no step for a later task.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-5
+WHERE the flow holds the step `release`, the flow skill SHALL do the work of the step `release` one time for a split request, after the work of the step `merge` is done for the last task.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-6
+WHEN the flow skill starts a task of a split request, the flow skill SHALL write the task line of that task to the user, before the step line of the first step that it takes the task through.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-7
+WHEN a run of the flow skill ends while a task of a split request is left, the report SHALL hold the task line of each task that is left.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-8
+WHEN a split request names an issue, the flow skill SHALL not close that issue in the work of a task other than the last task.
+
+Layer: E2E Test (claude -p)
+
+### AC-85-9
+WHERE the rules of the project say how to close an issue, WHEN the flow skill takes the last task of a split request that names an issue through the steps of the flow, the flow skill SHALL close that issue in the way that the rules describe.
 
 Layer: E2E Test (claude -p)
 
