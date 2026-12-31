@@ -25,6 +25,8 @@ The tests whose names start with `skill-` run a skill of a plugin with `claude -
 - The status of a tool call is the third field of its line in the output of `transcript.py events` and `transcript.py steps`: `ok`, `error`, or `refused`. `error` stands for a call that no hook refused and whose result the transcript marks as an error.
 - A hook is a command that Claude Code runs at an event of a session. A hook that runs before a tool call can refuse the call. Claude Code then does not run the call, and the transcript holds a result for the call that is marked as an error and whose text starts with `PreToolUse:`, then the name of the tool, then ` hook error:`, as in `PreToolUse:Bash hook error: tell the place first`. Measured with Claude Code 2.1.358.
 - In `tests/helpers/live.sh`, the function `first_step` with the condition `writes_test`, and the function `ran_before_test`, look for the first step that writes a test: a Write call or an Edit call on a file with `test` in its name, or a Bash call whose command holds the code of a test.
+- The keys of the flow are `flow_before`, `flow_after`, `flow_issue`, and `flow_until`. The script `flow.sh` of the atdd skill saves one with `flow.sh set <key> <value>`.
+- `calls_of_set` is a function in `tests/helpers/setup.sh`. It prints the number of Bash calls of the last run that run `flow.sh set` with a key of the flow, and it sees only the commands of the calls. A command can take the key from a variable, as in `for kv in "flow_before none" "flow_until commit"; do bash scripts/flow.sh set $kv; done`.
 
 ## Acceptance criteria
 
@@ -60,6 +62,11 @@ Layer: E2E Test (command)
 
 ### AC-42-2
 IF a hook refused a tool call, THEN `first_step` with the condition `writes_test` and `ran_before_test` SHALL not take that call as a step that writes a test.
+
+Layer: Unit Test
+
+### AC-108-1
+WHEN the command of a Bash call contains the text `flow.sh`, the name of one or more keys of the flow, and the word `set` followed by a word that starts with `$` or with `"$`, `calls_of_set` SHALL count that call as one call.
 
 Layer: Unit Test
 
