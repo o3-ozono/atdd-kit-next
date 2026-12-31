@@ -1,0 +1,43 @@
+{
+ "devices": [],
+ "testNodes": [
+  {
+   "children": [
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "duration": "0.0011s",
+         "durationInSeconds": 0.0011410713195800781,
+         "name": "testPlus()",
+         "nodeIdentifier": "OldTests/testPlus()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testPlus",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        }
+       ],
+       "name": "OldTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests",
+       "nodeType": "Test Suite",
+       "result": "Passed"
+      }
+     ],
+     "name": "SampleTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests",
+     "nodeType": "Unit test bundle",
+     "result": "Passed"
+    }
+   ],
+   "name": "Sample",
+   "nodeType": "Test Plan",
+   "result": "Passed"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}

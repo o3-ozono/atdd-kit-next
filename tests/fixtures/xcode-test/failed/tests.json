@@ -1,0 +1,92 @@
+{
+ "devices": [],
+ "testNodes": [
+  {
+   "children": [
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "children": [
+          {
+           "name": "known",
+           "nodeType": "Expected Failure"
+          }
+         ],
+         "duration": "3s",
+         "durationInSeconds": 3.4324229955673218,
+         "name": "testExpected()",
+         "nodeIdentifier": "OldTests/testExpected()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testExpected",
+         "nodeType": "Test Case",
+         "result": "Expected Failure"
+        },
+        {
+         "children": [
+          {
+           "name": "XCTAssertEqual failed: (\"3\") is not equal to (\"4\")",
+           "nodeType": "Failure Message",
+           "sourceLocation": {
+            "filePath": "/work/sample/Tests/SampleTests/OldTests.swift",
+            "lineNumber": 6
+           }
+          }
+         ],
+         "duration": "0.0023s",
+         "durationInSeconds": 0.002332925796508789,
+         "name": "testFails()",
+         "nodeIdentifier": "OldTests/testFails()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testFails",
+         "nodeType": "Test Case",
+         "result": "Failed"
+        },
+        {
+         "duration": "0.00089s",
+         "durationInSeconds": 0.0008890628814697266,
+         "name": "testPlus()",
+         "nodeIdentifier": "OldTests/testPlus()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testPlus",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        },
+        {
+         "children": [
+          {
+           "name": "Test skipped - not here",
+           "nodeType": "Skip Message"
+          }
+         ],
+         "duration": "0.0022s",
+         "durationInSeconds": 0.002189040184020996,
+         "name": "testSkips()",
+         "nodeIdentifier": "OldTests/testSkips()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testSkips",
+         "nodeType": "Test Case",
+         "result": "Skipped"
+        }
+       ],
+       "name": "OldTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests",
+       "nodeType": "Test Suite",
+       "result": "Failed"
+      }
+     ],
+     "name": "SampleTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests",
+     "nodeType": "Unit test bundle",
+     "result": "Failed"
+    }
+   ],
+   "name": "Sample",
+   "nodeType": "Test Plan",
+   "result": "Failed"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}

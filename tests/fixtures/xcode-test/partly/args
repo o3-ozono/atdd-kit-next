@@ -1,0 +1,11 @@
+test-without-building
+-scheme
+Sample
+-destination
+platform=macOS
+-derivedDataPath
+dd
+-only-testing:SampleTests/OldTests/testPlus
+-only-testing:SampleTests/NoSuchTests
+-only-testing
+SampleTests/NewSuite/sums

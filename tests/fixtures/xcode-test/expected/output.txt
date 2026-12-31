@@ -1,0 +1,50 @@
+Command line invocation:
+    /Applications/Xcode-27.2.0.app/Contents/Developer/usr/bin/xcodebuild test-without-building -scheme Sample -destination platform=macOS -derivedDataPath dd "-only-testing:SampleTests/OldTests/testExpected" -resultBundlePath /work/expected.xcresult
+
+Resolve Package Graph
+2026-12-31 18:44:35.902 xcodebuild[94797:334681544] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  Sample: /work/sample
+
+Writing result bundle at path:
+	/work/expected.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64_32, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e.x1, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+2026-12-31 18:44:39.000 xcodebuild[94797:334681718]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395
+Details:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.
+Object:   <IDELaunchSession: 0x70aa62e80>
+Method:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:
+Thread:   <NSThread: 0x708e518c0>{number = 4, name = (null)}
+Test Suite 'Selected tests' started at 2026-12-31 18:44:39.814.
+Test Suite 'SampleTests.xctest' started at 2026-12-31 18:44:39.814.
+Test Suite 'OldTests' started at 2026-12-31 18:44:39.815.
+Test Case '-[SampleTests.OldTests testExpected]' started.
+XCTExpectFailure: matcher accepted Assertion Failure at OldTests.swift:8: failed - not yet
+OldTests.swift:8: Expected failure in -[SampleTests.OldTests testExpected]: failed - not yetReason: (known)
+Test Case '-[SampleTests.OldTests testExpected]' passed (2.212 seconds).
+Test Suite 'OldTests' passed at 2026-12-31 18:44:42.027.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.212 (2.213) seconds
+Test Suite 'SampleTests.xctest' passed at 2026-12-31 18:44:42.027.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.212 (2.213) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 18:44:42.028.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.212 (2.214) seconds
+2026-12-31 18:44:42.306 xcodebuild[94797:334681544] [MT] IDETestOperationsObserverDebug: 5.934 elapsed -- Testing started completed.
+2026-12-31 18:44:42.306 xcodebuild[94797:334681544] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:44:42.306 xcodebuild[94797:334681544] [MT] IDETestOperationsObserverDebug: 5.934 sec, +5.934 sec -- end
+
+Test session results, code coverage, and logs:
+	/work/expected.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

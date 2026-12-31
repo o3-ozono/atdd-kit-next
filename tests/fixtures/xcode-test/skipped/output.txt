@@ -1,0 +1,49 @@
+Command line invocation:
+    /Applications/Xcode-27.2.0.app/Contents/Developer/usr/bin/xcodebuild test-without-building -scheme Sample -destination platform=macOS -derivedDataPath dd "-only-testing:SampleTests/OldTests/testSkips" -resultBundlePath /work/skipped.xcresult
+
+Resolve Package Graph
+2026-12-31 18:44:35.902 xcodebuild[94798:334681543] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  Sample: /work/sample
+
+Writing result bundle at path:
+	/work/skipped.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64_32, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e.x1, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+2026-12-31 18:44:39.838 xcodebuild[94798:334681737]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395
+Details:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.
+Object:   <IDELaunchSession: 0x8dead1f80>
+Method:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:
+Thread:   <NSThread: 0x8db21cd80>{number = 8, name = (null)}
+Test Suite 'Selected tests' started at 2026-12-31 18:44:40.319.
+Test Suite 'SampleTests.xctest' started at 2026-12-31 18:44:40.320.
+Test Suite 'OldTests' started at 2026-12-31 18:44:40.320.
+Test Case '-[SampleTests.OldTests testSkips]' started.
+/work/sample/Tests/SampleTests/OldTests.swift:7: -[SampleTests.OldTests testSkips] : Test skipped - not here
+Test Case '-[SampleTests.OldTests testSkips]' skipped (0.002 seconds).
+Test Suite 'OldTests' passed at 2026-12-31 18:44:40.323.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'SampleTests.xctest' passed at 2026-12-31 18:44:40.323.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 18:44:40.324.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.002 (0.004) seconds
+2026-12-31 18:44:40.595 xcodebuild[94798:334681543] [MT] IDETestOperationsObserverDebug: 4.224 elapsed -- Testing started completed.
+2026-12-31 18:44:40.595 xcodebuild[94798:334681543] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:44:40.595 xcodebuild[94798:334681543] [MT] IDETestOperationsObserverDebug: 4.224 sec, +4.224 sec -- end
+
+Test session results, code coverage, and logs:
+	/work/skipped.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

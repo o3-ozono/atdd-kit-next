@@ -1,0 +1,200 @@
+{
+ "devices": [],
+ "testNodes": [
+  {
+   "children": [
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "children": [
+          {
+           "name": "known",
+           "nodeType": "Expected Failure"
+          }
+         ],
+         "duration": "1s",
+         "durationInSeconds": 1.8675880432128906,
+         "name": "testExpected()",
+         "nodeIdentifier": "OldTests/testExpected()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testExpected",
+         "nodeType": "Test Case",
+         "result": "Expected Failure"
+        },
+        {
+         "children": [
+          {
+           "name": "XCTAssertEqual failed: (\"3\") is not equal to (\"4\")",
+           "nodeType": "Failure Message",
+           "sourceLocation": {
+            "filePath": "/work/sample/Tests/SampleTests/OldTests.swift",
+            "lineNumber": 6
+           }
+          }
+         ],
+         "duration": "0.0018s",
+         "durationInSeconds": 0.001806020736694336,
+         "name": "testFails()",
+         "nodeIdentifier": "OldTests/testFails()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testFails",
+         "nodeType": "Test Case",
+         "result": "Failed"
+        },
+        {
+         "duration": "0.00064s",
+         "durationInSeconds": 0.0006409883499145508,
+         "name": "testPlus()",
+         "nodeIdentifier": "OldTests/testPlus()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testPlus",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        },
+        {
+         "children": [
+          {
+           "name": "Test skipped - not here",
+           "nodeType": "Skip Message"
+          }
+         ],
+         "duration": "0.0022s",
+         "durationInSeconds": 0.002249002456665039,
+         "name": "testSkips()",
+         "nodeIdentifier": "OldTests/testSkips()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testSkips",
+         "nodeType": "Test Case",
+         "result": "Skipped"
+        }
+       ],
+       "name": "OldTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests",
+       "nodeType": "Test Suite",
+       "result": "Failed"
+      },
+      {
+       "children": [
+        {
+         "children": [
+          {
+           "duration": "0.000035s",
+           "durationInSeconds": 3.504753112792969e-05,
+           "name": "deep()",
+           "nodeIdentifier": "NewSuite/Inner/deep()",
+           "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/Inner/deep()",
+           "nodeType": "Test Case",
+           "result": "Passed"
+          }
+         ],
+         "name": "Inner",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/Inner",
+         "nodeType": "Test Suite",
+         "result": "Passed"
+        },
+        {
+         "children": [
+          {
+           "name": "Test skipped: off",
+           "nodeType": "Skip Message"
+          }
+         ],
+         "name": "off()",
+         "nodeIdentifier": "NewSuite/off()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/off()",
+         "nodeType": "Test Case",
+         "result": "Skipped"
+        },
+        {
+         "duration": "0.0002s",
+         "durationInSeconds": 0.0002048015594482422,
+         "name": "sums()",
+         "nodeIdentifier": "NewSuite/sums()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/sums()",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        },
+        {
+         "duration": "0.000081s",
+         "durationInSeconds": 8.106231689453125e-05,
+         "name": "足し算()",
+         "nodeIdentifier": "NewSuite/足し算()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/%E8%B6%B3%E3%81%97%E7%AE%97()",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        },
+        {
+         "children": [
+          {
+           "duration": "0.000055s",
+           "durationInSeconds": 5.4836273193359375e-05,
+           "name": "1",
+           "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/many(_:)?args=6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+           "nodeType": "Arguments",
+           "result": "Passed"
+          },
+          {
+           "duration": "0.00028s",
+           "durationInSeconds": 0.0002827644348144531,
+           "name": "2",
+           "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/many(_:)?args=d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+           "nodeType": "Arguments",
+           "result": "Passed"
+          }
+         ],
+         "duration": "0.00017s",
+         "durationInSeconds": 0.00016880035400390625,
+         "name": "many(_:)",
+         "nodeIdentifier": "NewSuite/many(_:)",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/many(_:)",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        }
+       ],
+       "name": "NewSuite",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite",
+       "nodeType": "Test Suite",
+       "result": "Passed"
+      }
+     ],
+     "name": "SampleTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests",
+     "nodeType": "Unit test bundle",
+     "result": "Failed"
+    },
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "duration": "0.0008s",
+         "durationInSeconds": 0.000800013542175293,
+         "name": "testMore()",
+         "nodeIdentifier": "MoreTests/testMore()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/OtherTests/MoreTests/testMore",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        }
+       ],
+       "name": "MoreTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/OtherTests/MoreTests",
+       "nodeType": "Test Suite",
+       "result": "Passed"
+      }
+     ],
+     "name": "OtherTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Sample/OtherTests",
+     "nodeType": "Unit test bundle",
+     "result": "Passed"
+    }
+   ],
+   "name": "Sample",
+   "nodeType": "Test Plan",
+   "result": "Failed"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}

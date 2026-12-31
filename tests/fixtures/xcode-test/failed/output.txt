@@ -1,0 +1,61 @@
+Command line invocation:
+    /Applications/Xcode-27.2.0.app/Contents/Developer/usr/bin/xcodebuild test-without-building -scheme Sample -destination platform=macOS -derivedDataPath dd "-only-testing:SampleTests/OldTests" -resultBundlePath /work/failed.xcresult
+
+Resolve Package Graph
+2026-12-31 18:44:01.959 xcodebuild[94217:334679257] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  Sample: /work/sample
+
+Writing result bundle at path:
+	/work/failed.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64_32, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e.x1, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+2026-12-31 18:44:05.757 xcodebuild[94217:334679400]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395
+Details:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.
+Object:   <IDELaunchSession: 0xa7cd9bc00>
+Method:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:
+Thread:   <NSThread: 0xa791d9ec0>{number = 10, name = (null)}
+Test Suite 'Selected tests' started at 2026-12-31 18:44:06.402.
+Test Suite 'SampleTests.xctest' started at 2026-12-31 18:44:06.403.
+Test Suite 'OldTests' started at 2026-12-31 18:44:06.403.
+Test Case '-[SampleTests.OldTests testExpected]' started.
+XCTExpectFailure: matcher accepted Assertion Failure at OldTests.swift:8: failed - not yet
+OldTests.swift:8: Expected failure in -[SampleTests.OldTests testExpected]: failed - not yetReason: (known)
+Test Case '-[SampleTests.OldTests testExpected]' passed (3.432 seconds).
+Test Case '-[SampleTests.OldTests testFails]' started.
+/work/sample/Tests/SampleTests/OldTests.swift:6: error: -[SampleTests.OldTests testFails] : XCTAssertEqual failed: ("3") is not equal to ("4")
+Test Case '-[SampleTests.OldTests testFails]' failed (0.002 seconds).
+Test Case '-[SampleTests.OldTests testPlus]' started.
+Test Case '-[SampleTests.OldTests testPlus]' passed (0.001 seconds).
+Test Case '-[SampleTests.OldTests testSkips]' started.
+/work/sample/Tests/SampleTests/OldTests.swift:7: -[SampleTests.OldTests testSkips] : Test skipped - not here
+Test Case '-[SampleTests.OldTests testSkips]' skipped (0.002 seconds).
+Test Suite 'OldTests' failed at 2026-12-31 18:44:09.843.
+	 Executed 4 tests, with 1 test skipped and 1 failure (0 unexpected) in 3.438 (3.440) seconds
+Test Suite 'SampleTests.xctest' failed at 2026-12-31 18:44:09.844.
+	 Executed 4 tests, with 1 test skipped and 1 failure (0 unexpected) in 3.438 (3.441) seconds
+Test Suite 'Selected tests' failed at 2026-12-31 18:44:09.845.
+	 Executed 4 tests, with 1 test skipped and 1 failure (0 unexpected) in 3.438 (3.443) seconds
+2026-12-31 18:44:30.307 xcodebuild[94217:334679257] [MT] IDETestOperationsObserverDebug: 27.823 elapsed -- Testing started completed.
+2026-12-31 18:44:30.307 xcodebuild[94217:334679257] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:44:30.307 xcodebuild[94217:334679257] [MT] IDETestOperationsObserverDebug: 27.823 sec, +27.823 sec -- end
+
+Test session results, code coverage, and logs:
+	/work/failed.xcresult
+
+Failing tests:
+	OldTests.testFails()
+
+** TEST EXECUTE FAILED **
+
+Testing started
