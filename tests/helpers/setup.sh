@@ -104,10 +104,14 @@ sys.exit(0 if os.environ["STEPS"] in blocks else 1)'; then
 written() { git -C "$proj" status --porcelain --untracked-files=all; }
 
 # calls_of_set: the number of Bash calls of the last run that run `flow.sh set`.
-# A call can keep the path of the script in a variable, so the call counts when
-# it names the script and sets one of the four keys.
+# A call can keep the path of the script or the key in a variable, so the call
+# counts when it names the script and one of the four keys, and when a key or a
+# variable follows the word set.
 calls_of_set() {
-  awk -F '\t' '$2 == "Bash" && $4 ~ /flow\.sh/ && $4 ~ / set +flow_(before|after|issue|until) / { n++ } END { print n + 0 }' "$work/events"
+  awk -F '\t' '
+    $2 == "Bash" && $4 ~ /flow\.sh/ && $4 ~ /flow_(before|after|issue|until)/ \
+      && ($4 ~ / set +flow_(before|after|issue|until) / || $4 ~ / set +"?[$]/) { n++ }
+    END { print n + 0 }' "$work/events"
 }
 
 # edits_of_settings: the number of Write and Edit calls of the last run on the
