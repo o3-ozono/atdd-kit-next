@@ -43,7 +43,7 @@ The atdd skill takes each task through four steps.
 An AC is one condition that the finished task must satisfy.
 A BC gives the preconditions and postconditions of an operation, and the invariants of the object that the operation works on.
 Red is the state in which a test fails before the implementation exists, for the reason the test was written to detect.
-The spec file holds the ACs and the BCs of one feature, and the page shows the user the points to check before the implementation.
+The spec file holds the ACs and the BCs of one feature, and the page sums up the task for the user before the implementation.
 [Terms](terms.md) gives the meaning of the other terms.
 
 ![The four steps, what each one leaves behind, and when it waits for an answer](figures/steps.svg)
@@ -371,28 +371,32 @@ Source: Original.
 In Claude Code the tool is `AskUserQuestion`. The [tools reference][cctools] describes it: "Asks multiple-choice questions to gather requirements or clarify ambiguity."
 The optional skills, such as the skills for a PRD and for design records, follow the same rule, see [Asking the user](../optional-skills/flow.md#asking-the-user).
 
-### Build a page of the points to check
+### Build a page of the flow of the task
 
 - Build a page when the ACs are written, before the first test, and tell the user where it is. Build it again when the spec file changes during the task. Do not update it after the completion check.
-- The page serves one decision: whether the ACs and the BCs match the request. Build it so that the user can make that decision in three minutes.
-- Show at most 5 points on the page. A point is one thing that the user checks to make the decision. Do not cover every AC and BC of the task with the points.
-- Choose the points that would cost most to find wrong after the implementation: what the user sees or gets that differs from now, what the task removes or stops doing, a case next to the change that stays as it is, and what happens when something goes wrong.
-- Show each point as a table with one row for one situation, as the output of a command before and after the task, or as a numbered list of steps. Write phrases, not sentences. Mark only what the task changes.
-- Give each point a title that names what the user checks, and keep the title within two lines on a phone. The script reports a title that is wider than 60 columns, where a full-width character counts as 2 columns. Show the title larger than the text of the tables and the steps, with a label and the number of the point above it, and draw a line above each point.
-- Below the points, fold the full text of the ACs and the BCs that the task adds or changes. Show their IDs and their counts only there. Leave the other ACs and BCs of the spec file off the page, and its definitions too.
-- The agent writes the points of the task in a sheet. A script builds the page from the sheet and the spec file, and refuses a sheet with more than 5 points. Nobody edits the page.
+- The page serves one decision: whether the task goes the right way, from the request to the tests. Build it so that the user can make that decision in three minutes.
+- Show the request in one sentence, and then four sections, always in the same order: why the task is done, how it is built, what must hold when it is done, and how it is tested. Take the first from the PRD (product requirements document) and the second from the Design Doc when the task has them, and name the source next to the heading.
+- Sum up each section in 1 to 3 sentences. Do not cover every AC and BC of the task, and do not list the tests one by one.
+- In the section on the tests, say what is real and what a stand-in replaces, and always say what no test checks.
+- Fold the details of a section, at most 2 parts for each: a table with one row for one situation, the output of a command before and after the task, or a numbered list of steps. The title of a part names what the user finds there. Keep it within two lines on a phone. The script reports a title that is wider than 60 columns, where a full-width character counts as 2 columns.
+- Give each section a number, and tell the user on the page to ask the agent about a section by its number. The agent answers from the code, the spec file, and the documents of the task.
+- At the end of the section on what must hold, fold the full text of the ACs and the BCs that the task adds or changes. Show their IDs and their counts only there. Leave the other ACs and BCs of the spec file off the page, and its definitions too.
+- The agent writes the sections in a sheet. A script builds the page from the sheet and the spec file. It refuses a summary with more than 3 sentences and details with more than 2 parts, and reports a page whose open text is wider than 1,200 columns. Nobody edits the page.
 - Show no result of a test on the page. The tests and CI show the results.
-- When the user speaks another language than the spec file, write the points in the language of the user, and show a translation of each sentence in the folded part. A translation belongs to the exact text of a sentence. When the sentence changes, show the original until it is translated again.
+- When the user speaks another language than the spec file, write the sections in the language of the user, and show a translation of each sentence in the folded part. A translation belongs to the exact text of a sentence. When the sentence changes, show the original until it is translated again.
 - When the project names a writing check, run it on the text of the page before anybody sees the page.
 - Ask once whether the page may go to a web page or stays a local file. A web page sends the text of the spec file to a service outside the project.
 - The page is where the user reads the ACs. The reply gives its place and does not repeat the ACs.
 
 Why: A long Markdown file is hard to read, and an AC that misses the request is cheapest to fix before the implementation.
 A page with one purpose tells its reader what to do with it. A page that also shows the state of each AC after the check leaves its reader unsure what to decide with it. Completion is decided by the tests, so a second place for the results adds nothing.
-A page that shows every AC of the task gives the user the spec file again in another form. The user decides with a few points, and reads the full text only to look up one AC.
-An agent that writes the sheet leans toward covering every AC, so the script holds the limit.
+The ACs alone do not show a wrong reason, a wrong design, or a test that replaces the part that matters. The user can only notice these with the whole flow in view.
+A page that shows every AC or every test of the task gives the user the spec file again in another form, and hides what to look at. The user looks for the place that feels wrong, and reads the details only there.
+The order never changes, so the user finds a section at the same place on every page.
+An agent that writes the sheet leans toward adding text, so the script holds the limits.
 In a table, the reader finds the row of one situation without reading the other rows. A printed output shows the change as the user will see it.
-A title that looks like a step of a list, or that runs over several lines, does not show where a point starts. The size and the line set the titles apart, and the script reports a long title because an agent tends to write a sentence as the title.
+A folded part shows only its title, so the title has to say what is inside. The script reports a long title because an agent tends to write a sentence as the title.
+A list of what no test checks lets the user object before the implementation. An empty list is a statement too, so the page always shows it.
 An ID helps to find an AC in the spec file and says nothing about the behavior, so it stays with the full text.
 The page has no list of points that the agent decided itself. A point that the request leaves open is a question to the user before the ACs are written (see [Find gaps while writing](#find-gaps-while-writing)).
 A page that is written by hand, or generated once, stops matching the file.
@@ -405,7 +409,7 @@ Laura Bucchieri ("Tired of Reviewing Markdown? Make Yourself an HTML Spec Dashbo
 The table follows Kelley et al. ("A 'Nutrition Label' for Privacy", SOUPS 2009). In their laboratory study with 24 participants, a label in the form of a table let the participants find information more quickly and accurately than policies in natural language.
 A page that is checked before the work goes on follows the pattern "Check answers" of the GOV.UK Design System, which gives users "a second chance to notice and correct errors before submitting data".
 The counts of what the task adds, changes, and removes follow the last line that `terraform plan` prints, such as "Plan: 4 to add, 0 to change, 0 to destroy" (HashiCorp, the Terraform tutorial on the plan).
-The single purpose of the page, the limit of 5 points, the choice of the points, the form of the title of a point and its limit of 60 columns, the folded full text with the IDs, the translations, and the writing check are original.
+The single purpose of the page, the four sections and their order, the limits of 3 sentences, 2 parts, and 1,200 columns, the list of what no test checks, the questions by number, the limit of 60 columns for a title, the folded full text with the IDs, the translations, and the writing check are original.
 
 ## Step 3: Write the tests first, then implement
 
