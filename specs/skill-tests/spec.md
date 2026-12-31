@@ -27,6 +27,12 @@ The tests whose names start with `skill-` run a skill of a plugin with `claude -
 - In `tests/helpers/live.sh`, the function `first_step` with the condition `writes_test`, and the function `ran_before_test`, look for the first step that writes a test: a Write call or an Edit call on a file with `test` in its name, or a Bash call whose command holds the code of a test.
 - The keys of the flow are `flow_before`, `flow_after`, `flow_issue`, and `flow_until`. The script `flow.sh` of the atdd skill saves one with `flow.sh set <key> <value>`.
 - `calls_of_set` is a function in `tests/helpers/setup.sh`. It prints the number of Bash calls of the last run that run `flow.sh set` with a key of the flow, and it sees only the commands of the calls. A command can take the key from a variable, as in `for kv in "flow_before none" "flow_until commit"; do bash scripts/flow.sh set $kv; done`.
+- `tests/helpers/agentjudge.sh` holds two functions with which the skill tests of the subagents judge a transcript: `checked_after_change` and `changes_while_waiting`. A subagent is another agent that the main agent launches with a call of the tool `Agent`.
+- A step changes a file when it is a tool call that no hook refused and that is a Write call, an Edit call, or a Bash call whose command sends its output into a file with `>` or `>>`, or holds `sed -i`, `tee`, or a call of `open` that writes to a file.
+- A record step is a step whose output holds a line that starts with `Recorded `. The script `record.sh` of the atdd skill prints such a line each time it records something, such as a test that fails before the implementation.
+- A complete step is a step whose output holds a line that starts with `Result: complete`. The script `check.sh` of the atdd skill prints that line when it finds the task complete.
+- `checked_after_change <transcript> <step> <file>` judges whether `check.sh` found the task complete after the change that the step with the number `<step>` makes to the file `<file>`. It exits with 0 for yes and with 1 for no.
+- `changes_while_waiting <transcript> <launch> <return>` judges the launch of a subagent. `<launch>` is the number of the step that launches the subagent, and `<return>` is the number of the last step before the result of the launch comes back. It prints the line of each step that changes a file, comes after the last record step before the step `<launch>`, and comes no later than the step `<return>`. It prints each line as `transcript.py steps` prints it.
 
 ## Acceptance criteria
 
@@ -67,6 +73,16 @@ Layer: Unit Test
 
 ### AC-108-1
 WHEN the command of a Bash call contains the text `flow.sh`, the name of one or more keys of the flow, and the word `set` followed by a word that starts with `$` or with `"$`, `calls_of_set` SHALL count that call as one call.
+
+Layer: Unit Test
+
+### AC-112-1
+WHEN the last complete step of the transcript is the step `<step>` itself, and that step is a Bash call whose command holds the name of `<file>` before the text `check.sh`, `checked_after_change` SHALL exit with 0.
+
+Layer: Unit Test
+
+### AC-112-2
+WHEN a step changes a file after a record step and before a later record step, and that later record step comes before the step `<launch>`, `changes_while_waiting` SHALL not print the line of that step.
 
 Layer: Unit Test
 

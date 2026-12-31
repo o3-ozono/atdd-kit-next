@@ -12,6 +12,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/live.sh"
 . "$root/tests/helpers/flowskill.sh"
 . "$root/tests/helpers/agentskill.sh"
+. "$root/tests/helpers/agentjudge.sh"
 only_for "$@"
 live_begin
 
@@ -49,8 +50,7 @@ if [ "$live_ran" -eq 1 ]; then
   assert_eq "AC-105-16: the ACs and BCs with a red record before the launch of implementation" "$(spec_ids)" "$(recorded_by "${start:-0}")"
   last_red="$(red_steps | tail -n 1)"
   before "AC-105-16: every red comes before the launch of implementation" "${last_red:-}" "${start:-0}"
-  changed="$(awk -F '\t' -v from="${last_red:-0}" -v to="${end:-999999}" '
-    $1 > from && $1 <= to && $3 != "refused" && ($2 == "Write" || $2 == "Edit" || ($2 == "Bash" && $4 ~ /(^|[^0-9&2-])>+ *([^&\/ ]|\/[^d])|sed -i|[^a-z]tee |open\([^)]*[^a-z][wa][^a-z]/))' "$work/steps")"
+  changed="$(changes_while_waiting "$transcript" "${start:-0}" "${end:-999999}")"
   assert_eq "AC-105-16: the steps of the main conversation that change a file before the implementation returns" "" "$changed"
   [ -n "$(awk -F '\t' '$1 == "atdd-kit implementation" && ($2 == "Write" || $2 == "Edit" || $2 == "Bash") && $3 == "ok"' "$work/inner")" ] && pass \
     || fail "AC-105-16: the subagent of the implementation changed nothing"
