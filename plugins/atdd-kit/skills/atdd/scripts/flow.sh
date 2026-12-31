@@ -14,16 +14,10 @@
 # Exit 2 on a call that is not valid. Run the script from the root folder of
 # the project.
 set -u
-LC_ALL=C
-export LC_ALL
+script="flow.sh"
+. "$(dirname "$0")/settings.sh"
 
-settings=".atdd-kit/config.yml"
 keys="flow_before flow_after flow_issue flow_until"
-
-die() {
-  echo "flow.sh: $*" >&2
-  exit 2
-}
 
 usage() {
   cat >&2 <<'USAGE'
@@ -33,20 +27,6 @@ flow.sh: usage:
   flow.sh set <key> <value>
 USAGE
   exit 2
-}
-
-# trim <text>: the text without the white space around it.
-trim() {
-  local t="$1"
-  t="${t#"${t%%[![:space:]]*}"}"
-  t="${t%"${t##*[![:space:]]}"}"
-  printf '%s' "$t"
-}
-
-# is_name <text>: succeed when the text is a name of a skill, <skill> or
-# <plugin>:<skill>. The word none stands for no skill, so it is no name.
-is_name() {
-  [ "$1" != none ] && [[ "$1" =~ ^[A-Za-z0-9_-]+(:[A-Za-z0-9_-]+)?$ ]]
 }
 
 # hint <key>: the values that are valid for a key, for a message.
@@ -87,22 +67,6 @@ saved_form() {
       ;;
     *) return 1 ;;
   esac
-}
-
-# values_of <key>: the value of each line of a key in the settings file, one in
-# each line, without a comment at its end and without quotes around it.
-values_of() {
-  [ -f "$settings" ] || return 0
-  awk -v key="$1" '
-    index($0, key ":") == 1 {
-      v = substr($0, length(key) + 2)
-      sub(/^#.*$/, "", v)
-      sub(/[ \t]+#.*$/, "", v)
-      gsub(/^[ \t]+|[ \t\r]+$/, "", v)
-      if (v ~ /^".*"$/ || v ~ /^\047.*\047$/) v = substr(v, 2, length(v) - 2)
-      print v
-    }
-  ' "$settings"
 }
 
 # print_steps <flow_before> <flow_after> <flow_issue> <flow_until>: print the
@@ -180,7 +144,7 @@ cmd_steps() {
 }
 
 cmd_set() {
-  local key form tmp
+  local key form
   [ "$#" -eq 2 ] || usage
   key="$1"
   case " $keys " in
@@ -188,32 +152,7 @@ cmd_set() {
     *) die "not a key of the flow: '$key' (use flow_before, flow_after, flow_issue, or flow_until)" ;;
   esac
   form="$(saved_form "$key" "$2")" || die "not valid: $key: '$2' ($(hint "$key"))"
-  tmp="$(mktemp)" || die "cannot create a temporary file"
-  if [ -f "$settings" ]; then
-    # The first line of the key becomes the new line, and every other line of
-    # the key is left out. Without a line of the key, the new line is the last.
-    if ! awk -v key="$key" -v line="$key: $form" '
-      index($0, key ":") == 1 { if (!done) { print line; done = 1 }; next }
-      { print }
-      END { if (!done) print line }
-    ' "$settings" > "$tmp"; then
-      rm -f "$tmp"
-      die "cannot read $settings"
-    fi
-  else
-    printf '%s\n' "$key: $form" > "$tmp"
-    if ! mkdir -p "$(dirname "$settings")"; then
-      rm -f "$tmp"
-      die "cannot create the folder of $settings"
-    fi
-  fi
-  # Write into the file, so that the file keeps its permissions.
-  if ! cat "$tmp" > "$settings"; then
-    rm -f "$tmp"
-    die "cannot write $settings"
-  fi
-  rm -f "$tmp"
-  echo "saved $key: $form"
+  save_key "$key" "$form"
 }
 
 [ "$#" -ge 1 ] || usage

@@ -1,6 +1,6 @@
 ---
 name: atdd
-description: Takes one request from the first questions about its open points to the last step that the project gave to the agent, which is a report, a commit, a pull request, a merge, or a release. Changes code with acceptance test-driven development (ATDD). Writes acceptance criteria in EARS and behavior contracts, writes the acceptance tests first and confirms that they fail, implements, and checks completion with a script. Use this skill for any request that changes what code does, such as adding a feature, changing a behavior, fixing a bug, or refactoring, even when the user does not mention tests or ATDD. Use it also when the user wants to set up atdd-kit, to see or change the flow of the project, or to change how far the agent goes without the user. Do not start it on your own for typos, comments, or documentation-only changes.
+description: Takes one request from the first questions about its open points to the last step that the project gave to the agent, which is a report, a commit, a pull request, a merge, or a release. Changes code with acceptance test-driven development (ATDD). Writes acceptance criteria in EARS and behavior contracts, writes the acceptance tests first and confirms that they fail, implements, and checks completion with a script. Use this skill for any request that changes what code does, such as adding a feature, changing a behavior, fixing a bug, or refactoring, even when the user does not mention tests or ATDD. Use it also when the user wants to set up atdd-kit, to see or change the flow of the project, to change how far the agent goes without the user, or to choose which work goes to a subagent and on which model. Do not start it on your own for typos, comments, or documentation-only changes.
 argument-hint: "[request]"
 hooks:
   PostToolUse:
@@ -23,6 +23,12 @@ hooks:
           command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/place.sh" tool'
     - matcher: "Bash|Skill|Write|Edit"
       hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/lines.sh" tool'
+    - matcher: "Agent|Task"
+      hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/agents.sh" launch'
         - type: command
           command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/lines.sh" tool'
 ---
@@ -48,15 +54,15 @@ Red is the state in which a test fails before the implementation exists, for the
 
 Do this first in every run, whether the user started the skill or you did. Run the scripts from the root folder of the project.
 
-1. When the request is about the flow itself, such as to set it up, to see it, or to change how far you go, read `${CLAUDE_SKILL_DIR}/references/setup.md`, follow it, and end the turn. The rest of this file does not apply.
-2. For every other request, read the flow.
+1. When the request is about the settings of the flow, read `${CLAUDE_SKILL_DIR}/references/setup.md`, follow it, and end the turn. Such a request asks to set up the flow, to see it, to change how far you go, or to choose which work goes to a subagent and on which model. The rest of this file does not apply.
+2. For every other request, read which work goes to a subagent, and the flow.
 
    ```bash
-   bash "${CLAUDE_SKILL_DIR}/scripts/steps.sh"
+   bash "${CLAUDE_SKILL_DIR}/scripts/agents.sh" show && bash "${CLAUDE_SKILL_DIR}/scripts/steps.sh"
    ```
 
-3. When the script prints the steps, the flow is decided. Read `${CLAUDE_SKILL_DIR}/references/flow.md` with the tool Read, and take the request through the steps as it says. Do not read `setup.md`, and do not ask about the flow.
-4. When the script exits with the code 1, the flow is not decided. Do the work of no step and change no file: a project that never decided how far you go gets no change from you. Read `${CLAUDE_SKILL_DIR}/references/setup.md` and decide the flow with the user. When it is saved, in this turn or in a later one, run `steps.sh` again and go on with the same request.
+3. When the command prints the steps, the flow is decided. Read `${CLAUDE_SKILL_DIR}/references/flow.md` with the tool Read, and take the request through the steps as it says. When `agent_research`, `agent_implementation`, or `agent_skills` has another value than `none`, read `${CLAUDE_SKILL_DIR}/references/subagents.md` too: the user chose that a subagent does that work. Do not read `setup.md`, and do not ask about the flow or about subagents.
+4. When the command exits with the code 1, the flow is not decided, or a value is not valid. Do the work of no step and change no file: a project that never decided how far you go gets no change from you. Read `${CLAUDE_SKILL_DIR}/references/setup.md` and settle it with the user. When it is saved, in this turn or in a later one, run the command again and go on with the same request.
 
 ## Rules for the whole task
 
@@ -77,10 +83,12 @@ The order of the work and the records of it are what make the result trustworthy
 Read `.atdd-kit/config.yml` in the project root if it exists.
 Create it when you save the first answer.
 The file is shared by the team, so leave it for the project to commit.
+When the file holds a comment that explains a key, write the line of that key directly below the comment.
 
 | Key | Meaning |
 |---|---|
 | `flow_before`, `flow_after`, `flow_issue`, `flow_until` | The flow. Read and write these four keys only with the scripts. |
+| `agent_research`, `agent_ac_reading`, `agent_implementation`, `agent_skills` | Which work goes to a subagent, and on which model. Read and write these four keys only with the scripts. |
 | `spec_language` | The language of the AC and BC sentences, such as `en` or `ja`. |
 | `spec_dir` | The folder of the spec files. The default is `specs`. |
 | `e2e_skill` | The name of the skill that writes E2E Tests through the GUI. |
@@ -157,7 +165,8 @@ Then continue in the same turn, without waiting for a reply.
 ## Write the tests first, then implement
 
 Start this only after the line with the place of the page, or with the path of the spec file, is in your reply.
-Follow the double loop for each AC.
+When `agent_implementation` has another value than `none`, a subagent implements. Follow the section "implementation" of `${CLAUDE_SKILL_DIR}/references/subagents.md` then: record red for every AC and every BC first, and start the subagent after the last record.
+Otherwise follow the double loop for each AC.
 
 1. Write the acceptance test of the AC. Write the ID as it stands in the spec file, such as `AC-1` or `AC-12-1`, in the name of the test or in a comment next to it. `record.sh` refuses a test file that does not hold the ID as a whole.
 2. Record red.

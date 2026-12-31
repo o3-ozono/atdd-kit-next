@@ -113,8 +113,17 @@ A property test cannot find a purpose that no AC states. The questions to the us
 ## One reading without context
 
 You know what you meant, so you do not notice a sentence that means something else to others.
-Before you write the spec file, start one subagent without the conversation, on a small and fast model, and give it only the prompt below with the text of the definitions, the ACs, and the BCs.
+Before you write the spec file, have one subagent without the conversation read them.
+The key `agent_ac_reading` of the settings, as `agents.sh show` printed it, decides the model.
 
+| Value of `agent_ac_reading` | Do this |
+|---|---|
+| `none` | Start no subagent, and have nobody else read the text. Say in the report that nobody read the ACs without context. |
+| `session` | Start one subagent and give the call no model. |
+| The name of a model | Start one subagent on that model. |
+
+- Give the call the description `atdd-kit ac-reading`, exactly in this form, and no type of agent. Wait for its result. A hook compares the call with the settings and refuses one that does not agree.
+- Give the subagent only the prompt below with the text of the definitions, the ACs, and the BCs.
 - Rewrite a sentence when a finding shows a second meaning. When the choice between the meanings changes what gets built and the request does not decide it, ask the user.
 - Ignore a finding that gives no second meaning.
 - Do this once for each task. Do not have the rewritten sentences read again.

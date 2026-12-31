@@ -20,7 +20,9 @@
 #          the wait. The line of the first step starts the wait for the line of
 #          the second step, and the line of the step `atdd` starts the wait for
 #          the line of the step after it
-#   tool   before a call of Bash, Skill, Write, or Edit: refused while the line
+#   tool   before a call of Bash, Skill, Write, or Edit, or of the tool that
+#          starts a subagent, which counts as the call of a skill when the
+#          subagent runs one: refused while the line
 #          of the first step waits, unless the call reads the flow, refused
 #          while the line of the second step waits, when the call does the work
 #          of a later step, and refused while the line of the step after `atdd`

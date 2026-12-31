@@ -16,7 +16,9 @@ text   For a text of the reply. A text with a line that starts with
        of the second step waits, and from the line of the step `atdd` on, the
        line of the step after it. A text that shows the line of another step
        ends such a wait. A text that shows a report ends all of these.
-tool   Before a call of Bash, Skill, Write, or Edit. While the line of the first
+tool   Before a call of Bash, Skill, Write, or Edit, or of the tool that starts a
+       subagent. A subagent that runs a skill of the flow counts as the call of
+       that skill, and no other subagent is refused. While the line of the first
        step waits, a call that does not read the flow is refused. While the line
        of the second step waits, a call that does the work of a later step is
        refused: a new branch, a commit, a merge, a push, a call of gh that
@@ -54,6 +56,10 @@ ROUNDS = 2
 OLD = 24 * 60 * 60
 
 TOOLS = ("Bash", "Skill", "Write", "Edit")
+# The tool that starts a subagent, with its earlier name, and the start of the
+# description of a subagent that runs a skill. The name of the skill follows.
+AGENT_TOOLS = ("Agent", "Task")
+SKILL_LAUNCH = "atdd-kit skill "
 STEP = re.compile(r"(\d+)\. (.+)")
 STEP_LINE = re.compile(r"Step \d+ of \d+: ")
 ATDD_LINE = re.compile(r"Step \d+ of \d+: atdd\. Next: ")
@@ -349,6 +355,15 @@ def text(data, folder, session):
         state.save()
 
 
+def as_skill_call(tool, given):
+    """Return a call that starts a subagent for a skill as the call of that skill.
+    Return any other call as it is."""
+    description = given.get("description") if tool in AGENT_TOOLS and isinstance(given, dict) else None
+    if isinstance(description, str) and description.startswith(SKILL_LAUNCH):
+        return "Skill", {"skill": description[len(SKILL_LAUNCH):].strip()}
+    return tool, given
+
+
 def reads_flow(tool, given):
     """Say whether a call reads the flow: a Bash call of steps.sh or of flow.sh."""
     command = given.get("command")
@@ -412,8 +427,7 @@ def reason_next(line):
 
 def tool(data, folder, session, started):
     state = State(folder, session)
-    name = data.get("tool_name")
-    given = data.get("tool_input")
+    name, given = as_skill_call(data.get("tool_name"), data.get("tool_input"))
     if not state.exists() or name not in TOOLS or not isinstance(given, dict):
         return
     if not reason_for(state.read(), name, given):
