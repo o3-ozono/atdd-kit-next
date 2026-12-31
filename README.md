@@ -6,12 +6,13 @@ atdd-kit-next distributes plugins for acceptance test-driven development (ATDD) 
 
 A coding agent that writes tests after it has seen the implementation tends to write tests that only confirm what the code already does. So `atdd-kit` has the agent write the tests before the implementation, and a script decides completion.
 
-The repository distributes two plugins.
+The repository distributes three plugins.
 
 | Plugin | Content |
 |---|---|
 | `atdd-kit` | Holds one skill, the atdd skill. It takes a coding request from writing the conditions of completion to the completion check, and goes on to the commit or the merge as the settings of the project say. |
 | `atdd-kit-upstream` | An optional plugin to use before `atdd-kit`. Its skills write documents of the requirements and the design. |
+| `atdd-kit-ios` | An optional plugin for projects whose tests run with `xcodebuild`. Its skill also checks whether the selected tests ran. |
 
 ## What it does
 
@@ -189,9 +190,25 @@ Install it with this command:
 claude plugin install atdd-kit-upstream@atdd-kit-next
 ```
 
+### Run the tests of an Xcode project
+
+`xcodebuild` exits with 0 even when no test matches `-only-testing`. A wrong test name then looks like a pass, which is a problem for ATDD, where a test has to fail first. The skill `xcode-test` of `atdd-kit-ios` runs `xcodebuild` through a script that fails when a selected test did not run.
+
+After the install, the agent uses the skill whenever it runs tests with `xcodebuild`, also when the atdd skill records a failing test. You can also call it yourself.
+
+```text
+/atdd-kit-ios:xcode-test Run the tests of AppTests
+```
+
+It needs Xcode and the Python 3 that comes with Xcode. Install it with this command:
+
+```bash
+claude plugin install atdd-kit-ios@atdd-kit-next
+```
+
 ## How it works
 
-[`docs/methodology/`](docs/methodology/README.md) gives the rules that the atdd skill follows, each with its reason and its source. [`docs/optional-skills/`](docs/optional-skills/README.md) gives the rules for optional skills that are used before and after the atdd skill, such as an interview about the request or writing E2E Tests (end-to-end tests, which start the whole application and use it). Of the optional skills, the skill for a PRD and the skill for a Design Doc and ADRs are in `atdd-kit-upstream`. The other optional skills are not built yet.
+[`docs/methodology/`](docs/methodology/README.md) gives the rules that the atdd skill follows, each with its reason and its source. [`docs/optional-skills/`](docs/optional-skills/README.md) gives the rules for optional skills that are used before and after the atdd skill, such as an interview about the request or writing E2E Tests (end-to-end tests, which start the whole application and use it). Of the optional skills, the skill for a PRD and the skill for a Design Doc and ADRs are in `atdd-kit-upstream`, and the skill that runs the tests of an Xcode project is in `atdd-kit-ios`. The other optional skills are not built yet.
 
 ## License
 

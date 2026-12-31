@@ -31,6 +31,7 @@ The [flow](flow.md) of a project says which of them run, and how far the atdd sk
   - [State table](ui-and-state.md#state-table)
   - [Mock](ui-and-state.md#mock)
   - [Open point: how much operation knowledge to keep](ui-and-state.md#open-point-how-much-operation-knowledge-to-keep)
+- [Tests of an Xcode project](xcode-tests.md): the script that runs `xcodebuild` and checks whether the selected tests ran.
 - [Running the app and review](running-and-review.md): what the user runs after the report.
 - [Flow](flow.md): the steps from a request to the report, the merge, or the release, the settings that hold them, and how the atdd skill takes them.
   - [What the flow is](flow.md#what-the-flow-is)
@@ -62,17 +63,19 @@ The figure shows what each optional skill adds to that work.
 | Mock | Shows a mock of a screen before implementation. | The layout becomes material for ACs. |
 | State table | Keeps the states and events of a stateful object in a table. | The rows become material for BCs. |
 | Screen map and E2E Tests | Keeps a map of the screens and writes E2E Tests with e2e, a [test framework of that name](ui-and-state.md#e2e-tests). | ACs use the names in the map. When the project settings name this skill, the atdd skill calls it for E2E Tests through the GUI. |
+| Tests of an Xcode project | Runs `xcodebuild` through a script that fails when a selected test did not run. | The atdd skill runs its tests with the command that this skill gives. |
 | Running the app and review | No skill. Use the skills bundled with Claude Code. | The user runs them after the report. |
 | Flow | No skill of its own. The settings say which skills run before and after the implementation, and what the last step is. | The atdd skill decides the flow with the user, and takes each request through it. |
 
 ## Plugins
 
-The skills ship in three plugins, so that a project installs only what it uses.
+The skills ship in four plugins, so that a project installs only what it uses.
 
 | Plugin | Skills | State |
 |---|---|---|
 | `atdd-kit` | The atdd skill | Built. |
 | `atdd-kit-upstream` | Interview and PRD, spike, Design Doc and ADR | The skill `prd` for the interview and the PRD, and the skill `design-doc` for the Design Doc and the ADR, are built. Spike is not built yet. |
+| `atdd-kit-ios` | Tests of an Xcode project | The skill `xcode-test` is built. Why it is a plugin of its own is in [ADR 0004](../adr/0004-ios-parts-in-their-own-plugin.md). |
 | `atdd-kit-ui` | Screen map and E2E Tests, state table, mock | Not built yet. |
 
 Why: A project turns a plugin on or off as a whole. The setting that hides one skill does not apply to skills from a plugin that was installed from a marketplace ([Claude Code settings reference][ccsettings]).
