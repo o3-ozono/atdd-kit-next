@@ -18,17 +18,22 @@ s = s.replace("1 or more", "`<i>1</i>` or more")
 with open(sys.argv[1], "w", encoding="utf-8") as f:
     f.write(s)
 PY
-write_sheet <<'JSON'
+write_task <<'JSON'
 {
   "kind": "<b>kind</b>",
   "title": "<img src=y> title",
-  "parts": [
+  "request": "<b>request</b>",
+  "why": {"from": "<i>PRD</i>", "summary": ["<b>why</b>"], "details": [
     {"table": "<i>table</i>", "columns": ["<u>column</u>", "After"],
      "rows": [["<s>row</s>", {"text": "<script>alert(3)</script>", "not": "<em>not</em>", "note": "<a href=x>link</a>"}]],
      "note": "<q>note</q>"},
-    {"output": "<h4>output</h4>", "now": "<svg onload=alert(4)>", "after": "[[<iframe>]] `<i>code</i>`"},
-    {"steps": "<ul>steps</ul>", "items": [{"text": "<li>step</li>", "note": "<br>"}]}
-  ]
+    {"output": "<h4>output</h4>", "now": "<svg onload=alert(4)>", "after": "[[<iframe>]] `<i>code</i>`"}
+  ]},
+  "how": {"path": ["<b>first</b>", "<b>second</b>"], "details": [
+    {"steps": "<nav>steps</nav>", "items": [{"text": "<li>step</li>", "note": "<br>"}]}
+  ]},
+  "what": {"all": ["<b>condition</b>"]},
+  "test": {"untested": ["<b>untested</b>"]}
 }
 JSON
 run_page --lang ja
@@ -39,13 +44,14 @@ translate "the total grows by the price." "<script>alert(2)</script>"
 run_page --lang ja
 assert_contains "AC-10: the translation" "$(shown full-bc-1)" "<script>alert(2)</script>"
 all="$(shown)"
-for part in "<b>kind</b>" "<img src=y> title" "<i>table</i>" "<u>column</u>" "<s>row</s>" "<script>alert(3)</script>" \
+for part in "<b>kind</b>" "<img src=y> title" "<b>request</b>" "<i>PRD</i>" "<b>why</b>" "<b>first</b>" "<b>second</b>" "<b>condition</b>" "<b>untested</b>" \
+  "<i>table</i>" "<u>column</u>" "<s>row</s>" "<script>alert(3)</script>" \
   "<em>not</em>" "<a href=x>link</a>" "<q>note</q>" "<h4>output</h4>" "<svg onload=alert(4)>" "<iframe>" "<i>code</i>" \
-  "<ul>steps</ul>" "<li>step</li>" "<br>"; do
+  "<nav>steps</nav>" "<li>step</li>" "<br>"; do
   assert_contains "AC-10: the sheet" "$all" "$part"
 done
 tags="$(python3 "$page_text" tags "$html_file" 2>&1)"
-for tag in img script b i u s em a q h4 svg iframe ul br; do
+for tag in img script b i u s em a q h4 svg iframe nav br; do
   assert_eq "AC-10: no element $tag" "" "$(printf '%s\n' "$tags" | grep -x "$tag")"
 done
 

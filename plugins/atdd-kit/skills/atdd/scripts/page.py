@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a page with the points that the user checks to decide whether the ACs and the BCs of a task match the request.
+"""Build a page that sums up a task from the request to the tests, for the decision whether it goes the right way.
 
 Usage:
   page.py <spec-file> [--lang <language>]
@@ -10,17 +10,21 @@ Run it from the project root. The files are in .atdd-kit/page/, which Git ignore
   <name>.sheet.json   the sheet of the task, which the skill writes before it runs this script
   <name>.<lang>.json  the translations, when the page needs some
 
-The sheet holds at most 5 parts. Each part is one point that the user checks,
-shown as a table with one row for one situation, as the output that a command
-prints before and after the task, or as a list of steps. references/page.md
-gives its form. The script refuses a sheet in another form or with more parts,
-and prints "long: <phrase>" for each phrase of the sheet that is longer than 80
-characters, and for the title of a part that is wider than 60 columns.
+The sheet holds the request and four sections: why the task is done, how it is
+built, what must hold, and how it is tested. The page shows the summary of each
+section, and keeps its details folded: tables, outputs of a command, and lists
+of steps. references/page.md gives the form of the sheet. The script refuses a
+sheet in another form, a summary with no sentence or with more than 3, and
+details with more than 2 parts. It prints "long: <phrase>" for each phrase of
+the sheet that is longer than 80 characters and for the title of a part that is
+wider than 60 columns, and "long page: <width>" when the text that shows while
+every part is folded is wider than 1,200 columns.
 
-Below the points, one folded part holds the full text of the ACs and the BCs of
-the task: the ones that record.sh reset did not write down with the same text
-at the start of the task. It also counts the added, the changed, the removed,
-and the unchanged ones. The IDs of the ACs and the BCs stand in that part only.
+At the end of the section what, one folded part holds the full text of the ACs
+and the BCs of the task: the ones that record.sh reset did not write down with
+the same text at the start of the task. It also counts the added, the changed,
+the removed, and the unchanged ones. The IDs of the ACs and the BCs stand in
+that part only. Without a sheet, the page holds that part alone.
 
 --lang is the language of the page, such as ja. The default is spec_language of
 .atdd-kit/config.yml. Write the sheet in the language of the page. A sentence
@@ -55,14 +59,23 @@ AC_ID = r"AC-\d+(?:-\d+)?"
 ANY_ID = r"(?:AC|BC)-\d+(?:-\d+)?"
 # A phrase of the sheet that is longer than this is reported.
 LONG = 80
-# The title of a part that is wider than this, in columns, is reported: the
-# title of a point should stay within two lines in a window 360 px wide.
+# The title of a part that is wider than this, in columns, is reported: a title
+# should stay within two lines in a window 360 px wide.
 WIDE = 60
-# A sheet with more parts than this is refused: the page is for a few points.
-MOST = 5
+# A page whose open text is wider than this, in columns, is reported: more text
+# hides what the user has to look at.
+WIDE_PAGE = 1200
+# The limits of a section. The script refuses more, because the page is a summary.
+MOST_SENTENCES = 3
+MOST_PARTS = 2
+SECTIONS = ("why", "how", "what", "test")
 KINDS = ("table", "output", "steps")
 KEYS = {
-    "sheet": {"kind", "title", "parts"},
+    "sheet": {"kind", "title", "request", *SECTIONS},
+    "why": {"from", "summary", "details"},
+    "how": {"from", "summary", "path", "details"},
+    "what": {"summary", "all", "details"},
+    "test": {"summary", "untested", "details"},
     "table": {"table", "columns", "rows", "note"},
     "output": {"output", "now", "after", "note"},
     "steps": {"steps", "items", "note"},
@@ -207,12 +220,12 @@ class Words:
 
 
 class Sheet:
-    """The sheet of a task: its kind, its title, and its parts, as references/page.md gives them."""
+    """The sheet of a task: its kind, its title, the request, and the four sections, as references/page.md gives them."""
 
     def __init__(self, path):
         self.path = path
-        self.kind = self.title = ""
-        self.parts, self.phrases, self.titles = [], [], set()
+        self.kind = self.title = self.request = ""
+        self.sections, self.phrases, self.titles = {}, [], set()
         if not os.path.exists(path):
             return
         try:
@@ -220,16 +233,12 @@ class Sheet:
         except ValueError as e:
             self.wrong(f"it is not valid JSON: {e}")
         if not isinstance(sheet, dict):
-            self.wrong("it must hold one JSON object with the keys `kind`, `title`, and `parts`.")
+            self.wrong(f"it must hold one JSON object with the keys {', '.join(f'`{k}`' for k in ('kind', 'title', 'request', *SECTIONS))}.")
         self.keys(sheet, "sheet", "the sheet")
-        self.kind = self.phrase(sheet, "kind", "the sheet")
-        self.title = self.phrase(sheet, "title", "the sheet")
-        parts = sheet.get("parts", [])
-        if not isinstance(parts, list):
-            self.wrong("`parts` must be a list of tables, outputs, and lists of steps.")
-        if len(parts) > MOST:
-            self.wrong(f"it holds {len(parts)} parts. A sheet with more than {MOST} parts is refused: keep the points that the user most needs to check.")
-        self.parts = [self.part(p, f"part {n}") for n, p in enumerate(parts, 1)]
+        self.kind = self.phrase(sheet, "kind", "the sheet", needed=True)
+        self.title = self.phrase(sheet, "title", "the sheet", needed=True)
+        self.request = self.phrase(sheet, "request", "the sheet", needed=True)
+        self.sections = {name: self.section(sheet.get(name), name) for name in SECTIONS}
 
     def wrong(self, problem):
         die(f"the sheet '{self.path}': {' '.join(str(problem).split())}")
@@ -252,6 +261,39 @@ class Sheet:
         if value:
             self.phrases.append(value)
         return value
+
+    def phrases_of(self, found, key, where, needed=False):
+        """A list of texts, such as the sentences of a summary."""
+        value = found.get(key)
+        if value is None and not needed:
+            return []
+        if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() for v in value):
+            self.wrong(f"{where} needs `{key}` as a list of texts." if needed else f"{where}: `{key}` must be a list of texts.")
+        self.phrases += value
+        return value
+
+    def section(self, found, name):
+        where = f"`{name}`"
+        if not isinstance(found, dict):
+            self.wrong(f"it needs the section {where} as an object.")
+        self.keys(found, name, where)
+        section = {
+            "from": self.phrase(found, "from", where, needed=True) if "from" in KEYS[name] else "",
+            "summary": self.phrases_of(found, "summary", where, needed=True),
+            "path": self.phrases_of(found, "path", where),
+            "all": self.phrases_of(found, "all", where),
+            "untested": self.phrases_of(found, "untested", where, needed=name == "test"),
+        }
+        count = len(section["summary"])
+        if not 1 <= count <= MOST_SENTENCES:
+            self.wrong(f"the `summary` of {where} holds {count} sentences. A summary holds 1 to {MOST_SENTENCES} sentences: move the rest into `details`, or leave it out.")
+        parts = found.get("details", [])
+        if not isinstance(parts, list):
+            self.wrong(f"{where}: `details` must be a list of tables, outputs, and lists of steps.")
+        if len(parts) > MOST_PARTS:
+            self.wrong(f"the `details` of {where} hold more than {MOST_PARTS} parts: {len(parts)}. Keep the ones that the user needs to judge the section.")
+        section["details"] = [self.part(p, f"{where}, part {n}") for n, p in enumerate(parts, 1)]
+        return section
 
     def part(self, found, where):
         if not isinstance(found, dict) or sum(k in found for k in KINDS) != 1:
@@ -376,17 +418,20 @@ class Builder:
 
     def table(self, part, anchor):
         width = len(part["columns"])
+        # The color tells what the task changes from what it leaves as it is, so
+        # a table without an unchanged cell needs none.
+        color = any(c["same"] for row in part["rows"] for c in row)
         shares = {2: (42, 58), 3: (28, 28, 44)}.get(width, [100 // width] * width)
         cols = "".join(f'<col style="width:{share}%">' for share in shares)
         head = "".join(f"<th>{rich(c)}</th>" for c in part["columns"])
         rows = "".join(
-            f'<tr id="{anchor}-row-{n}">{"".join(self.cell(c, m == 0, m == width - 1) for m, c in enumerate(row))}</tr>'
+            f'<tr id="{anchor}-row-{n}">{"".join(self.cell(c, m == 0, color and m == width - 1) for m, c in enumerate(row))}</tr>'
             for n, row in enumerate(part["rows"], 1)
         )
         return f"<table><colgroup>{cols}</colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
 
-    def cell(self, cell, first, last):
-        """A cell. The last column is what the user checks, so it carries the color unless the task leaves it as it is."""
+    def cell(self, cell, first, color):
+        """A cell. With color, a cell that the task changes stands out."""
         parts = []
         if cell["not"]:
             parts.append(f'<span class="tag no">✕ {rich(cell["not"])}</span>')
@@ -395,7 +440,7 @@ class Builder:
         if cell["same"]:
             parts.append(f'<span class="tag same">{self.label("unchanged")}</span>')
         note = f'<small>{rich(cell["note"])}</small>' if cell["note"] else ""
-        kind = "same" if cell["same"] else ("new" if last else "")
+        kind = "same" if cell["same"] else ("new" if color else "")
         tag = "th" if first else "td"
         return f'<{tag} class="{kind}">{" ".join(parts)}{note}</{tag}>'
 
@@ -415,13 +460,38 @@ class Builder:
             items.append(f'<li id="{anchor}-step-{n}"{kind}><div>{rich(step["text"])}{tag}{note}</div></li>')
         return f'<ol>{"".join(items)}</ol>'
 
-    def part(self, part, n):
-        anchor = f"part-{n}"
+    def part(self, part, anchor):
+        """A part of the details: closed until the reader opens it."""
         body = getattr(self, part["kind"])(part, anchor)
         note = f'<p class="note">{rich(part["note"])}</p>' if part["note"] else ""
-        # The label with the number stands above the title, so that a title does not look like a numbered step.
-        label = self.label("point").replace("{n}", f'<span id="{anchor}-number">{n}</span>')
-        return f'<section class="part" id="{anchor}"><p class="point">{label}</p><h3>{rich(part["title"])}</h3>{body}{note}</section>'
+        return f'<details class="part" id="{anchor}"><summary>{rich(part["title"])}</summary><div class="in">{body}{note}</div></details>'
+
+    # -- The sections of the sheet
+
+    def section(self, name, number):
+        section = self.sheet.sections[name]
+        # The sections what and test always come from the spec file and the tests.
+        source = rich(section["from"]) if section["from"] else self.label(f"from_{name}")
+        head = f'<div class="head"><h2 id="{name}-heading">{self.label(f"section_{name}")}</h2><span class="from" id="{name}-from">{source}</span></div>'
+        body = "".join(f'<p class="sum">{rich(s)}</p>' for s in section["summary"])
+        if section["path"]:
+            stops = ' <span class="arrow">→</span> '.join(f'<span class="at">{rich(p)}</span>' for p in section["path"])
+            body += f'<p class="path" id="{name}-path">{stops}</p>'
+        if section["all"]:
+            body += f'<ul class="all" id="{name}-all">{"".join(f"<li>{rich(c)}</li>" for c in section["all"])}</ul>'
+        if name == "test":
+            body += self.untested(section["untested"])
+        body += "".join(self.part(p, f"{name}-part-{n}") for n, p in enumerate(section["details"], 1))
+        if name == "what":
+            body += self.full()
+        return f'<section class="step" id="{name}"><div class="n" id="{name}-number">{number}</div><div class="body">{head}{body}</div></section>'
+
+    def untested(self, entries):
+        """What no test checks. An empty list is a statement too, so the page always shows the label."""
+        label = f'<strong>{self.label("untested")}</strong>'
+        if len(entries) < 2:
+            return f'<p class="not" id="test-untested">{label} {rich(entries[0]) if entries else self.label("nothing")}</p>'
+        return f'<div class="not" id="test-untested">{label}<ul>{"".join(f"<li>{rich(e)}</li>" for e in entries)}</ul></div>'
 
     # -- The full text of an AC or a BC
 
@@ -453,21 +523,26 @@ class Builder:
     # -- The page
 
     def top(self, feature):
-        kind = f'<p class="kind" id="kind">{rich(self.sheet.kind)}</p>' if self.sheet.kind else ""
-        headline = f'<h2 id="headline">{rich(self.sheet.title)}</h2>' if self.sheet.title else ""
-        return f'<header id="top"><h1>{self.label("title", feature=feature)}</h1>{kind}{headline}</header>'
+        if not self.sheet.sections:
+            return f'<header id="top"><h1>{self.label("title", feature=feature)}</h1></header>'
+        request = self.label("request").replace("{v}", rich(self.sheet.request))
+        return (
+            f'<header id="top"><p class="kind" id="kind">{rich(self.sheet.kind)}</p>'
+            f'<h1 id="headline">{rich(self.sheet.title)}</h1><p class="request" id="request">{request}</p></header>'
+        )
 
-    def points(self):
-        """The parts of the sheet: the points that the user checks."""
-        if not self.sheet.parts:
-            return ""
-        parts = "".join(self.part(p, n) for n, p in enumerate(self.sheet.parts, 1))
-        return f'<section id="points">{parts}</section>'
+    def flow(self):
+        """The four sections with their numbers, and how to ask about one. Without a sheet, the full text alone."""
+        if not self.sheet.sections:
+            return self.full()
+        sections = "".join(self.section(name, n) for n, name in enumerate(SECTIONS, 1))
+        ask = f'<footer id="ask"><p>{self.label("ask")}</p><p class="example">{self.label("ask_example")}</p></footer>'
+        return f'<div id="sections">{sections}</div>{ask}'
 
     def full(self):
         """The folded part: the counts, the full text of each AC and BC of the task, and the IDs that the task removed."""
         counts = "".join(
-            f'<span class="count" id="count-{key}">{self.label(key)} <span class="n">{n}</span></span>' for key, n in self.counts
+            f'<span class="count" id="count-{key}">{self.label(key)} <strong>{n}</strong></span>' for key, n in self.counts
         )
         removed = ""
         if self.removed:
@@ -475,19 +550,20 @@ class Builder:
             removed = f'<p id="removed"><span class="lead">{self.label("removed")}</span>{ids}</p>'
         return (
             f'<details id="full"><summary>{self.label("full", n=len(self.task))}</summary>'
-            f'<p class="counts" id="counts">{counts}</p>{"".join(self.entry(i) for i in self.task)}{removed}</details>'
+            f'<p class="counts" id="counts">{counts}</p>{"".join(self.entry(i) for i in self.task)}{removed}{self.origin()}</details>'
         )
 
-    def footer(self):
+    def origin(self):
+        """Where the full text comes from, and when the page was built."""
         now = f"{datetime.datetime.now():%Y-%m-%d %H:%M}"
         source = self.label("source").replace("{path}", f"<code>{html.escape(self.path)}</code>")
-        return f'<footer><p>{source}</p><p>{self.label("built", time=now)}</p></footer>'
+        return f'<div class="origin"><p>{source}</p><p>{self.label("built", time=now)}</p></div>'
 
     def page(self):
         feature = self.spec["feature"] or os.path.basename(os.path.dirname(self.path))
         about = (
-            f"The points to check in the acceptance criteria and behavior contracts that a task adds or changes in the feature {feature}, "
-            "for comparing them with the request before the implementation."
+            f"A one-page summary of a task in the feature {feature}, for a review before the implementation: "
+            "the request, why, how it is built, what must hold, and how it is tested."
         )
         return f"""<!DOCTYPE html>
 <html lang="{html.escape(self.lang)}"><head><meta charset="utf-8"><title>{self.label("title", feature=feature)}</title>
@@ -496,25 +572,40 @@ class Builder:
 <meta name="atdd-kit:spec-hash" content="{self.spec_hash}">
 <style>
 {read(os.path.join(HERE, "page.css"))}</style></head><body>
-<main>{self.top(feature)}{self.points()}{self.full()}{self.footer()}</main>
+<main>{self.top(feature)}{self.flow()}</main>
 </body></html>
 """
 
 
 class Text(HTMLParser):
-    """The text of a page, one block on each line, without the parts marked data-skip."""
+    """The text of a page, one block on each line, without the parts marked data-skip.
 
-    BLOCKS = {"p", "h1", "h2", "h3", "li", "div", "section", "small", "details", "summary", "header", "footer", "th", "td", "dt", "dd", "pre"}
+    With `folded`, it is the text that shows while every folded part is closed:
+    of a details element, only the summary stays.
+    """
+
+    BLOCKS = {"p", "h1", "h2", "li", "div", "section", "small", "details", "summary", "header", "footer", "th", "td", "dt", "dd", "pre"}
     VOID = {"meta", "br", "col"}
+    SHOWN, FOLDED, HIDDEN = range(3)
 
-    def __init__(self, page):
+    def __init__(self, page, folded=False):
         super().__init__(convert_charrefs=True)
-        self.lines, self.stack = [""], []
+        self.folded = folded
+        self.lines, self.stack = [""], [self.SHOWN]
         self.feed(page)
+
+    def state(self, tag, attrs):
+        """What happens to the text in an element, given what happens around it."""
+        around = self.stack[-1]
+        if around == self.HIDDEN or tag in ("head", "style") or "data-skip" in dict(attrs):
+            return self.HIDDEN
+        if around == self.FOLDED:
+            return self.SHOWN if tag == "summary" else self.HIDDEN
+        return self.FOLDED if self.folded and tag == "details" else self.SHOWN
 
     def handle_starttag(self, tag, attrs):
         if tag not in self.VOID:
-            self.stack.append(tag in ("head", "style") or "data-skip" in dict(attrs))
+            self.stack.append(self.state(tag, attrs))
         if tag in self.BLOCKS:
             self.lines.append("")
 
@@ -524,7 +615,7 @@ class Text(HTMLParser):
             self.lines.append("")
 
     def handle_data(self, data):
-        if not any(self.stack):
+        if self.stack[-1] == self.SHOWN:
             self.lines[-1] += data
 
     def __str__(self):
@@ -589,6 +680,9 @@ def main():
         print(f"Translations: {words_path}")
     for phrase in sheet.long():
         print(f"long: {phrase}")
+    width = columns("".join(str(Text(page, folded=True)).split()))
+    if width > WIDE_PAGE:
+        print(f"long page: {width} columns are open. Shorten the summaries, or move text into the details: {WIDE_PAGE} columns are enough for a summary.")
     for text in words.missing:
         print(f"untranslated: {text}")
 

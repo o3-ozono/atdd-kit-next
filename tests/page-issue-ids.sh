@@ -10,13 +10,13 @@ new_page ids
 add_id AC-12-1 3
 add_id AC-12-2 4
 printf '\n### BC-12-1 run step 5\n- Postcondition: step 5 is done.\n\nCheck: examples\nACs in range: AC-12-1, AC-1\nACs out of range: AC-12-2\n' >> "$spec"
-write_sheet <<'JSON'
+write_task <<'JSON'
 {
-  "parts": [
+  "how": {"details": [
     {"table": "Steps of the cart", "columns": ["Step", "After"],
      "rows": [["Step 3", {"text": "Shows 3"}]]},
     {"steps": "How the cart runs", "items": [{"text": "Run step 4"}]}
-  ]
+  ]}
 }
 JSON
 run_page

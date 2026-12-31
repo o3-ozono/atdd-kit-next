@@ -1,7 +1,7 @@
-/* One sheet for one task, read from the top in one column: the kind of the
-   task and its conclusion, then the few points that the user checks (tables,
-   outputs, steps), and below them the folded full text of the ACs and the BCs.
-   Only what the task changes carries a color. */
+/* One task on one page, read from the top in one column: the kind of the task,
+   its conclusion, and the request, then the four sections with their numbers on
+   one line. Only the summaries are open. The details stay folded, so that the
+   user sees the whole flow at once and opens what looks wrong. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f4f7f7, #0d1416);
@@ -17,29 +17,44 @@
   --sans: system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
   --mono: ui-monospace, Menlo, Consolas, monospace;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); overflow-wrap: anywhere; word-break: auto-phrase; line-break: strict; }
-main { max-width: 720px; margin: 16px auto 48px; padding: clamp(16px, 4vw, 28px); display: grid; gap: 24px; background: var(--card); border: 1px solid var(--rule); border-radius: 16px; }
-@media (max-width: 760px) { main { margin: 0; border: 0; border-radius: 0; } }
-h1, h2, h3, p, ol, dl, dd, pre { margin: 0; }
-h1 { font-size: 13px; font-weight: 400; color: var(--mute); }
-h2 { font-size: clamp(23px, 6.2vw, 30px); line-height: 1.35; text-wrap: balance; }
-h3 { font-size: 20px; line-height: 1.4; font-weight: 700; text-wrap: balance; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--sans); overflow-wrap: anywhere; word-break: auto-phrase; line-break: strict; }
+main { max-width: 680px; margin: 16px auto 48px; padding: clamp(16px, 4vw, 28px); background: var(--card); border: 1px solid var(--rule); border-radius: 16px; }
+@media (max-width: 720px) { main { margin: 0; border: 0; border-radius: 0; } }
+h1, h2, p, ol, ul, dl, dd, pre { margin: 0; }
 code { font: .9em var(--mono); background: var(--tint); padding: 1px 5px; border-radius: 4px; }
-summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); }
 
-/* The top: the kind of the task and the conclusion */
-#top { display: grid; gap: 10px; }
-.kind { justify-self: start; background: var(--teal); color: var(--on); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 1px 12px; }
+/* The top: the kind of the task, the conclusion, and the request */
+h1 { font-size: clamp(22px, 6vw, 28px); line-height: 1.35; text-wrap: balance; }
+.kind { display: inline-block; margin-bottom: 8px; background: var(--teal); color: var(--on); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 1px 12px; }
+.request { margin-top: 12px; color: var(--mute); font-size: 15px; }
 
-/* The points to check. A line stands above each point, then its label with
-   its number, then its title in a size that no table and no step has. */
-#points { display: grid; }
-.lead { font-weight: 700; font-size: 13px; color: var(--mute); letter-spacing: .04em; }
-.part { display: grid; gap: 10px; padding: 18px 0 26px; border-top: 2px solid var(--ink); }
-.part:last-child { padding-bottom: 0; }
-.point { font-weight: 700; font-size: 13px; color: var(--teal); letter-spacing: .04em; margin-bottom: -6px; }
+/* The sections: the number on a line that joins them, then the heading and the summary */
+#sections { margin-top: 22px; }
+.step { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding-bottom: 24px; position: relative; }
+.step:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 36px; bottom: 2px; width: 2px; background: var(--rule); }
+.n { width: 32px; height: 32px; border-radius: 50%; background: var(--teal); color: var(--on); font-weight: 700; display: grid; place-items: center; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+h2 { font-size: 19px; line-height: 32px; }
+.from { font-size: 13px; color: var(--mute); }
+.sum { margin-top: 4px; }
+.path { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 8px; font-size: 14px; font-weight: 700; }
+.path .at { background: var(--tint); border-radius: 6px; padding: 1px 8px; }
+.path .arrow { font-weight: 400; color: var(--mute); }
+.all { list-style: none; padding: 0; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 14px; font-weight: 700; }
+.all li { background: var(--tint); border-radius: 6px; padding: 4px 10px; }
+.not { margin-top: 8px; font-size: 15px; color: var(--mute); }
+.not strong { color: var(--ink); }
+.not ul { padding-left: 20px; }
+
+/* A folded part: its title is the label */
+details { margin-top: 8px; font-size: 15px; }
+summary { cursor: pointer; color: var(--teal); font-weight: 700; font-size: 14px; line-height: 24px; padding: 4px 0; }
+summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.in { display: grid; gap: 10px; padding: 6px 0 4px; }
 .note { font-size: 13px; color: var(--mute); }
 .tag { display: inline-block; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 0 7px; }
 .tag.no { border: 1.5px solid var(--ink); }
@@ -47,13 +62,12 @@ small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); }
 .tag.added, .tag.changed { background: var(--teal); color: var(--on); }
 
 /* A table: one row for one situation. Only the cells that the task changes carry a color. */
-table { width: auto; border-collapse: separate; border-spacing: 0; font-size: 15px; table-layout: fixed; }
-th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); font-weight: 400; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; table-layout: fixed; }
+th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--rule); font-weight: 400; }
 thead th { font-size: 12px; color: var(--mute); font-weight: 700; border-bottom: 2px solid var(--ink); }
 tbody th { font-weight: 700; }
 td.new, tbody th.new { background: var(--tint); box-shadow: inset 3px 0 0 var(--teal); }
 td.same { color: var(--mute); }
-@media (max-width: 420px) { th, td { padding: 8px 6px; font-size: 14px; } }
 
 /* The output of a command, now and after the task */
 .pane { display: grid; gap: 4px; }
@@ -63,8 +77,7 @@ pre { background: var(--term); color: var(--term-ink); border-radius: 10px; padd
 mark { background: #1f5f64; color: #fff; border-radius: 3px; padding: 0 3px; }
 
 /* Steps in one column. A step that the task adds or changes carries a tag and
-   the color of a changed cell. Its text keeps the weight of the other steps,
-   so that only the title of a point is large and bold. */
+   the color of a changed cell. Its text keeps the weight of the other steps. */
 ol { padding: 0; list-style: none; counter-reset: step; display: grid; }
 ol li { counter-increment: step; display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--rule); }
 ol li:first-child { border-top: 0; }
@@ -72,13 +85,11 @@ ol li::before { content: counter(step); display: grid; place-items: center; widt
 ol li.new { background: var(--tint); box-shadow: inset 3px 0 0 var(--teal); }
 ol li.new::before { border-color: var(--teal); color: var(--teal); }
 
-/* The folded part: the counts, the full text of each AC and BC, and the removed IDs */
-details { border-top: 1px solid var(--rule); padding-top: 10px; }
-summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--teal); }
-.counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--mute); }
-.count .n { font-weight: 700; color: var(--ink); }
+/* The full text part: the counts, the full text of each AC and BC, the removed IDs, and where the text comes from */
+.counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 13px; color: var(--mute); }
+.count strong { color: var(--ink); }
 .acid { display: inline-block; margin-left: 10px; font: 700 12px/1.6 var(--mono); color: var(--mute); }
-#removed { padding-top: 10px; border-top: 1px solid var(--rule); }
+#removed { font-size: 13px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .entry { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; }
 .entry:first-of-type { border-top: 0; }
 .eid { font: 700 12px/1.6 var(--mono); color: var(--mute); }
@@ -87,4 +98,9 @@ summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--teal)
 .orig, .fact { font-size: 13px; color: var(--mute); }
 dl { display: grid; gap: 2px; }
 dt { font-size: 12px; font-weight: 700; color: var(--mute); margin-top: 4px; }
-footer { font-size: 12px; color: var(--mute); border-top: 1px solid var(--rule); padding-top: 10px; }
+.lead { font-weight: 700; color: var(--mute); }
+.origin { font-size: 12px; color: var(--mute); border-top: 1px solid var(--rule); padding-top: 10px; }
+
+/* How to ask about a section */
+footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 15px; }
+.example { margin-top: 4px; font-size: 14px; color: var(--mute); }

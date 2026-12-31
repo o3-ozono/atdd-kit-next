@@ -8,14 +8,15 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 
 new_page text
 reset_records
-write_sheet <<'JSON'
+write_task <<'JSON'
 {
   "title": "The cart shows the result of step 1",
-  "parts": [
+  "why": {"summary": ["Nobody sees the result."]},
+  "how": {"details": [
     {"table": "Steps of the cart", "columns": ["Step", "After"],
      "rows": [["Step 1", {"text": "Shows the number 1"}]]},
     {"output": "What the cart prints", "now": "old output line", "after": "new output line"}
-  ]
+  ]}
 }
 JSON
 run_page --lang ja
@@ -28,6 +29,7 @@ assert_contains "AC-11: the translation" "$text" "手順 1 を実行すると <1
 assert_contains "AC-11: a sentence without a translation" "$text" "the total grows by the price."
 assert_contains "AC-11: a label" "$text" "テストなし"
 assert_contains "AC-11: the title of the sheet" "$text" "The cart shows the result of step 1"
+assert_contains "AC-11: a sentence of a summary" "$text" "Nobody sees the result."
 assert_contains "AC-11: a cell of the sheet" "$text" "Shows the number 1"
 assert_contains "AC-11: the title of an output" "$text" "What the cart prints"
 assert_not_contains "AC-11: no original of a translation" "$text" "WHEN step 1 runs"

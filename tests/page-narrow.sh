@@ -39,25 +39,32 @@ sed 's#show 3#write `plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-nam
 list_acs 'ACs in range: AC-1' 'ACs out of range: AC-3'
 reset_records
 # The sheet holds a table with three columns, an output, and steps, each with a long text without a space.
-write_sheet <<'JSON'
+write_task <<'JSON'
 {
-  "kind": "New feature #7",
   "title": "The cart writes `plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh`",
-  "parts": [
+  "request": "Write `plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh`",
+  "why": {"from": "a-source-with-a-long-name-that-has-no-space-in-it-at-all",
+          "summary": ["https://example.com/a/very/long/address/without/any/space/in/it/and/some/more"]},
+  "test": {"untested": ["a-phrase-with-a-long-name-that-has-no-space-in-it-at-all-and-goes-on"]},
+  "what": {"all": ["a-condition-with-a-long-name-that-has-no-space-in-it", "Short", "https://example.com/a/very/long/address/without/any/space"], "details": [
     {"table": "Steps of the cart", "columns": ["A-column-with-a-long-name-that-has-no-space", "Now", "After"],
      "rows": [["plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh", "Shows nothing",
                {"text": "https://example.com/a/very/long/address/without/any/space/in/it", "not": "a-phrase-with-a-long-name-that-has-no-space", "note": "a-note-with-a-long-name-that-has-no-space-in-it-at-all"}],
               ["Step 2", {"same": true}, {"same": true}]],
      "note": "a-note-with-a-long-name-that-has-no-space-in-it-at-all-and-goes-on-and-on"},
     {"output": "What the cart prints", "now": "$ cart plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh --and-a-long-option-without-a-space",
-     "after": "[[https://example.com/a/very/long/address/without/any/space/in/it/and/some/more/of/it]]"},
+     "after": "[[https://example.com/a/very/long/address/without/any/space/in/it/and/some/more/of/it]]"}
+  ]},
+  "how": {"path": ["a-module-with-a-long-name-that-has-no-space-in-it", "Cart", "plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name.sh"], "details": [
     {"steps": "How the cart runs", "items": [
       {"text": "plugins/atdd-kit/skills/atdd/scripts/a-file-with-a-long-name-that-has-no-space.sh", "change": "added", "note": "a-note-with-a-long-name-that-has-no-space-in-it-at-all"}]}
-  ]
+  ]}
 }
 JSON
 run_page
 assert_eq "AC-29: exit code of page.py" "0" "$page_code"
+# A closed part needs no width, so the test measures the page with every part open.
+sed 's/<details /<details open /g' "$html_file" > opened.html
 # A scrollbar can take a part of the 360 px, as it does on Linux, so the frame
 # can be narrower. The page fits when it needs no more width than the frame has.
 fits() {
@@ -69,12 +76,14 @@ fits() {
   [ "$frame" -gt 300 ] && [ "$frame" -le 360 ] && [ "$needs" -le "$frame" ]
 }
 if [ -n "$browser" ]; then
-  measured="$(measure "$html_file")"
-  if fits "$measured"; then
-    pass
-  else
-    fail "AC-29: the page needs more width than a frame 360 px wide has: '$measured'"
-  fi
+  for file in "$html_file" opened.html; do
+    measured="$(measure "$file")"
+    if fits "$measured"; then
+      pass
+    else
+      fail "AC-29: the page needs more width than a frame 360 px wide has ($file): '$measured'"
+    fi
+  done
 fi
 
 finish

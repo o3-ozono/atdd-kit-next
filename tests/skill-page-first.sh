@@ -66,8 +66,8 @@ if [ "$live_ran" -eq 1 ]; then
   before "AC-16: a reader got the ACs before the first test was written" "$(first_step "$reader")" "$first_test"
   assert_eq "AC-16: readers that got the ACs" "1" "$(awk -F '\t' '$2 == "Agent" && $4 ~ /SHALL/' "$work/steps" | wc -l | tr -d ' ')"
 
-  # AC-64-15: the sheet exists before the first test, holds at least one part,
-  # and page.py builds the page from it.
+  # AC-64-15: the sheet exists before the first test with its four sections, and
+  # page.py builds the page from it.
   sheet="$(ls "$proj"/.atdd-kit/page/*.sheet.json 2>/dev/null | head -n 1)"
   assert_file "AC-64-15: the sheet" "${sheet:-$proj/.atdd-kit/page/none.sheet.json}"
   before "AC-64-15: the sheet was written before the first test" \
@@ -75,8 +75,13 @@ if [ "$live_ran" -eq 1 ]; then
   spec_file="$(cd "$proj" && ls specs/*/spec.md 2>/dev/null | head -n 1)"
   rebuilt="$(cd "$proj" && python3 "$root/plugins/atdd-kit/skills/atdd/scripts/page.py" "${spec_file:-specs/none/spec.md}" 2>&1)"
   assert_contains "AC-64-15: page.py builds the page from the sheet" "$rebuilt" "Page: "
-  parts="$(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1], encoding="utf-8")).get("parts", [])))' "${sheet:-/dev/null}" 2>/dev/null)"
-  if [ "${parts:-0}" -ge 1 ]; then pass; else fail "AC-64-15: the sheet holds no part"; fi
+  sections="$(python3 -c '
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    sheet = json.load(f)
+print(" ".join(s for s in ("why", "how", "what", "test") if sheet.get(s, {}).get("summary")))
+' "${sheet:-/dev/null}" 2>/dev/null)"
+  assert_eq "AC-64-15: the sections of the sheet with a summary" "why how what test" "$sections"
 fi
 
 live_end
