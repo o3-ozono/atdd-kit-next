@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# AC-67-1 of specs/spec-page/spec.md: the title of each part is at least 1.2
-# times as large as the largest text of the tables and of the steps.
+# AC-67-1 of specs/spec-page/spec.md: the heading of each section is at least
+# 1.2 times as large as the largest text of the tables and of the steps.
 # A headless Chrome opens the page in a frame and computes the font sizes.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,13 +15,13 @@ run_page
 assert_eq "AC-67-1: exit code of page.py" "0" "$page_code"
 
 cat > "$work/sizes.js" <<'JS'
-var titles = ["What the cart shows", "What the cart prints", "How the cart runs"].map(function (t) { return size(holder(t)); });
+var titles = ["Why", "How it is built", "What must hold", "How it is tested"].map(function (t) { return size(holder(t)); });
 var texts = ["Step", "Before", "After", "Step one", "Shows nothing", "Shows one", "Step two",
              "Open the cart", "Run the first step", "Run the new step", "Close the cart"].map(function (t) { return size(holder(t)); });
 return "title=" + Math.min.apply(null, titles) + " text=" + Math.max.apply(null, texts);
 JS
 
-# large_enough <measured>: the smallest title is at least 1.2 times the largest text.
+# large_enough <measured>: the smallest heading is at least 1.2 times the largest text.
 large_enough() {
   python3 - "$1" <<'PY'
 import re, sys
@@ -36,7 +36,7 @@ if find_browser; then
     if large_enough "$measured"; then
       pass
     else
-      fail "AC-67-1: in a frame $width px wide, the smallest title is not 1.2 times the largest text of a table or a step: '$measured'"
+      fail "AC-67-1: in a frame $width px wide, the smallest heading is not 1.2 times the largest text of a table or a step: '$measured'"
     fi
   done
 fi

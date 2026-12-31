@@ -2,12 +2,11 @@
 
 Read this file before you build the page.
 
-The page serves one decision: whether the ACs and the BCs match the request. The user makes it right after the ACs are written, before the implementation, and should need no more than three minutes for it.
-The page shows the points that the user checks for that decision, and no more than 5 of them. You choose them and write them in a sheet for the task: each point as a table, as the output of a command, or as steps.
-Below the points, one folded part holds the full text of the ACs and the BCs that the task adds or changes, with their IDs. The page shows no other AC or BC, and no definition of the spec file.
+The page serves one decision: whether the task goes the right way, from the request to the tests. The user makes it right after the ACs are written, before the implementation, and should need no more than three minutes for it.
+The page shows the request and four sections, always in the same order: why the task is done, how it is built, what must hold when it is done, and how it is tested. Each section is a summary of at most 3 sentences. The user reads the four summaries, notices what looks wrong, opens the details there, and asks you about it by the number of the section.
+You write the sections in a sheet for the task. A script builds the page from the sheet and the spec file. Do not write or edit the HTML yourself.
+At the end of the section "What must hold", one folded part holds the full text of the ACs and the BCs that the task adds or changes, with their IDs. The page shows no other AC or BC, and no definition of the spec file.
 It shows no result of a test. The tests and CI show the results, so do not update the page after the completion check.
-A script builds the page from the spec file and the sheet, and refuses a sheet with more than 5 points.
-Do not write or edit the HTML yourself.
 
 ## Contents
 
@@ -36,60 +35,99 @@ Read `spec_page` in the settings.
 
 The sheet is one JSON file for one task. Write it after `record.sh reset` and before you build the page.
 Its path is `.atdd-kit/page/<name>.sheet.json`. `<name>` is the path of the spec file from the project root, without `.md` and with `__` in place of each `/`: `specs/cart/spec.md` gives `.atdd-kit/page/specs__cart__spec.sheet.json`.
-A sheet of an earlier task shows the points of that task. Replace it.
+A sheet of an earlier task shows that task. Replace it.
 
 ```json
 {
   "kind": "Bug fix #12",
   "title": "The cart keeps its items after a failed payment",
-  "parts": [
-    {"table": "A failed payment no longer empties the cart", "columns": ["Situation", "Before", "After"], "rows": [
-      ["The payment fails", "Empties the cart", "Keeps the items"],
-      ["The payment succeeds", {"same": true}, {"same": true}]
-    ]},
-    {"output": "The message says how many items are left",
-     "now": "$ cart pay\nPayment failed. The cart is empty.",
-     "after": "$ cart pay\nPayment failed. [[3 items are still in the cart.]]"},
-    {"steps": "The cart is emptied only after the payment", "items": [
-      "Reserve the stock",
-      "Take the payment",
-      {"text": "Empty the cart", "change": "changed", "note": "It was the first step"}
-    ]}
-  ]
+  "request": "Keep the items in the cart when a payment fails.",
+  "why": {
+    "from": "Issue #12",
+    "summary": ["A failed payment empties the cart.", "The user has to collect every item again."],
+    "details": [
+      {"output": "What the user sees", "now": "$ cart pay\nPayment failed. The cart is empty.",
+       "after": "$ cart pay\nPayment failed. [[3 items are still in the cart.]]"}
+    ]
+  },
+  "how": {
+    "from": "Plan",
+    "summary": ["The cart is emptied after the payment, and no longer before it."],
+    "path": ["Cart", "Stock", "Payment"],
+    "details": [
+      {"steps": "The order of a payment", "items": [
+        "Reserve the stock",
+        "Take the payment",
+        {"text": "Empty the cart", "change": "changed", "note": "It was the first step"}
+      ]}
+    ]
+  },
+  "what": {
+    "summary": ["The cart changes only after a payment that succeeds."],
+    "all": ["The items stay", "The amounts stay", "The stock is released"],
+    "details": [
+      {"table": "Each result of a payment", "columns": ["Result", "Before", "After"], "rows": [
+        ["The payment fails", "Empties the cart", "Keeps the items"],
+        ["The payment succeeds", {"same": true}, {"same": true}]
+      ]}
+    ]
+  },
+  "test": {
+    "summary": ["A test pays with a card that is refused and reads the cart.", "A stand-in takes the place of the payment service."],
+    "untested": ["The real payment service"]
+  }
 }
 ```
 
+Every key of the sheet is required, and so are the keys of a section that the table marks.
+
+| Key | Required | Value |
+|---|---|---|
+| `kind` | Yes | The task type and the number of the issue. The page shows it above the title. |
+| `title` | Yes | What the task changes for the user, in one sentence. |
+| `request` | Yes | What the user asked for, in one sentence and in the words of the user. |
+| `why`, `how`, `what`, `test` | Yes | The four sections. |
+| `summary` | In each section | A list of 1 to 3 sentences. The page shows them open. |
+| `from` | In `why` and `how` | Where the section comes from. The table below gives the value. |
+| `path` | No, only in `how` | The parts that work together, in the order in which they run. The page shows them in one row with arrows. |
+| `all` | No, only in `what` | Conditions that must all hold, in a few words each. The page shows them side by side. |
+| `untested` | In `test` | What no test checks. Write an empty list when there is nothing: the page then says so. |
+| `details` | No | At most 2 parts that the user opens when the summary raises a question. |
+
+A part of the details has one of the keys `table`, `output`, and `steps`. The value of that key is the title of the part. It is the only text of the part that shows before the user opens it. A part can have a `note`.
+
 | Key | Value |
 |---|---|
-| `kind` | The task type and the number of the issue. The page shows it above the title. |
-| `title` | What the task changes for the user, in one sentence. |
-| `parts` | The points to check, in the order of the page, and no more than 5. Each part has one of the keys `table`, `output`, and `steps`. The value of that key is the title of the point: what the user checks there, in one phrase. The page shows it under the label "Point to check" with the number of the point. A part can have a `note`. |
-| `columns`, `rows` | The columns of a table, and its rows. A row has one cell for each column. A cell is a text, or an object with the keys below. The page marks the last column. |
+| `columns`, `rows` | The columns of a table, and its rows. A row has one cell for each column. A cell is a text, or an object with the keys below. |
 | `text`, `note` | The text of a cell or of a step, and a smaller line under it. |
-| `same` | In a cell: `true` when the task does not change it. The page shows the label "Unchanged". |
+| `same` | In a cell: `true` when the task does not change it. The page shows the label "Unchanged", and marks the last cell of the other rows as changed. |
 | `not` | In a cell: what does not happen. The page shows it after the sign `✕`. |
 | `now`, `after` | In an output: what the command prints now, and what it prints after the task. Give one or both. The page shows them under the labels "Before the change" and "After the change". Put `[[` and `]]` around the part to mark. |
 | `items` | The steps of a list of steps. A step is a text, or an object with `text`, `note`, and `change`. |
 | `change` | In a step: `added` or `changed`. |
 
-The script refuses a sheet with another key, and a sheet with more than 5 parts.
+The script refuses a sheet with another key, a summary with no sentence or with more than 3, and details with more than 2 parts.
 
-Choose the points for a user who has three minutes and who does not read the ACs one by one.
+### What each section says
 
-- Ask what the user would most regret finding wrong after the implementation, and make each answer a point. These are the usual ones: what the user sees or gets that differs from now, what the task removes or stops doing, a case next to the change that stays as it is, and what happens when something goes wrong.
-- Leave out what the user does not decide with: how the code is built, the names inside it, the test layers, and an AC that only repeats the request. The full text of every AC and BC of the task stands in the folded part, so the points do not have to cover them.
-- Write no ID of an AC or a BC in the sheet.
-- Do not list assumptions or points that you decided yourself. Settle an open point with the user before you write the ACs.
+| Section | What to write | Where to take it from |
+|---|---|---|
+| `why` | The problem of the user, and what is better after the task. | The PRD, when the task has one in `docs/issues/<issue>/prd.md`: write `PRD` in `from`. Otherwise the issue or the request: write `Issue #12` or `Request`. |
+| `how` | Which parts change and how they work together, and the choice that decides the most. | The Design Doc, when the task has one in `docs/issues/<issue>/design-doc.md`: write `Design Doc` in `from`. Otherwise an ADR, or your plan after you read the code: write the name of the ADR, or `Plan`. |
+| `what` | The rule that the ACs and the BCs follow, what stays as it is, and what happens when something goes wrong. | The spec file. |
+| `test` | What the tests run and how far that is from real use: what is real, and what a stand-in replaces. Do not list the tests one by one. | The `Layer:` and `Check:` lines of the spec file, and your plan for the tests. |
 
-Write each point so that it can be checked at a glance.
+Write the sections for a user who has three minutes, who does not read the ACs one by one, and who has not seen the code.
 
+- Say how the task goes as a whole, so that a wrong turn shows. A reader who gets every detail no longer sees what to look at.
 - Write the sheet in the language of the page, in the words that a person uses in that language for a screen or a document.
-- Choose the part by what the point says. Use a table when the behavior depends on the situation, with one row for one situation and, for a change, a column for before and a column for after. Use an output when the task changes what a command prints or a screen shows, and copy the text as the ACs give it. Use steps when the task adds or changes a step of a procedure.
-- Write phrases, not sentences. Leave out the subject where the point gives it. The script prints `long:` for a phrase of more than 80 characters, and most phrases should be far shorter.
-- Write the title of a point as the name of what the user checks, or as one short statement with one clause. A title that runs over several lines reads as a paragraph, and the user no longer sees where a point starts. Aim for one line on a phone: about 16 full-width characters, or about 30 letters. The script prints `long:` for a title that is wider than 60 columns. A full-width character counts as 2 columns, and every other character as 1.
-- Keep a table to a few rows. A table that needs more rows holds more than one point, or a point that the user does not need.
-- Put nothing on the sheet that the ACs and the BCs do not say, except what happens now.
-- Put the point that matters most first.
+- Write short sentences that say one thing each. The script prints `long:` for a phrase of more than 80 characters.
+- Say in `untested` what you know that the tests leave out. The user can then decide whether that is acceptable.
+- Put into the details what answers the next question: the goal and what is left out, the options that lost and the reasons, the behavior before and after, the cases that go wrong, and the parts of the tests. Leave the details out when the summary says it all.
+- Use a table when something depends on the situation, with one row for one situation. Use an output when the task changes what a command prints or a screen shows, and copy the text as the ACs give it. Use steps when the task adds or changes a step of a procedure. Keep a table to a few rows.
+- Write the title of a part as the name of what the user finds there. Aim for one line on a phone: about 16 full-width characters, or about 30 letters. The script prints `long:` for a title that is wider than 60 columns. A full-width character counts as 2 columns, and every other character as 1.
+- Write no ID of an AC or a BC in the sheet. An ID says nothing about the behavior, and the full text of every AC and BC of the task stands in its folded part.
+- Say nothing that the request, the documents of the task, and the spec file do not support. Do not list assumptions or points that you decided yourself. Settle an open point with the user before you write the ACs.
 
 ## Build the page
 
@@ -103,8 +141,14 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/page.py" <spec-file> --lang <language>
 The script prints the paths of the page, of its text, and of the translation file.
 All of them are in `.atdd-kit/page/`, which Git ignores.
 
-The script exits with an error and leaves the page as it is when the sheet has another form than the one above, or more than 5 parts. Fix the sheet and run the script again.
-For each phrase of the sheet that is longer than 80 characters, and for each title of a point that is wider than 60 columns, the script prints a line `long: <phrase>`. Shorten the phrase, or split the row, and run the script again until it prints no such line.
+The script exits with an error and leaves the page as it is when the sheet has another form than the one above. Fix the sheet and run the script again.
+
+| Line of the output | Meaning | What to do |
+|---|---|---|
+| `long: <phrase>` | A phrase of the sheet is longer than 80 characters, or the title of a part is wider than 60 columns. | Shorten the phrase, or split it. |
+| `long page: <width>` | The text that shows before the user opens anything is wider than 1,200 columns. | Shorten the summaries, or move text into the details. |
+
+Run the script again until it prints no such line.
 
 The script writes the hash of the spec file into the page. While `spec_page` is `artifact` or `local`, `record.sh` reads that hash and refuses to record an AC or a BC when the page is missing or older than the spec file. Run the script again after each change to the spec file, also after a change to a `Layer:` line.
 Where `python3` is missing, `record.sh` does not look for the page. Set `ATDD_KIT_PYTHON` when Python 3 has another command name.
@@ -145,8 +189,10 @@ The hooks of the skill hold you to this order. After `page.py` has built a page,
 They do not refuse a call that translates, checks, publishes, or rebuilds a page: a call of Write or Edit on a file under `.atdd-kit` or on the spec file of the page, and a Bash command that holds `page.py` or `.atdd-kit/page/`.
 When a call is refused, write the line with the place and make the call again.
 
+The page tells the user to ask about a section by its number, such as "Why this way in 2?". Answer from the code, the spec file, and the documents of the task, and say so when you do not know. When the answer changes the task, change the spec file and the sheet and build the page again. After red, an AC or a BC changes only with the agreement of the user.
+
 ## Build the page again
 
 Build the page again each time the spec file changes during the task, so that the page never shows an older AC.
-Update the sheet first when the change touches a point that it shows.
+Update the sheet first when the change touches what a section says.
 Translate, check the text, and show the page at the same address, as above.

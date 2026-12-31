@@ -58,24 +58,24 @@ PY
   "$browser" "${flags[@]}" --dump-dom "file://$work/frame.html" 2>/dev/null | sed -n 's#.*<title>result=\(.*\)</title>.*#\1#p' | head -n 1
 }
 
-# look_sheet: the sheet for the tests of the look of the page: a table, an
-# output, and steps with and without a mark.
+# look_sheet: the sheet for the tests of the look of the page. Its details hold a
+# table, an output, and steps with and without a mark.
 look_sheet() {
-  write_sheet <<'JSON'
+  write_task <<'JSON'
 {
-  "kind": "New feature #7",
-  "title": "The cart runs its steps",
-  "parts": [
+  "what": {"details": [
     {"table": "What the cart shows", "columns": ["Step", "Before", "After"],
      "rows": [["Step one", "Shows nothing", "Shows one"], ["Step two", {"same": true}, {"same": true}]]},
-    {"output": "What the cart prints", "now": "total: none", "after": "total: 0"},
+    {"output": "What the cart prints", "now": "total: none", "after": "total: 0"}
+  ]},
+  "how": {"details": [
     {"steps": "How the cart runs", "items": [
       "Open the cart",
       {"text": "Run the first step", "change": "changed", "note": "It was the last step"},
       {"text": "Run the new step", "change": "added"},
       "Close the cart"
     ]}
-  ]
+  ]}
 }
 JSON
 }

@@ -34,17 +34,43 @@ bad() {
   refused "AC-64-14: $1" "$2"
 }
 bad "no JSON" "JSON" '{ broken'
-bad "an ID in a cell" "id" '{"parts": [{"table": "T", "columns": ["a", "b"], "rows": [["x", {"text": "y", "id": "AC-1"}]]}]}'
 bad "a list" "JSON object" '[]'
-bad "a title that is no text" "title" '{"title": 5}'
-bad "parts that are no list" "parts" '{"parts": {}}'
-bad "a part without a kind" "part 1" '{"parts": [{"note": "n"}]}'
-bad "a part of two kinds" "part 2" '{"parts": [{"steps": "S", "items": ["x"]}, {"table": "T", "output": "O", "columns": ["a", "b"], "rows": []}]}'
-bad "a row with too few cells" "row 2" '{"parts": [{"table": "T", "columns": ["a", "b"], "rows": [["x", "y"], ["x"]]}]}'
-bad "an unknown key of a cell" "colour" '{"parts": [{"table": "T", "columns": ["a", "b"], "rows": [["x", {"text": "y", "colour": "red"}]]}]}'
-bad "an output without a text" "after" '{"parts": [{"output": "O"}]}'
-bad "an unknown change of a step" "change" '{"parts": [{"steps": "S", "items": [{"text": "x", "change": "new"}]}]}'
-bad "a step without a text" "text" '{"parts": [{"steps": "S", "items": [{"note": "n"}]}]}'
-bad "an unknown key of the sheet" "sections" '{"parts": [], "sections": []}'
+
+# off <name> <word> <keys>: the keys, laid over a sheet in the right form, break the form.
+off() {
+  printf '%s' "$3" | write_task
+  run_page
+  refused "AC-64-14: $1" "$2"
+}
+off "a title that is no text" "title" '{"title": 5}'
+for key in kind title request why how what test; do
+  off "no $key" "\`$key\`" "{\"$key\": null}"
+done
+off "an unknown key of the sheet" "parts" '{"parts": []}'
+off "a section that is no object" "\`why\`" '{"why": "because"}'
+off "an unknown key of a section" "\`path\`" '{"why": {"path": ["a", "b"]}}'
+off "a section why without a source" "from" '{"why": {"from": null}}'
+off "a section how without a source" "from" '{"how": {"from": null}}'
+off "a source of the section what" "from" '{"what": {"from": "PRD"}}'
+off "a section test without the list of what is not tested" "untested" '{"test": {"untested": null}}'
+off "a summary that is no list" "summary" '{"how": {"summary": "One sentence."}}'
+off "a sentence that is no text" "summary" '{"how": {"summary": [3]}}'
+off "an empty sentence" "summary" '{"how": {"summary": [" "]}}'
+off "a path that is no list" "path" '{"how": {"path": "a, b"}}'
+off "conditions that are no texts" "all" '{"what": {"all": [{"text": "x"}]}}'
+off "details that are no list" "details" '{"why": {"details": {}}}'
+
+# part <name> <word> <part>...: the details of the section how hold the parts, and one breaks the form.
+part() {
+  off "$1" "$2" "{\"how\": {\"details\": [$3]}}"
+}
+part "an ID in a cell" "id" '{"table": "T", "columns": ["a", "b"], "rows": [["x", {"text": "y", "id": "AC-1"}]]}'
+part "a part without a kind" "\`how\`, part 1" '{"note": "n"}'
+part "a part of two kinds" "\`how\`, part 2" '{"steps": "S", "items": ["x"]}, {"table": "T", "output": "O", "columns": ["a", "b"], "rows": []}'
+part "a row with too few cells" "row 2" '{"table": "T", "columns": ["a", "b"], "rows": [["x", "y"], ["x"]]}'
+part "an unknown key of a cell" "colour" '{"table": "T", "columns": ["a", "b"], "rows": [["x", {"text": "y", "colour": "red"}]]}'
+part "an output without a text" "after" '{"output": "O"}'
+part "an unknown change of a step" "change" '{"steps": "S", "items": [{"text": "x", "change": "new"}]}'
+part "a step without a text" "text" '{"steps": "S", "items": [{"note": "n"}]}'
 
 finish

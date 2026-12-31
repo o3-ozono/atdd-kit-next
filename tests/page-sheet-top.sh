@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AC-64-2 of spec-page: the top of the page shows the kind and the title of the sheet.
+# AC-64-2 of spec-page: the top of the page shows the kind, the title, and the request of the sheet, in this order.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/assert.sh"
@@ -7,26 +7,25 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/page.sh"
 
 new_page top
-write_sheet <<'JSON'
-{"kind": "New feature #7", "title": "The cart shows the result of step 1",
- "parts": [{"steps": "How the cart runs", "items": ["Run step 1"]}]}
+write_task <<'JSON'
+{"kind": "New feature #8", "title": "The cart shows the result of step 1", "request": "Show me what step 1 did."}
 JSON
 run_page
 assert_eq "AC-64-2: exit code" "0" "$page_code"
 top="$(shown top)"
-in_order "AC-64-2: the kind and the title" "$top" "New feature #7" "The cart shows the result of step 1"
-in_order "AC-64-2: above the parts of the sheet" "$(shown)" "New feature #7" "The cart shows the result of step 1" "How the cart runs"
-assert_eq "AC-64-2: the kind" "New feature #7" "$(shown kind)"
+in_order "AC-64-2: the kind, the title, and the request" "$top" "New feature #8" "The cart shows the result of step 1" "Show me what step 1 did."
+in_order "AC-64-2: above the sections" "$(shown_open)" "New feature #8" "The cart shows the result of step 1" "Show me what step 1 did." "Why" "The user runs each step alone today."
+assert_eq "AC-64-2: the kind" "New feature #8" "$(shown kind)"
 assert_eq "AC-64-2: the title" "The cart shows the result of step 1" "$(shown headline)"
+assert_contains "AC-64-2: the request" "$(shown request)" "Show me what step 1 did."
 assert_not_contains "AC-64-2: the top holds no AC" "$top" "WHEN step 1 runs"
 
-# A sheet without a kind and a title.
-write_sheet <<'JSON'
-{"parts": []}
-JSON
+# A task without a sheet has none of them.
+rm "$sheet_file"
 run_page
-assert_eq "AC-64-2: exit code without a kind" "0" "$page_code"
-assert_eq "AC-64-2: no kind" "0" "$(count_of kind)"
-assert_eq "AC-64-2: no title" "0" "$(count_of headline)"
+assert_eq "AC-64-2: exit code without a sheet" "0" "$page_code"
+for anchor in kind headline request; do
+  assert_eq "AC-64-2: no element $anchor without a sheet" "0" "$(count_of "$anchor")"
+done
 
 finish

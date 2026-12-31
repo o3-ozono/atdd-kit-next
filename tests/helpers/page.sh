@@ -92,6 +92,41 @@ write_sheet() {
   cat > "$sheet_file"
 }
 
+# write_task: write a whole sheet of the task. Standard input holds one JSON
+# object with the keys that differ from the sheet below. The keys of a section
+# are laid over the section, and a key with the value null is left out.
+write_task() {
+  mkdir -p .atdd-kit/page
+  python3 -c '
+import json, sys
+sheet = {
+    "kind": "New feature #7",
+    "title": "The cart runs its steps",
+    "request": "Let the cart run steps.",
+    "why": {"from": "Issue #7", "summary": ["The user runs each step alone today."]},
+    "how": {"from": "Issue #7", "summary": ["One loop calls the steps."]},
+    "what": {"summary": ["Every step tells its number."]},
+    "test": {"summary": ["A command starts the cart."], "untested": []},
+}
+for key, value in json.load(sys.stdin).items():
+    if isinstance(value, dict) and isinstance(sheet.get(key), dict):
+        sheet[key] = {k: v for k, v in {**sheet[key], **value}.items() if v is not None}
+    elif value is None:
+        sheet.pop(key, None)
+    else:
+        sheet[key] = value
+with open(sys.argv[1], "w", encoding="utf-8") as f:
+    json.dump(sheet, f, ensure_ascii=False, indent=2)
+' "$sheet_file"
+}
+
+# shown_open [anchor]: the text that a reader sees while every folded part of the
+# page is closed. The labels of the folded parts are in it.
+shown_open() { python3 "$page_text" open "$html_file" "$@" 2>&1; }
+
+# label_of <anchor>: the label of a folded part.
+label_of() { python3 "$page_text" label "$html_file" "$1" 2>&1; }
+
 # count_of <anchor>: how many elements of the page have that id.
 count_of() { python3 "$page_text" count "$html_file" "$1" 2>&1; }
 

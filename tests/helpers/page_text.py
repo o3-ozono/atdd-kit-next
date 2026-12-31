@@ -1,6 +1,8 @@
 """Read a page the way a browser shows it. Used by the tests of page.py.
 
 text <html> [anchor]   the visible text of the page, or of the element with that id
+open <html> [anchor]   the same text without what stands in a closed details element. The summary of such an element stays.
+label <html> <anchor>  the text of the summary of the details element with that id
 count <html> <anchor>  how many elements have that id
 tags <html>            the names of the elements, one on each line
 loads <html>           everything that a browser would load from somewhere else
@@ -23,6 +25,8 @@ class Page(HTMLParser):
         self.tags = []
         self.found = 0
         self.text = []
+        self.open_text = []
+        self.label = []
         self.loads = []
         self.folded = False
 
@@ -54,6 +58,16 @@ class Page(HTMLParser):
             return
         if self.anchor is None or self.anchor in {i for _, i, _ in self.stack}:
             self.text.append(data)
+            if self.is_open():
+                self.open_text.append(data)
+        for n, (tag, i, _) in enumerate(self.stack[:-1]):
+            if tag == "details" and i == self.anchor and self.stack[n + 1][0] == "summary":
+                self.label.append(data)
+
+    def is_open(self):
+        """Tell whether the current place is outside every closed details element, or in the summary of the outermost one."""
+        closed = [n for n, (_, _, c) in enumerate(self.stack) if c]
+        return not closed or (len(closed) == 1 and [t for t, _, _ in self.stack[closed[0] + 1:]][:1] == ["summary"])
 
     def check_css(self, css):
         self.loads += re.findall(r"@import[^;]*|url\([^)]*\)", css)
@@ -65,6 +79,10 @@ with open(path, encoding="utf-8") as f:
     page.feed(f.read())
 if mode == "text":
     print(re.sub(r"\s+", " ", " ".join(page.text)).strip())
+elif mode == "open":
+    print(re.sub(r"\s+", " ", " ".join(page.open_text)).strip())
+elif mode == "label":
+    print(re.sub(r"\s+", " ", " ".join(page.label)).strip())
 elif mode == "count":
     print(page.found)
 elif mode == "tags":

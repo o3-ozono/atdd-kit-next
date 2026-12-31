@@ -7,23 +7,23 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/tests/helpers/page.sh"
 
 new_page output
-write_sheet <<'JSON'
+write_task <<'JSON'
 {
-  "parts": [
+  "how": {"details": [
     {"output": "What `cart 1` prints", "now": "$ cart 1\nerror: no step",
      "after": "$ cart 1\n[[1]] item in [[the cart]]"},
     {"output": "What the total prints", "after": "total: 0"}
-  ]
+  ]}
 }
 JSON
 run_page
 assert_eq "AC-64-6: exit code" "0" "$page_code"
-part="$(shown part-1)"
+part="$(shown how-part-1)"
 in_order "AC-64-6: the title, now, and after" "$part" "What" "prints" "Before the change" "\$ cart 1" "error: no step" "After the change" "\$ cart 1" "item in"
 lines="$(tr '\n' '~' < "$html_file")"
 assert_contains "AC-64-6: the line break of now" "$lines" "cart 1~error: no step"
 assert_contains "AC-64-6: the line break of after" "$lines" "cart 1~"
-other="$(shown part-2)"
+other="$(shown how-part-2)"
 in_order "AC-64-6: an output with after only" "$other" "What the total prints" "After the change" "total: 0"
 assert_not_contains "AC-64-6: no label without a text of now" "$other" "Before the change"
 
