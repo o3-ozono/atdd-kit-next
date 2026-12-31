@@ -1,5 +1,7 @@
 # A small project for the tests of record.sh and check.sh. Source assert.sh first.
 # It has one feature, cart, whose behavior n exists when the file impl-<n> exists.
+# Its settings turn off the wait for the approval of the ACs and the BCs. The
+# tests of the approval write other settings, see approval.sh.
 record="$root/plugins/atdd-kit/skills/atdd/scripts/record.sh"
 check="$root/plugins/atdd-kit/skills/atdd/scripts/check.sh"
 spec="specs/cart/spec.md"
@@ -10,8 +12,9 @@ trap 'rm -rf "$work"' EXIT
 # new_cart <name>: create the project and enter it. The spec file has no AC yet.
 new_cart() {
   proj="$work/$1"
-  mkdir -p "$proj/specs/cart" "$proj/tests"
+  mkdir -p "$proj/specs/cart" "$proj/tests" "$proj/.atdd-kit"
   cd "$proj" || exit 1
+  printf 'spec_approval: none\n' > .atdd-kit/config.yml
   printf '# Cart\n\n## Acceptance criteria\n' > "$spec"
   printf 'for t in tests/*.test.sh; do sh "$t" || exit 1; done\n' > all.sh
 }
@@ -169,14 +172,11 @@ rows_of() { printf '%s\n' "$out" | awk -v id="$1" '$1 == id { n++ } END { print 
 # Helpers for the page that record.sh looks for.
 page_script="$root/plugins/atdd-kit/skills/atdd/scripts/page.py"
 
-# page_setting <line>...: write the settings file. Without an argument, remove it.
+# page_setting [line]...: write the settings file with the given lines. The wait
+# for the approval stays off.
 page_setting() {
   mkdir -p .atdd-kit
-  if [ $# -eq 0 ]; then
-    rm -f .atdd-kit/config.yml
-  else
-    printf '%s\n' "$@" > .atdd-kit/config.yml
-  fi
+  printf '%s\n' "$@" 'spec_approval: none' > .atdd-kit/config.yml
 }
 
 # build_page: build the page of the spec file as it stands now.

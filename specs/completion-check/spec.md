@@ -33,6 +33,7 @@
 - `AC-12-1`, `AC-2-1`, `AC-12`, and `AC-1` are four different IDs.
 - A name with the number of an issue in front, such as `12-AC-1`, is not an ID. A heading that starts with such a name is not the heading of an AC or a BC.
 - A test file holds an ID when the ID stands in it as a whole: no letter, digit, or hyphen stands right before it, and neither a digit nor a hyphen with a digit stands right after it.
+- The ACs and the BCs of this file are about a spec file whose ACs and BCs the user has approved, or a project that does not wait for the approval. `specs/spec-approval/spec.md` says what `record.sh` and `check.sh` do before the approval.
 - The settings are the file `.atdd-kit/config.yml` in the project root. They ask for a page when they hold `spec_page: local` or `spec_page: artifact`. Any other value, a file without `spec_page`, and a missing file ask for no page.
 - The page of a spec file is the HTML file that `page.py` writes for it under `.atdd-kit/page/`. `page.py` writes the hash of the spec file into the page. The page is current while the spec file still has that hash. Any change to the spec file, also to a line such as `Layer:`, makes the page older than the spec file.
 - `record.sh` looks for the page only when it records a test for an AC or a BC, with `red`, `held`, `broken`, or `change`.

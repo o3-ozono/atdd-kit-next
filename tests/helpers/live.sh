@@ -56,7 +56,7 @@ live_key() {
       printf '%s\n' "${f#"$root"/}"
       cat "$f"
     done
-    cat "$0" "$root/tests/helpers/live.sh" "$transcript_py" "$root/tests/helpers/ask_server.py"
+    cat "$0" "$root/tests/helpers/live.sh" "$transcript_py" "$root/tests/helpers/ask_server.py" "$root/tests/helpers/turns.py"
     printf '%s\n' "$live_model"
   } | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d ' ' -f 1
 }
@@ -87,9 +87,10 @@ live_begin() {
 
 # save_report_flow: add a decided flow to the settings of the sample: no other
 # skill, no issue, and `flow_until: report`, so that a run ends with the report
-# and makes no commit.
+# and makes no commit. The project does not wait for the approval of the ACs and
+# the BCs, so that one run takes the request to its end.
 save_report_flow() {
-  printf 'flow_before: none\nflow_after: none\nflow_issue: none\nflow_until: report\n' >> .atdd-kit/config.yml
+  printf 'flow_before: none\nflow_after: none\nflow_issue: none\nflow_until: report\nspec_approval: none\n' >> .atdd-kit/config.yml
 }
 
 # new_sample: create an empty project with the settings of the skill, a decided

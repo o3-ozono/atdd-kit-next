@@ -75,6 +75,12 @@ kept_file_for() {
   printf '%s/%s.kept' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
 }
 
+# Print the approved file for a key. It holds the text of each AC and BC that
+# the user approved.
+approved_file_for() {
+  printf '%s/%s.approved' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
+}
+
 # Print the path of the kept copy of a recorded test file with this hash.
 copy_of() {
   printf '%s/files/%s' "$RUN_DIR" "$1"
@@ -85,14 +91,14 @@ ensure_run_dir() {
   [ -f "$RUN_DIR/.gitignore" ] || printf '*\n' > "$RUN_DIR/.gitignore"
 }
 
-# Print the value of spec_page in the settings, without quotes and comments.
+# Print the value of a key in the settings, without quotes and comments.
 # Print nothing when the settings file or the key is missing.
-page_setting() {
+setting_of() {
   [ -f .atdd-kit/config.yml ] || return 0
-  awk '
-    /^spec_page:/ {
-      v = $0
-      sub(/^spec_page:[ \t]*/, "", v)
+  awk -v key="$1:" '
+    index($0, key) == 1 {
+      v = substr($0, length(key) + 1)
+      sub(/^[ \t]*/, "", v)
       sub(/[ \t]+#.*$/, "", v)
       gsub(/^["\047]|["\047][ \t\r]*$|[ \t\r]+$/, "", v)
       print v
@@ -100,6 +106,12 @@ page_setting() {
     }
   ' .atdd-kit/config.yml
 }
+
+page_setting() { setting_of spec_page; }
+
+# Succeed while the project waits for the approval of the ACs and the BCs. Only
+# the value none turns the wait off, so that a misspelled value still waits.
+project_waits() { [ "$(setting_of spec_approval)" != "none" ]; }
 
 # Print the path of the page that page.py writes for a spec file.
 page_file_for() {
@@ -199,6 +211,32 @@ spec_table() { spec_scan table "$1"; }
 # The Layer:, Check:, Steps:, ACs in range:, and ACs out of range: lines are left
 # out, because a change to them does not change what the AC or the BC asks for.
 spec_texts() { spec_scan texts "$1"; }
+
+# Print the ID of each AC and each BC of a spec file that the user has not
+# approved, one in each line: a text that is new or changed, and an ID that the
+# spec file no longer holds. The texts are compared with the approved ones. While
+# nothing is approved, they are compared with the ones that stood before the
+# task, because the user does not read again what the task leaves as it is.
+unapproved_ids() {
+  local known
+  known="$(approved_file_for "$1")"
+  [ -f "$known" ] || known="$(base_file_for "$1")"
+  [ -f "$known" ] || known=/dev/null
+  spec_texts "$1" | awk -F '\t' -v known="$known" '
+    BEGIN { while ((getline line < known) > 0) { held[line]; split(line, part, "\t"); before[++n] = part[1] } }
+    { now[$1] }
+    !($0 in held) && !seen[$1]++ { print $1 }
+    END { for (i = 1; i <= n; i++) if (!(before[i] in now) && !seen[before[i]]++) print before[i] }
+  '
+}
+
+# Write down the text of each AC and BC of a spec file as approved.
+write_approved() {
+  local file
+  file="$(approved_file_for "$1")"
+  ensure_run_dir || return 1
+  spec_texts "$1" | sort -u > "$file.new" && mv "$file.new" "$file"
+}
 
 # Write down which ACs and BCs stood before the current task.
 # The sources are:

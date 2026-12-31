@@ -18,6 +18,7 @@ Write the task list in the step `interview`, when every open point has an answer
 
 Then go on to the first task in the same turn.
 Do not stop to show the list, and do not ask the user to approve it.
+Each task waits for the approval of its own ACs and BCs in its step `atdd`, as `SKILL.md` says.
 
 ## Take the tasks
 

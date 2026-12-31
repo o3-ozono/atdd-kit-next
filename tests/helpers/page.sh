@@ -7,7 +7,7 @@ page_text="$root/tests/helpers/page_text.py"
 new_page() {
   new_cart "$1"
   mkdir -p .atdd-kit
-  printf 'spec_language: en\n' > .atdd-kit/config.yml
+  printf 'spec_language: en\nspec_approval: none\n' > .atdd-kit/config.yml
   cat > "$spec" <<'SPEC'
 # cart
 

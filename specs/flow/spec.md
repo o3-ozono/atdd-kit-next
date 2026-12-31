@@ -181,7 +181,7 @@ WHILE the flow is decided, the atdd skill SHALL do the work of the steps of the 
 Layer: E2E Test (claude -p)
 
 ### AC-83-5
-WHEN the request leaves no open point and none of the conditions of AC-83-11 to AC-83-15 holds, the atdd skill SHALL do the work of every step of the flow, up to the last step of the flow, in one run.
+WHEN the request leaves no open point and none of the conditions of AC-83-11 to AC-83-15 and of AC-114-1 in `specs/spec-approval/spec.md` holds, the atdd skill SHALL do the work of every step of the flow, up to the last step of the flow, in one run.
 
 Layer: E2E Test (claude -p)
 

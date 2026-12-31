@@ -11,6 +11,8 @@
 #           change. Before a bug fix, a test file that is new or changed since
 #           the last commit also needs a run that broken recorded
 #   change  any result, after the user approved a change to a recorded test
+# While the project waits for the approval of the ACs and the BCs, no test is
+# recorded for a spec file before `record.sh approve` wrote down their text.
 # check.sh reads the records. Run this script from the project root.
 set -u
 
@@ -20,6 +22,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 usage() {
   cat >&2 <<'USAGE'
 Usage:
+  record.sh approve <spec-file>
   record.sh red    <spec-file> <ID> <test-file>... -- '<command>'
   record.sh held   <spec-file> <ID> <test-file>... -- '<command>'
   record.sh broken <spec-file> <ID> <test-file>... -- '<command>'
@@ -31,8 +34,11 @@ Usage:
   record.sh reset  <spec-file>
   record.sh reset  --guard <name>
 
-reset starts a new task: it removes the records of the earlier task. For a spec
-file it also writes down which ACs stood before the task.
+approve writes down the text of every AC and BC of the spec file, after the user
+has approved them. Unless the settings hold spec_approval: none, the other kinds
+record nothing for a spec file with an AC or a BC that is not approved.
+reset starts a new task: it removes the records of the earlier task and its
+approval. For a spec file it also writes down which ACs stood before the task.
 
 <ID> is an AC or BC of the spec file, such as AC-1, or AC-12-1 with the number
 of an issue.
@@ -82,8 +88,49 @@ if [ "$kind" = "reset" ]; then
     key="$1"
     write_base "$key" || die "cannot write to $RUN_DIR"
   fi
-  rm -f "$(record_file_for "$key")"
+  rm -f "$(record_file_for "$key")" "$(approved_file_for "$key")"
   echo "Removed the records of $(norm_path "$key")."
+  exit 0
+fi
+
+# The page of the spec file lets the user compare the ACs with the request
+# before the first test. While the settings ask for a page, stop when no page was
+# built from the spec file as it stands. $1 says what to do after the build, and
+# $2 what did not happen. Without Python 3 no page can be built, so go on.
+need_page() {
+  local python setting page problem=""
+  python="${ATDD_KIT_PYTHON:-python3}"
+  setting="$(page_setting)"
+  [ "$setting" = "local" ] || [ "$setting" = "artifact" ] || return 0
+  command -v "$python" >/dev/null 2>&1 || return 0
+  page="$(page_file_for "$spec")"
+  if [ ! -f "$page" ]; then
+    problem="there is no page of $(norm_path "$spec")"
+  elif [ "$(page_hash "$page")" != "$(hash_file "$spec")" ]; then
+    problem="the page of $(norm_path "$spec") is older than the spec file"
+  fi
+  [ -n "$problem" ] || return 0
+  {
+    echo "record.sh: the settings ask for a page (spec_page: $setting), and $problem. Build the page with the command below, $1. $2"
+    echo "  $python $(shell_quote "$here/page.py") $(shell_quote "$spec")"
+    echo "Add --lang and the language of the conversation, such as --lang ja, when it differs from the language of the spec file."
+  } >&2
+  exit 1
+}
+
+if [ "$kind" = "approve" ]; then
+  [ $# -eq 1 ] || usage
+  spec="$1"
+  [ -f "$spec" ] || die "no spec file at '$spec'"
+  [ -n "$(spec_table "$spec")" ] || die "the spec file has no AC and no BC. There is nothing to approve."
+  need_page "tell the user where it is, and ask for the approval again" "No approval was recorded."
+  ids="$(unapproved_ids "$spec" | paste -sd ' ' -)"
+  write_approved "$spec" || die "cannot write to $RUN_DIR"
+  if [ -n "$ids" ]; then
+    echo "Recorded the approval of the user for: $ids"
+  else
+    echo "Recorded the approval of the user. Nothing had changed since the last one."
+  fi
   exit 0
 fi
 
@@ -132,6 +179,20 @@ case "$kind" in
   *) usage ;;
 esac
 
+# The user decides whether the ACs and the BCs match the request, and a wrong AC
+# costs least before the first test exists.
+if [ -n "$spec" ] && project_waits; then
+  ids="$(unapproved_ids "$spec" | paste -sd ' ' -)"
+  if [ -n "$ids" ]; then
+    {
+      echo "record.sh: the user has not approved these ACs and BCs of $(norm_path "$spec") as they stand: $ids. An AC or a BC that is not approved gets no test. Nothing was recorded."
+      echo "End the turn with the place of the page, or with the path of the spec file, and with one question: whether the ACs and the BCs are right. After the user has said so, run this command and record again:"
+      echo "  bash $(shell_quote "$here/record.sh") approve $(shell_quote "$spec")"
+    } >&2
+    exit 1
+  fi
+fi
+
 files=()
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do
   files+=("$1")
@@ -163,28 +224,8 @@ if [ "$in_spec" -eq 1 ] && [ "$named" -eq 0 ]; then
   die "no test file names $id. Put the ID in the name of the test or in a comment next to it."
 fi
 
-# The page of the spec file lets the user compare the ACs with the request
-# before the first test. While the settings ask for a page, record no test of
-# an AC or a BC without a page that was built from the spec file as it stands.
-# Without Python 3 no page can be built, so the record goes on.
-python="${ATDD_KIT_PYTHON:-python3}"
-setting="$(page_setting)"
-if [ "$in_spec" -eq 1 ] && { [ "$setting" = "local" ] || [ "$setting" = "artifact" ]; } && command -v "$python" >/dev/null 2>&1; then
-  page="$(page_file_for "$spec")"
-  problem=""
-  if [ ! -f "$page" ]; then
-    problem="there is no page of $(norm_path "$spec")"
-  elif [ "$(page_hash "$page")" != "$(hash_file "$spec")" ]; then
-    problem="the page of $(norm_path "$spec") is older than the spec file"
-  fi
-  if [ -n "$problem" ]; then
-    {
-      echo "record.sh: the settings ask for a page (spec_page: $setting), and $problem. Build the page with the command below, tell the user where it is, and record again. Nothing was recorded."
-      echo "  $python $(shell_quote "$here/page.py") $(shell_quote "$spec")"
-      echo "Add --lang and the language of the conversation, such as --lang ja, when it differs from the language of the spec file."
-    } >&2
-    exit 1
-  fi
+if [ "$in_spec" -eq 1 ]; then
+  need_page "tell the user where it is, and record again" "Nothing was recorded."
 fi
 
 rf="$(record_file_for "$key")"

@@ -182,14 +182,15 @@ Write the address to a file next to the page, with the ending `.url` in place of
 When that file exists, update the page at that address, so that the user keeps one link for each feature.
 If the page at that address is gone, create a new one and replace the address in the file.
 
-Then write one line of text to the user that gives the place of the page: the address, or the path of the HTML file.
-Write that line before you call the next tool, and before the first test exists. Then go on without waiting for an answer.
+Then write a text to the user that gives the place of the page: the address, or the path of the HTML file.
+Write that text before you call the next tool, and before the first test exists.
+Unless the settings say `spec_approval: none`, this text ends the turn and asks for the approval, as the section "Wait for the approval" of `SKILL.md` says. With `spec_approval: none`, go on without waiting for an answer.
 
 The hooks of the skill hold you to this order. After `page.py` has built a page, they refuse each call of Write, Edit, or Bash until a text of your reply holds the place of that page.
 They do not refuse a call that translates, checks, publishes, or rebuilds a page: a call of Write or Edit on a file under `.atdd-kit` or on the spec file of the page, and a Bash command that holds `page.py` or `.atdd-kit/page/`.
 When a call is refused, write the line with the place and make the call again.
 
-The page tells the user to ask about a section by its number, such as "Why this way in 2?". Answer from the code, the spec file, and the documents of the task, and say so when you do not know. When the answer changes the task, change the spec file and the sheet and build the page again. After red, an AC or a BC changes only with the agreement of the user.
+The page tells the user to ask about a section by its number, such as "Why this way in 2?". Answer from the code, the spec file, and the documents of the task, and say so when you do not know. When the answer changes the task, change the spec file and the sheet and build the page again. A page that you build after an answer of the user needs a new approval, also when only its wording changed.
 
 ## Build the page again
 

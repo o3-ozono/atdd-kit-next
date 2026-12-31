@@ -4,11 +4,12 @@ Read this file when `steps.sh` printed the steps of the flow.
 
 The user who chose the last step of the flow expects you to reach that step and to go no further.
 A merge that the project left to a person is not what the user intended, and neither is a stop for approval before a merge that the project gave to you.
+The one approval that you wait for comes in the step `atdd`, before the first test: the approval of the ACs and the BCs.
 
 ## Rules
 
 1. Take the steps that `steps.sh` printed, in that order. Add no step, skip none, and take none after the last one. The only step that you do not take is one that an earlier run did.
-2. Do not stop before the last step to ask for approval. Stop early only in the cases of [When to stop early](#when-to-stop-early).
+2. Do not stop before the last step to ask for approval, except for the approval of the ACs and the BCs in the step `atdd`. Stop early only in the cases of [When to stop early](#when-to-stop-early).
 3. Read how to do a step from the rules of the project: `CLAUDE.md`, `AGENTS.md`, and `CONTRIBUTING.md`, where they exist. They give the name of a branch, the format of a commit message, and the way to open a pull request, to merge, and to release. Read how far to go from the flow alone.
 4. Do not change the flow yourself, and do not change the settings of Claude Code.
 
@@ -85,6 +86,7 @@ The skill decides by its own rules whether it writes anything. A skill that answ
 ### atdd
 
 Follow `SKILL.md` from the section "Classify the task" to its end, with the request, the answers of the interview, the issue, and the documents that the earlier steps wrote.
+Unless the settings say `spec_approval: none`, a request that changes the behavior of code ends the turn here one time or more: the section "Wait for the approval" of `SKILL.md` says how. Write no report then, and no first line of a report, because the flow is under way. In the turn that starts with the answer, go on with this step and do not write its line again.
 The step is done when the change is in the files and, for a request that changes the behavior of code, `check.sh` printed `Result: complete`.
 Then write the line of the next step to the user, before any other tool call, and go on with that step in the same turn. The hooks refuse the call that does the work of that step until the line is written, because a run that comes out of this long step tends to leave the line out.
 When `check.sh` cannot print `Result: complete`, stop at the step `atdd`.
@@ -132,7 +134,7 @@ When you stop at a step of a task of a split request, start no later task.
 
 ## Report
 
-End the turn with a report, unless you end it with a question.
+End the turn with a report, unless you end it with a question, such as the one for the approval of the ACs and the BCs.
 Write the first line exactly in one of these three forms, as plain text.
 
 ```text
