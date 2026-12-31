@@ -103,7 +103,7 @@ WHEN the atdd skill takes a request that adds a behavior to a program of the pro
 Layer: E2E Test (claude -p)
 
 ### AC-105-16
-WHEN the atdd skill takes a request that adds a behavior to a program of the project through the step `atdd` while the value of the scene `implementation` is a model value, the atdd skill SHALL make a scene launch of `implementation` that the plugin does not refuse after `record.sh` has recorded red for every AC and every BC of the request, and the main conversation SHALL change no file of the project between the last of these records and the return of that scene launch.
+WHEN the atdd skill takes a request that adds a behavior to a program of the project through the step `atdd` while the value of the scene `implementation` is a model value, the atdd skill SHALL make a scene launch of `implementation` that the plugin does not refuse after `record.sh` has recorded red for every AC and every BC of the request, and the main conversation SHALL change no file of the project between the last record of any kind that `record.sh` makes before that scene launch and the return of that scene launch.
 
 Layer: E2E Test (claude -p)
 
