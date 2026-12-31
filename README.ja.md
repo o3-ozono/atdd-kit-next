@@ -6,12 +6,13 @@ atdd-kit-next は Claude Code で受け入れテスト駆動開発（acceptance 
 
 コーディングエージェントは実装を見てからテストを書くと、コードがすでに行っている動作を確認するだけのテストを書きやすい。そこで `atdd-kit` はテストを実装より先に書かせ、完了をスクリプトで判定する。
 
-配布しているプラグインは 2 つある。
+配布しているプラグインは 3 つある。
 
 | プラグイン | 内容 |
 |---|---|
 | `atdd-kit` | atdd スキルが 1 つ入っている。コーディングの依頼を、完成の条件を書くところから完了の検査まで進め、プロジェクトの設定に従ってコミットやマージまで行う。 |
 | `atdd-kit-upstream` | `atdd-kit` の前に使う任意のプラグイン。要求や設計のドキュメントを書くスキルが入っている。 |
+| `atdd-kit-ios` | テストを `xcodebuild` で実行するプロジェクトのための任意のプラグイン。指定したテストが実際に実行されたかどうかも確認するスキルが入っている。 |
 
 ## 何ができるか
 
@@ -189,9 +190,25 @@ agent_skills: atdd-kit-upstream:prd sonnet, atdd-kit-upstream:design-doc opus
 claude plugin install atdd-kit-upstream@atdd-kit-next
 ```
 
+### Xcode のテストを実行する
+
+`xcodebuild` は、`-only-testing` に一致するテストが無くても終了コード 0 で終了する。テストの名前を間違えても成功したように見えるため、テストの失敗を先に確認する ATDD では問題になる。`atdd-kit-ios` のスキル `xcode-test` は `xcodebuild` をスクリプトから実行し、指定したテストが 1 件も実行されなかったときに失敗と判定する。
+
+インストールすると、エージェントは `xcodebuild` でテストを実行するときにこのスキルを自動で使用する。atdd スキルがテストの失敗を記録するときも、エージェントはこのスキルを使用する。次のように直接呼び出すこともできる。
+
+```text
+/atdd-kit-ios:xcode-test AppTests のテストを実行する
+```
+
+Xcode と、Xcode に付属する Python 3 が必要である。次のコマンドでインストールする。
+
+```bash
+claude plugin install atdd-kit-ios@atdd-kit-next
+```
+
 ## 仕組み
 
-atdd スキルが従う決まりは、理由と出典を付けて [`docs/methodology/`](docs/methodology/README.ja.md) に書いてある。要求の聞き取りや E2E Test（end-to-end test、アプリケーション全体を起動して使うテスト）の作成のように、atdd スキルの前後で使う任意のスキルの決まりは [`docs/optional-skills/`](docs/optional-skills/README.md) にある。任意のスキルのうち、PRD のスキルと、Design Doc と ADR のスキルは `atdd-kit-upstream` に入っている。そのほかの任意のスキルはまだ実装していない。
+atdd スキルが従う決まりは、理由と出典を付けて [`docs/methodology/`](docs/methodology/README.ja.md) に書いてある。要求の聞き取りや E2E Test（end-to-end test、アプリケーション全体を起動して使うテスト）の作成のように、atdd スキルの前後で使う任意のスキルの決まりは [`docs/optional-skills/`](docs/optional-skills/README.md) にある。任意のスキルのうち、PRD のスキルと、Design Doc と ADR のスキルは `atdd-kit-upstream` に、Xcode のテストを実行するスキルは `atdd-kit-ios` に入っている。そのほかの任意のスキルはまだ実装していない。
 
 ## ライセンス
 
