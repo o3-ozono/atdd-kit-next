@@ -1,0 +1,7 @@
+test-without-building
+-scheme
+Sample
+-destination
+platform=macOS
+-derivedDataPath
+dd

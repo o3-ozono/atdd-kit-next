@@ -1,0 +1,9 @@
+test
+-scheme
+Sample
+-destination
+platform=macOS
+-derivedDataPath
+dd
+-quiet
+-only-testing:SampleTests/OldTests/testPlus

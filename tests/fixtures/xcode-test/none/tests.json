@@ -1,0 +1,16 @@
+{
+ "devices": [],
+ "testNodes": [
+  {
+   "name": "Sample",
+   "nodeType": "Test Plan",
+   "result": "unknown"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}

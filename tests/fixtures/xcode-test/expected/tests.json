@@ -1,0 +1,49 @@
+{
+ "devices": [],
+ "testNodes": [
+  {
+   "children": [
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "children": [
+          {
+           "name": "known",
+           "nodeType": "Expected Failure"
+          }
+         ],
+         "duration": "2s",
+         "durationInSeconds": 2.21185302734375,
+         "name": "testExpected()",
+         "nodeIdentifier": "OldTests/testExpected()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testExpected",
+         "nodeType": "Test Case",
+         "result": "Expected Failure"
+        }
+       ],
+       "name": "OldTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests",
+       "nodeType": "Test Suite",
+       "result": "Expected Failure"
+      }
+     ],
+     "name": "SampleTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests",
+     "nodeType": "Unit test bundle",
+     "result": "Expected Failure"
+    }
+   ],
+   "name": "Sample",
+   "nodeType": "Test Plan",
+   "result": "Expected Failure"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}

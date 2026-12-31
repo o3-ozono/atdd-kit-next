@@ -1,0 +1,126 @@
+{
+ "devices": [],
+ "testNodes": [
+  {
+   "children": [
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "duration": "0.002s",
+         "durationInSeconds": 0.0019500255584716797,
+         "name": "testPlus()",
+         "nodeIdentifier": "OldTests/testPlus()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testPlus",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        }
+       ],
+       "name": "OldTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests",
+       "nodeType": "Test Suite",
+       "result": "Passed"
+      },
+      {
+       "children": [
+        {
+         "children": [
+          {
+           "duration": "0.00024s",
+           "durationInSeconds": 0.00024080276489257812,
+           "name": "deep()",
+           "nodeIdentifier": "NewSuite/Inner/deep()",
+           "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/Inner/deep()",
+           "nodeType": "Test Case",
+           "result": "Passed"
+          }
+         ],
+         "name": "Inner",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/Inner",
+         "nodeType": "Test Suite",
+         "result": "Passed"
+        },
+        {
+         "children": [
+          {
+           "name": "Test skipped: off",
+           "nodeType": "Skip Message"
+          }
+         ],
+         "name": "off()",
+         "nodeIdentifier": "NewSuite/off()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/off()",
+         "nodeType": "Test Case",
+         "result": "Skipped"
+        },
+        {
+         "duration": "0.00036s",
+         "durationInSeconds": 0.0003619194030761719,
+         "name": "足し算()",
+         "nodeIdentifier": "NewSuite/足し算()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/%E8%B6%B3%E3%81%97%E7%AE%97()",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        },
+        {
+         "children": [
+          {
+           "duration": "0.00024s",
+           "durationInSeconds": 0.00023603439331054688,
+           "name": "1",
+           "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/many(_:)?args=6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+           "nodeType": "Arguments",
+           "result": "Passed"
+          },
+          {
+           "duration": "0.00019s",
+           "durationInSeconds": 0.000186920166015625,
+           "name": "2",
+           "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/many(_:)?args=d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+           "nodeType": "Arguments",
+           "result": "Passed"
+          }
+         ],
+         "duration": "0.00021s",
+         "durationInSeconds": 0.00021147727966308594,
+         "name": "many(_:)",
+         "nodeIdentifier": "NewSuite/many(_:)",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/many(_:)",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        },
+        {
+         "duration": "0.00021s",
+         "durationInSeconds": 0.00021004676818847656,
+         "name": "sums()",
+         "nodeIdentifier": "NewSuite/sums()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite/sums()",
+         "nodeType": "Test Case",
+         "result": "Passed"
+        }
+       ],
+       "name": "NewSuite",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/NewSuite",
+       "nodeType": "Test Suite",
+       "result": "Passed"
+      }
+     ],
+     "name": "SampleTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests",
+     "nodeType": "Unit test bundle",
+     "result": "Passed"
+    }
+   ],
+   "name": "Sample",
+   "nodeType": "Test Plan",
+   "result": "Passed"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}

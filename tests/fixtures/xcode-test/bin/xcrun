@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# A fake xcrun. It answers one call: the tests of a result bundle that the fake
+# xcodebuild wrote. It refuses every other call.
+# FAKE_XCRUN=fail lets the call fail, and FAKE_XCRUN=text prints no JSON.
+set -u
+cases="$(cd "$(dirname "$0")/.." && pwd)"
+if [ "$#" -ne 6 ] || [ "${*:1:5}" != "xcresulttool get test-results tests --path" ]; then
+  echo "fake xcrun: no record of this call: $*" >&2
+  exit 99
+fi
+case "${FAKE_XCRUN:-}" in
+  fail) echo "Error: File or directory doesn't exist at path: $6." >&2; exit 64 ;;
+  text) echo "not JSON"; exit 0 ;;
+esac
+[ -f "$6/case" ] || { echo "fake xcrun: not a result bundle: $6" >&2; exit 99; }
+cat "$cases/$(cat "$6/case")/tests.json"

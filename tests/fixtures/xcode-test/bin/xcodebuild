@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# A fake xcodebuild. It answers one call: the arguments of the recorded case
+# that FAKE_XCODE_CASE names, followed by -resultBundlePath and a path. It
+# prints the recorded output, leaves the name of the case in the result bundle
+# for the fake xcrun, and exits with the recorded code. It refuses every other
+# call. FAKE_XCODE_CALLS names a file that gets the arguments, one in each line.
+set -u
+case_dir="$(cd "$(dirname "$0")/.." && pwd)/${FAKE_XCODE_CASE:?}"
+[ -z "${FAKE_XCODE_CALLS:-}" ] || printf '%s\n' "$@" >> "$FAKE_XCODE_CALLS"
+
+n=$(($(wc -l < "$case_dir/args")))
+if [ "$#" -ne $((n + 2)) ] || [ "$(printf '%s\n' "${@:1:n}")" != "$(cat "$case_dir/args")" ] \
+  || [ "${@:n+1:1}" != "-resultBundlePath" ]; then
+  echo "fake xcodebuild: no record of this call: $*" >&2
+  exit 99
+fi
+bundle="${@:n+2:1}"
+if [ -e "$bundle" ]; then
+  echo "fake xcodebuild: the result bundle exists: $bundle" >&2
+  exit 99
+fi
+mkdir -p "$bundle"
+printf '%s\n' "$FAKE_XCODE_CASE" > "$bundle/case"
+# The recorded output holds both streams. Give a line to each of them.
+cat "$case_dir/output.txt"
+echo "fake xcodebuild: a line to standard error" >&2
+exit "$(cat "$case_dir/exit")"

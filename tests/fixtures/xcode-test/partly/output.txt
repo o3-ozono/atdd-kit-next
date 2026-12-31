@@ -1,0 +1,54 @@
+Command line invocation:
+    /Applications/Xcode-27.2.0.app/Contents/Developer/usr/bin/xcodebuild test-without-building -scheme Sample -destination platform=macOS -derivedDataPath dd "-only-testing:SampleTests/OldTests/testPlus" "-only-testing:SampleTests/NoSuchTests" -only-testing SampleTests/NewSuite/sums -resultBundlePath /work/partly.xcresult
+
+Resolve Package Graph
+2026-12-31 18:44:01.959 xcodebuild[94219:334679255] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  Sample: /work/sample
+
+Writing result bundle at path:
+	/work/partly.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e.x1, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64_32, variant:Designed for [iPad,iPhone], id:00000000-0000000000000000, name:My Mac }
+2026-12-31 18:44:06.439 xcodebuild[94219:334679357]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395
+Details:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.
+Object:   <IDELaunchSession: 0xa415a1e00>
+Method:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:
+Thread:   <NSThread: 0xa3f137e40>{number = 7, name = (null)}
+Test Suite 'Selected tests' started at 2026-12-31 18:44:07.126.
+Test Suite 'SampleTests.xctest' started at 2026-12-31 18:44:07.126.
+Test Suite 'OldTests' started at 2026-12-31 18:44:07.127.
+Test Case '-[SampleTests.OldTests testPlus]' started.
+Test Case '-[SampleTests.OldTests testPlus]' passed (0.001 seconds).
+Test Suite 'OldTests' passed at 2026-12-31 18:44:07.129.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'SampleTests.xctest' passed at 2026-12-31 18:44:07.129.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 18:44:07.129.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.003) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite NewSuite started.
+✔ Suite NewSuite passed after 0.001 seconds.
+✔ Test run with 0 tests in 1 suite passed after 0.001 seconds.
+2026-12-31 18:44:07.419 xcodebuild[94219:334679255] [MT] IDETestOperationsObserverDebug: 4.934 elapsed -- Testing started completed.
+2026-12-31 18:44:07.419 xcodebuild[94219:334679255] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 18:44:07.419 xcodebuild[94219:334679255] [MT] IDETestOperationsObserverDebug: 4.934 sec, +4.934 sec -- end
+
+Test session results, code coverage, and logs:
+	/work/partly.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

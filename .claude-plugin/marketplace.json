@@ -14,6 +14,11 @@
       "name": "atdd-kit-upstream",
       "source": "./plugins/atdd-kit-upstream",
       "description": "Optional skills to use before the atdd skill: an interview that writes a PRD when the request needs one, and a Design Doc and ADRs when the task needs them."
+    },
+    {
+      "name": "atdd-kit-ios",
+      "source": "./plugins/atdd-kit-ios",
+      "description": "Optional parts for projects that use Xcode: a skill with a script that runs tests with xcodebuild and fails when a selected test did not run."
     }
   ]
 }

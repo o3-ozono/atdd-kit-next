@@ -1,0 +1,49 @@
+{
+ "devices": [],
+ "testNodes": [
+  {
+   "children": [
+    {
+     "children": [
+      {
+       "children": [
+        {
+         "children": [
+          {
+           "name": "Test skipped - not here",
+           "nodeType": "Skip Message"
+          }
+         ],
+         "duration": "0.0024s",
+         "durationInSeconds": 0.0024210214614868164,
+         "name": "testSkips()",
+         "nodeIdentifier": "OldTests/testSkips()",
+         "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests/testSkips",
+         "nodeType": "Test Case",
+         "result": "Skipped"
+        }
+       ],
+       "name": "OldTests",
+       "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests/OldTests",
+       "nodeType": "Test Suite",
+       "result": "Skipped"
+      }
+     ],
+     "name": "SampleTests",
+     "nodeIdentifierURL": "test://com.apple.xcode/Sample/SampleTests",
+     "nodeType": "Unit test bundle",
+     "result": "Skipped"
+    }
+   ],
+   "name": "Sample",
+   "nodeType": "Test Plan",
+   "result": "Skipped"
+  }
+ ],
+ "testPlanConfigurations": [
+  {
+   "configurationId": "1",
+   "configurationName": "Test Scheme Action"
+  }
+ ]
+}
