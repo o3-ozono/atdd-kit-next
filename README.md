@@ -1,6 +1,6 @@
 # Working files for the Japanese versions
 
-This branch holds working files only. Do not push it and do not merge it.
+This branch holds working files only. Do not merge it.
 
 - `extract.py` splits an English Markdown file into units.
 - `tool.py` builds the Japanese file from the `.tr` files. Its first lines describe the commands and the format.
