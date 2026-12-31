@@ -130,6 +130,42 @@ To go on: /atdd-kit:atdd #12
 
 For a split request with `flow_until` set to `commit` or `pr`, the skill starts the next task only after the commit of the one before it is in the default branch. A person merges the work branch or the pull request first and then types the command in the last line of the report. With `report`, the skill takes the first task whose item is not checked, whether or not the earlier change is committed. The task list also holds the words of the request, so a later run can take the tasks that are left without the earlier conversation.
 
+## Give work to a subagent
+
+A subagent is another agent that the main conversation starts for one piece of work. It does the work in a context of its own and returns only the result. Four settings in `.atdd-kit/config.yml` decide which work of the atdd skill goes to a subagent, and on which model.
+
+| Setting | The work | Default |
+|---|---|---|
+| `agent_research` | Reads the code and the documents that the request touches, before the ACs are written | `none` |
+| `agent_ac_reading` | Reads the ACs and the BCs once as a reader who does not know the conversation, and reports each sentence that has more than one meaning | `haiku` |
+| `agent_implementation` | Implements until the tests pass, after red is recorded for every AC and every BC | `none` |
+| `agent_skills` | Runs a skill that `flow_before` or `flow_after` names | `none` |
+
+| Value | Meaning |
+|---|---|
+| `none` | No subagent. For `agent_ac_reading`, nobody reads the ACs and the BCs. For the other settings, the main conversation does the work |
+| `session` | A subagent on the same model as the session |
+| `haiku`, `sonnet`, `opus`, `fable` | A subagent on the model of that name |
+
+For `agent_skills`, write the name and the value of each skill that goes to a subagent.
+
+```yaml
+agent_research: sonnet
+agent_ac_reading: haiku
+agent_implementation: session
+agent_skills: atdd-kit-upstream:prd sonnet, atdd-kit-upstream:design-doc opus
+```
+
+In a project whose flow is not decided, the skill shows these four values together with the flow that it proposes, and the same single question decides both. In a project whose flow is decided, it asks nothing and uses the default of each setting that is not written. To change a value, call the atdd skill.
+
+```text
+/atdd-kit:atdd Give the implementation to a subagent on Sonnet
+```
+
+When the skill saves these four settings, it also writes the meaning, the values, and an example of each item of the settings file into the file, as comments.
+
+When the skill tries to start a subagent for work that the settings do not give to one, or on another model, a hook of the plugin refuses the call. The records of red, the completion check, the questions to you, and the steps from the commit on stay in the main conversation with every setting.
+
 ## atdd-kit-upstream
 
 `atdd-kit-upstream` is an optional plugin with two skills to use before the atdd skill. The two skills write three kinds of documents.
