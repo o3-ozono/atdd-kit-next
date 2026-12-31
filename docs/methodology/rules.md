@@ -334,25 +334,33 @@ The sample application in [Hendrickson 2008][h08] is a command-line based server
 The author's [Talk][talk] (slides 9 and 10) and [Column][column] describe acceptance tests as close to E2E Tests. They do not cover targets without a GUI or projects without a tool.
 Asking once, saving the answer, using a test runner that comes with the language without a question, and listing what was left out are original.
 
-### Tell the user where the ACs are and continue
+### Tell the user where the ACs are and wait for the approval
 
 - Tell the user where to read the ACs before the first test: the place of the page, or the path of the spec file when the project builds no page.
 - Do not ask the agent to repeat the ACs as text in the reply.
 - Hold the place of the page before the first test with hooks of the plugin, not with a sentence of the skill alone. After the page is built, the hooks refuse each tool call of the agent until a text of its reply gives the place. They let through the calls that translate, check, publish, or rebuild the page.
 - Let a refused call through after two rounds of refusals, and when a hook cannot read its input.
-- Do not wait for approval. Continue to step 3.
-- Wait for an answer only in these cases: a point that cannot be decided from the request, a one-time question about a missing way to verify, about the language of the spec files, or about the place of the page, an AC that the agent asks to leave without a test, and a change to a test, an AC, or a BC after red.
+- End the turn after the place with one question: whether the ACs and the BCs are right. Write no test and no code before the user has approved them.
+- Write that question in the text of the reply, next to the place, also when the session offers a tool for asking the user.
+- Answer a question about the ACs, or change them as the user asks, and then ask for the approval again. Ask again too when an AC or a BC changes later.
+- Hold the wait with scripts, not with a sentence of the skill alone. `record.sh approve` writes down the approved texts. While an AC or a BC differs from its approved text, `record.sh` records no test and `check.sh` does not say that the task is complete.
+- Refuse the record of an approval with a hook while the user has not written since the spec file or its page was last changed. This hook does not give way after two rounds.
+- Wait in every project, unless its settings say `spec_approval: none`.
+- Wait for no other approval, such as one of a PRD, a Design Doc, or a pull request.
+- Wait for an answer only in these cases: the approval of the ACs and the BCs, a point that cannot be decided from the request, a one-time question about a missing way to verify, about the language of the spec files, or about the place of the page, an AC that the agent asks to leave without a test, and a change to a test, an AC, or a BC after red.
 
-Why: Approval at every stage slows each task and turns into a formality.
-The user's attention goes to the points that only the user can decide.
-The user compares the ACs with the request while the agent writes the tests, so the place comes before the first test.
+Why: Only the user knows whether the ACs match what they meant, and a wrong AC costs least while no test and no code is built on it.
+An agent that goes on without the answer can merge a change whose ACs nobody read.
+Approval at every stage slows each task and turns into a formality, so this is the only one. The user's other answers go to the points that only the user can decide.
+The window of a question tool can cover the text of the reply, and the user cannot open the page before the answer.
 An earlier rule asked for the ACs as text in the reply before the spec file. In 36 trial runs the agent never followed it, see [Trial runs of the atdd skill](trial-runs.md#trial-runs-of-the-atdd-skill). A rule that the agent does not follow promises the user a text that does not come, so the rule was removed.
 A sentence did not hold the place of the page before the first test either. In 2 of 9 runs the agent wrote the first test without that line, and in 2 of 9 more runs after `page.py` printed the instruction as the last line of its output, see the same trial runs. A refused call stops the agent at the step where it skips the line, and the reason of the refusal tells it what to write.
-A fault in a hook must not stop a task, so the hooks give way after two rounds.
+A fault in a hook must not stop a task, so the hooks for the place give way after two rounds.
+The hook for the approval does not, because an approval that the user never gave is worse than a task that stops.
 
 Source: Original.
 The hooks use what Claude Code gives a plugin: a hook that runs before a tool call can refuse the call with a reason that the agent reads (Claude Code documentation, "Hooks reference").
-[Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents.
+[Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents. This rule asks one person for one approval.
 The author's [Talk][talk] (slide 18) puts human involvement in the upstream stages and leaves the downstream stages to the agent.
 
 ### Use the question tool of the session for questions
@@ -572,7 +580,7 @@ The separate list of unverified ACs and BCs and the line about the search are or
 | List other paths and per-state behavior | Yes | Only for what changes | Only when the cause is there | No |
 | Assign test layers | Lowest layer, E2E Test through the GUI for main flows only | Lowest layer, E2E Test through the GUI for main flows only | Lowest layer that reproduces the bug | Confirm that guarding tests exist, add them first if not |
 | Ask once when a way to verify is missing | If missing | If missing | If missing | If missing |
-| Tell the user where the ACs are, without waiting | Yes | Yes | Yes | No |
+| Tell the user where the ACs are, and wait for the approval | Yes | Yes | Yes | No |
 | Write the acceptance test first and confirm red | Yes | Yes | Red with the reported symptom | Guarding tests pass before the change |
 | Write properties for the BC first | Yes | Only the terms that change | Only when a BC was written | No |
 | Search once with random inputs | Yes | Only the terms that change, and when the code of the operation of a BC changes | Only when a BC was written or the code of the operation of a BC changes | Only when the code of the operation of a BC changes |

@@ -9,7 +9,7 @@ This file belongs to the [methodology](README.md).
 | Not adopted | Reason |
 |---|---|
 | A review by another model that looks for gaps in the acceptance criteria (ACs) | It costs tokens and time on every task, and no measurement shows the benefit. [Step 2](rules.md#find-gaps-while-writing) of the atdd skill looks for the same kinds of gaps while writing. [One reader](rules.md#have-one-reader-check-what-the-sentences-mean) checks only what the sentences mean. |
-| Approval at each stage | The atdd skill asks only what the user alone can decide. |
+| Approval at each stage | The atdd skill waits for one approval, the one of the ACs and the BCs (behavior contracts), see [Tell the user where the ACs are and wait for the approval](rules.md#tell-the-user-where-the-acs-are-and-wait-for-the-approval). Apart from it, the skill asks only what the user alone can decide. |
 | A risk-tier judgment inside the atdd skill | Leaving it out keeps the atdd skill thin. |
 | Calling `/verify` or `/code-review` from the atdd skill | The report ends the atdd skill. See [Running the app and review](../optional-skills/running-and-review.md). |
 | A checklist for human verification and steps for pull requests and merging | The report lists what was not verified. The project decides what to do with it. |
