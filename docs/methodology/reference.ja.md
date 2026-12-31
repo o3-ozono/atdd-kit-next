@@ -154,6 +154,7 @@ atdd スキルはプロジェクトのルートにある `.atdd-kit/config.yml` 
 
 同じファイルにはプロジェクトの流れを表す 4 つのキー `flow_before`、`flow_after`、`flow_issue`、`flow_until` もある。
 atdd スキルは、ユーザーと流れを決めたときにこれらを保存し、依頼を始めるたびに読む。保存と読み取りはスキルのスクリプトだけで行う。[Flow settings](../optional-skills/flow.md#flow-settings) を参照。
+ほかに、どの作業をどのモデルのサブエージェントに任せるかを表す 4 つのキー `agent_research`、`agent_ac_reading`、`agent_implementation`、`agent_skills` もある。[Work that goes to a subagent](../optional-skills/flow.md#work-that-goes-to-a-subagent) を参照。
 
 決まり:
 

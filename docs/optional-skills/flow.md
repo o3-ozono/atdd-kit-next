@@ -11,6 +11,7 @@ The results of runs that name one of the two skills are from before that change.
 
 - [What the flow is](#what-the-flow-is)
 - [Flow settings](#flow-settings)
+- [Work that goes to a subagent](#work-that-goes-to-a-subagent)
 - [Deciding the flow](#deciding-the-flow)
 - [Taking a request through the flow](#taking-a-request-through-the-flow)
 - [Taking a request that does not fit in one task](#taking-a-request-that-does-not-fit-in-one-task)
@@ -74,19 +75,63 @@ One key for the last step keeps the answer in one place, where two readings of t
 Source: Original.
 [GSD Core][gsd] takes the opposite default for the toggles of its workflow: "All workflow toggles follow the absent = enabled pattern. If a key is missing from config, it defaults to `true`."
 
+## Work that goes to a subagent
+
+A subagent is an agent that the main conversation starts for one piece of work. It does not see the conversation, and it returns only its result.
+Four more keys in `.atdd-kit/config.yml` say which work of the atdd skill goes to a subagent, and on which model.
+
+| Key | The work | Default |
+|---|---|---|
+| `agent_research` | Reading the code and the documents that the acceptance criteria (ACs) depend on, before the ACs are written | `none` |
+| `agent_ac_reading` | Reading the ACs once without the conversation, see [Have one reader check what the sentences mean](../methodology/rules.md#have-one-reader-check-what-the-sentences-mean) | `haiku` |
+| `agent_implementation` | Writing the code, from the failing tests of all ACs until these tests pass | `none` |
+| `agent_skills` | Running a skill that `flow_before` or `flow_after` names, of any plugin | `none` |
+
+| Value | Meaning |
+|---|---|
+| `none` | No subagent. The main conversation does the work. For `agent_ac_reading`, nobody does it. |
+| `session` | A subagent on the model of the session. |
+| `haiku`, `sonnet`, `opus`, or `fable` | A subagent on that model. |
+
+The value of `agent_skills` is `none`, or one entry with a skill and a value for each skill that goes to a subagent, such as `atdd-kit-upstream:prd sonnet, my-review opus`. The main conversation runs a skill without an entry.
+
+- Give each key a default, and let the defaults together be what the skill did before the keys existed. A project whose flow is decided gets no question about these keys.
+- When the skill proposes a flow, show the four values with it, and ask one question about both.
+- Start a subagent only for work that the settings give to one, on the model that the settings name. A hook refuses each other start in the name of the skill.
+- Keep these parts in the main conversation, whatever the settings say: the records that a test failed before the implementation, the completion check, each question to the user, each change of an AC or a test after such a record, the commit, and the steps after it.
+- When a subagent needs an answer that only the user can give, it returns the question. The main conversation asks the user, and gives the answer to a subagent that goes on with the work.
+- When a subagent returns an implementation whose tests fail, the main conversation goes on with it.
+- When a subagent returns an implementation whose tests pass, a question or a remark of it does not stop the task. The acceptance criteria decide what gets built. The report names the remark.
+- When a session cannot start a subagent, the main conversation does the work, and the report says so.
+- When a value is not valid, ask the user for the value before any work.
+- Write the meaning, the values, and an example of each key as a comment into the settings file when the skill saves these keys.
+
+Why: Projects differ in what they put first: the cost, the speed, or the room in the main conversation.
+A subagent keeps what it reads out of the main conversation, and it can run on a model that costs less. It also has to read again what the main conversation already knows. Which of the two weighs more depends on the project, so the project decides.
+A missing key of the flow stops the skill, because a wrong guess there can end in a merge that nobody wanted. A wrong guess about a subagent changes the cost and the speed, so a default is enough here.
+The completion check and the records are what makes a result trustworthy, so they do not depend on the word of a subagent.
+A user who gave the agent every step up to the merge expects no stop for a question that the acceptance criteria already answer.
+A person who opens the settings file sees what else it can hold, without looking for this document.
+
+Source: Original. The decision is in [ADR 0003](../adr/0003-subagent-settings-with-defaults.md).
+The documentation of Claude Code names both reasons for a subagent: "Preserve context by keeping exploration and implementation out of your main conversation", and "Control costs by routing tasks to faster, lower-cost models like Haiku" ([Create custom subagents][ccsub]).
+It also says that the call of the tool can name a model, and that this model comes before every other setting of the model. The hook therefore checks the model in the call.
+A subagent cannot ask the user: the same page lists `AskUserQuestion` among the tools that a subagent does not get.
+Whether another value than the default saves time or cost has not been measured.
+
 ## Deciding the flow
 
 The atdd skill decides the flow with the user and changes it later.
 
 | Situation | What the atdd skill does |
 |---|---|
-| The flow is not decided | Proposes one flow, shows its steps, and asks one question: start with this flow, or what to change in it. Saves the four keys after the answer, and goes on with the request that the user gave. |
+| The flow is not decided | Proposes one flow, shows its steps and which work goes to a subagent, and asks one question: start with this, or what to change in it. Saves the keys after the answer, and goes on with the request that the user gave. |
 | The flow is decided, and the user names a change | Saves the keys that change and shows the steps after the change. Asks nothing. |
 | The flow is decided, and the user asks to change it without naming a change | Shows the steps and asks what to change. |
 | The flow is decided, and the user asks to see it | Shows the steps. Asks nothing and changes nothing. |
 | The flow is decided, and the user gives a request for work | Takes the request through the flow. Says and asks nothing about the flow itself. |
 
-- Read the settings with one call of a script at the start of a run, and at no other time. Keep the text on how to decide a flow in a file of its own, and read that file only in the first four situations of the table.
+- Read the settings with one command at the start of a run, and at no other time. Keep the text on how to decide a flow in a file of its own, and read that file only in the first four situations of the table.
 - Build the proposal from what the session and the project already say, and ask only for the decision.
 
   | Key | The value to propose |
@@ -404,6 +449,7 @@ Source: Original. The facts are from the documentation of Claude Code, read on 2
 [bmad]: https://github.com/bmad-code-org/BMAD-METHOD/blob/main/skills/core-tools/bmad/references/setup.md "BMAD Method, setup reference of the bmad skill"
 [pocock]: https://github.com/mattpocock/skills/blob/main/docs/engineering/setup-matt-pocock-skills.md "Matt Pocock, skills, documentation of the skill setup-matt-pocock-skills"
 [ccskills]: https://code.claude.com/docs/en/skills "Claude Code documentation, Extend Claude with skills"
+[ccsub]: https://code.claude.com/docs/en/sub-agents "Claude Code documentation, Create custom subagents"
 [gsdreadme]: https://github.com/open-gsd/gsd-core/blob/main/README.md "GSD Core, README, read on 2026-12-30"
 [spexec]: https://github.com/obra/superpowers/blob/main/skills/executing-plans/SKILL.md "obra/superpowers, the skill executing-plans, read on 2026-12-30"
 [cctools]: https://code.claude.com/docs/en/tools-reference "Claude Code documentation, Tools reference"

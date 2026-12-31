@@ -35,6 +35,7 @@ The [flow](flow.md) of a project says which of them run, and how far the atdd sk
 - [Flow](flow.md): the steps from a request to the report, the merge, or the release, the settings that hold them, and how the atdd skill takes them.
   - [What the flow is](flow.md#what-the-flow-is)
   - [Flow settings](flow.md#flow-settings)
+  - [Work that goes to a subagent](flow.md#work-that-goes-to-a-subagent)
   - [Deciding the flow](flow.md#deciding-the-flow)
   - [Taking a request through the flow](flow.md#taking-a-request-through-the-flow)
   - [Taking a request that does not fit in one task](flow.md#taking-a-request-that-does-not-fit-in-one-task)

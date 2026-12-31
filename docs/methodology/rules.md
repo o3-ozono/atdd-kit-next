@@ -245,7 +245,7 @@ The combination is original.
 
 ### Have one reader check what the sentences mean
 
-- After writing the ACs and the BCs, have one reader without context read them once, before the user sees them. The reader is a subagent that gets only the definitions of the spec file, the ACs, and the BCs.
+- After writing the ACs and the BCs, have one reader without context read them once, before the user sees them. The reader is a subagent that gets only the definitions of the spec file, the ACs, and the BCs. The project settings choose its model, and can turn the reading off. See [Work that goes to a subagent](../optional-skills/flow.md#work-that-goes-to-a-subagent).
 - The reader reports a sentence only when it has more than one meaning, uses a name that nothing explains, or contradicts another sentence. The reader does not suggest ACs.
 - Rewrite each sentence that has a second meaning. Ask the user when the choice between the meanings changes what gets built and the request does not decide it.
 - Do this once for each task, and do not have the result read again.

@@ -154,6 +154,7 @@ The settings are shared by the team, so the project commits the file.
 
 The same file holds the four keys of the flow of the project: `flow_before`, `flow_after`, `flow_issue`, and `flow_until`.
 The atdd skill saves them when it decides the flow with the user, and reads them at the start of each request. It does both only with its scripts, see [Flow settings](../optional-skills/flow.md#flow-settings).
+Four more keys say which work goes to a subagent and on which model: `agent_research`, `agent_ac_reading`, `agent_implementation`, and `agent_skills`. See [Work that goes to a subagent](../optional-skills/flow.md#work-that-goes-to-a-subagent).
 
 Rules:
 
