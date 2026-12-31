@@ -77,7 +77,8 @@ When the project has no place for an issue, stop at this step.
 
 ### skill <name>
 
-Call the skill with the Skill tool. Give it the request, the answers of the interview, and the issue.
+When `agent_skills` gives this skill a value other than `none`, a subagent calls it: follow the section "skill <name>" of `subagents.md` in the folder of this file.
+Otherwise call the skill with the Skill tool. Give it the request, the answers of the interview, and the issue.
 Follow the skill to its end, and then go on to the next step in the same turn.
 The skill decides by its own rules whether it writes anything. A skill that answers that the request needs no document has done its work.
 
@@ -150,8 +151,9 @@ Below that line, write these parts in this order.
 
 1. One line for each step of the flow: its number, the step, and what it produced, such as the number of the issue, the answer of a skill, the commit, the address of the pull request, `done in an earlier run`, or `not done`. For a split request, write those lines for each task that you took, under the line of the task.
 2. The result of the step `atdd`, when this run took it for a request that changes the behavior of code. Read `report.md` in the folder of this file for its form. It names the ID of each AC that the task added or changed.
-3. When you stopped, the reason and what the user does to go on.
-4. For a split request with a task left, the lines that `split.md` gives.
+3. When the settings give a scene to a subagent and no subagent did its work, one line for each such scene, in the form `No subagent did the work of <scene>: <reason>.` The scenes are `research`, `implementation`, and `skill <name>`. Leave out a scene whose work this run did not need.
+4. When you stopped, the reason and what the user does to go on.
+5. For a split request with a task left, the lines that `split.md` gives.
 
 When the first line is `Flow: stopped at <step>` or `Flow: task <n> of <total> complete`, end the report with one line in exactly this form, as plain text without bold and without backticks.
 
