@@ -79,11 +79,13 @@ They keep their records in `.atdd-kit/run/`, which is not committed.
 | `record.sh reset` | Starts a task. Removes the records of the earlier task and writes down which ACs and BCs stood before this one, with their text. The sources are the last commit and the records of the earlier task. |
 | `record.sh red` | Runs the command that runs the test of one AC. Records the AC, the command, and a hash and a copy of each test file, only when the command fails. Refuses a test file that does not hold the ID of the AC as a whole. |
 | `record.sh red`, `held`, `broken`, `change` for an AC or a BC | While `spec_page` is `artifact` or `local`, refuse the record when the page of the spec file is missing or older than the spec file, and print the command that builds it. `page.py` writes the hash of the spec file into the page for this. Where Python 3 is missing, the record goes on. |
+| `record.sh approve` | Writes down the text of every AC and BC of the spec file as approved by the user. Refuses while `spec_page` is `artifact` or `local` and the page is missing or older than the spec file. `record.sh reset` removes the approval. |
+| `record.sh red`, `held`, `broken`, `change`, `guard` for a spec file | Refuse the record while the text of an AC or a BC differs from the approved one, or none was approved, and name the IDs. With `spec_approval: none` they do not look for an approval. |
 | `record.sh change` | Records a test again after a change that the user allowed, when the implementation exists and the test can no longer fail. Takes the ID of an AC, a BC, or a guard. |
 | `record.sh broken` | Runs the command that runs the test of one AC against code that the agent broke on purpose. Records the run only when the command fails. A command that could not run, with exit code 126 or 127, is not recorded. With the word `guard` in place of the ID of an AC, it records the run for the guards of the spec file. |
 | `record.sh held` | Runs the command that runs the test of one AC whose text changed in the task. Records the test only when the command passes, the AC stood before the task with another text, `record.sh broken` recorded a run with the same command and the same test files, and the implementation is not in place: a test that was red in the task still fails, or none was recorded. |
 | `record.sh guard` | Runs the guarding tests before the change and records them only when they pass. Takes a spec file for a bug fix, and a name for a behavior-preserving change. For a spec file it refuses when every test that was red passes already, because the fix is then in place. For a spec file it also refuses a test file that is new or changed since the last commit, unless `record.sh broken` recorded a run for the guards with the same command and the same test files. |
-| `check.sh` | Reads the spec file and the records, runs the recorded commands and the command for all tests, and prints one state for each ID and one result: complete or not complete. |
+| `check.sh` | Reads the spec file and the records, runs the recorded commands and the command for all tests, and prints one state for each ID and one result: complete or not complete. While an AC or a BC is not approved, it names the ID and the result is not complete. |
 
 `check.sh` gives each AC one of these states.
 
@@ -124,6 +126,7 @@ The check has these limits.
 | An AC that was committed without red before the task started counts as earlier. | The check of the task that wrote the AC. |
 | The script cannot tell whether the sections of the sheet sum up the task correctly. It only refuses a sheet in another form or above the limits, and reports a page with too much open text. | The agent writes the sections by the rules for the page, and the page holds the full text of each AC and BC of the task in a folded part. |
 | The script cannot tell whether the user saw the page, or whether the agent said where it is. It only finds a page that was built from the spec file as it stands. | The agent tells the user the place of the page before the first test, and a test with `claude -p` checks that order. |
+| The script cannot tell whether the user approved the ACs. It only finds the approval that the agent recorded. | A hook refuses `record.sh approve` while the user has not written since the spec file or its page was last changed. What the user wrote is for the agent to read, and a test with `claude -p` checks that a question or a wish for a change does not count as an approval. |
 | The records are plain files that the agent can write. | The check finds a test that drifted after red. It does not stop an agent that rewrites the records. |
 
 Why: The check compares the test files with the hashes that were recorded at red, so a test that was edited during implementation does not pass unnoticed.
@@ -132,6 +135,7 @@ An AC whose text changed can hold before the implementation, so red cannot be th
 A run that the agent starts itself can end without running the test, and that looks like a failure. So the script runs the test against the broken code. A held record needs that run, and so does a guard with a test that was added in the task.
 Test rewriting is the problem that this method starts from. See [Why ATDD](rules.md#why-atdd).
 The page is where the user compares the ACs with the request before the first test. A record that is taken without a current page skips that comparison, so `record.sh` refuses it while the settings ask for a page.
+The approval is kept as the text of each AC and BC, so a change after the approval needs a new one, and a change of the wording around them does not.
 Stating the limits keeps the result from being read as more than it is.
 
 Source: Original.
@@ -150,6 +154,7 @@ The settings are shared by the team, so the project commits the file.
 | `test_runner: none` | Saved when the project declines to add a test runner. |
 | `pbt_library: none` | Saved when the project declines to add a PBT library. |
 | `spec_page` | Where the page goes: `artifact` for a private web page, `local` for a file only, `none` for no page. |
+| `spec_approval: none` | Written by a project that does not wait for the approval of the ACs and the BCs. Without this line the skill waits. The skill does not ask for this setting. |
 | `writing_check` | The name of a skill or a command that checks the text of the page. |
 
 The same file holds the four keys of the flow of the project: `flow_before`, `flow_after`, `flow_issue`, and `flow_until`.

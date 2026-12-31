@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img" aria-labelledby="t d">
 <title id="t">The four steps of the atdd skill</title>
-<desc id="d">What each step leaves behind, and when it waits for an answer from the user. After red, the tests, the ACs, and the BCs stay as they are.</desc>
+<desc id="d">What each step leaves behind, and when it waits for an answer from the user. After step 2, it waits for the approval of the ACs and the BCs. After red, the tests, the ACs, and the BCs stay as they are.</desc>
 <style>
 svg{--bg:#fff;--ink:#14161a;--mute:#59616a;--rule:#aab2b6;--teal:#0b5d63;--on:#fff;--hot:#a63a12;--tint:#e3eff0;--warm:#fbeae2;font:15px Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){svg{--bg:#0d1416;--ink:#e9eeee;--mute:#9fadb0;--rule:#4a5a5e;--teal:#6cc3c8;--on:#0d1416;--hot:#f09a72;--tint:#15272a;--warm:#2c1b14}}
@@ -28,8 +28,8 @@ text{fill:var(--ink)}.b{font-weight:700}.m{text-anchor:middle}.e{text-anchor:end
 <path class="box" d="M205.0 148H360.0L371.0 159V178H205.0Z"/><text x="216" y="168" class="s">Page</text>
 <rect x="205" y="230" width="166" height="74" rx="8" class="wait"/>
 <text x="216" y="251" class="b ht s">Wait for an answer</text>
-<text x="216" y="272" class="s">The request leaves</text>
-<text x="216" y="291" class="s">a point undecided</text>
+<text x="216" y="272" class="s">For an undecided point,</text>
+<text x="216" y="291" class="s">and for the approval</text>
 <rect x="388" y="20" width="168" height="78" rx="8" class="full"/>
 <text x="400" y="44" class="b on">3</text>
 <text x="400" y="66" class="b on s">Write the tests first,</text>

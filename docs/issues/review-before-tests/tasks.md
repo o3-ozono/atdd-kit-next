@@ -3,7 +3,7 @@
 An AC (acceptance criterion) is one condition that the finished task must satisfy. A BC (behavior contract) holds the terms of one operation. A PRD (product requirements document) states the problem and the goal of a request.
 
 - [x] The page of the ACs shows the flow of the task as a summary, from the request to the tests
-- [ ] The atdd skill writes no test and no code before the user has approved the ACs and the BCs
+- [x] The atdd skill writes no test and no code before the user has approved the ACs and the BCs
 
 ## Request
 

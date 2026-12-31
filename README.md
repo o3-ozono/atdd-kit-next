@@ -45,7 +45,7 @@ An acceptance test checks an AC with one example. As a rule, property-based test
 
 ![The range of a BC with the situations of AC-1 and AC-2 inside it and AC-3 outside it](docs/methodology/figures/ac-bc.svg)
 
-The skill saves the ACs and the BCs in a spec file and builds a page that sums up why the task is done, how it is built, what must hold, and how it is tested. The user checks the whole flow before the implementation, and opens the details and asks only where something looks wrong.
+The skill saves the ACs and the BCs in a spec file and builds a page that sums up why the task is done, how it is built, what must hold, and how it is tested. The user checks the whole flow before the implementation, and opens the details and asks only where something looks wrong. The skill writes no test and no code before the user has approved the ACs and the BCs.
 
 ### 3. Write the tests first, then implement
 
@@ -74,7 +74,7 @@ Call the atdd skill with a request in a Claude Code session.
 /atdd-kit:atdd Reduce the price by 10 percent when the total is 10000 yen or more
 ```
 
-In a project that has not used it before, the skill first asks one time how far to take a request, see "Take a request through the flow". Then it takes the task through the steps in "What it does". It saves the ACs and the BCs in the spec file `specs/<feature>/spec.md`. Before it writes the first test, it tells you where to read them: the place of the page, or the path of the spec file in a project that builds no page. After the completion check it reports the result for each AC.
+In a project that has not used it before, the skill first asks one time how far to take a request, see "Take a request through the flow". Then it takes the task through the steps in "What it does". It saves the ACs and the BCs in the spec file `specs/<feature>/spec.md`. Before it writes the first test, it tells you where to read them, asks whether they are right, and stops: the place is that of the page, or the path of the spec file in a project that builds no page. When you answer "OK", it goes on to the tests and the implementation, and reports the result for each AC after the completion check. When you ask a question or want a change, it answers or changes the ACs, and asks again.
 
 The skill asks about a point that is fixed for the project, such as the language of the ACs, when it first needs the answer. It saves the answer in `.atdd-kit/config.yml` and does not ask again.
 
@@ -102,7 +102,7 @@ When you give the first request in a project whose flow is not decided, the skil
 /atdd-kit:atdd Change the flow to end with the PR
 ```
 
-The skill goes on to the last step without asking you for approval, and takes no step after it. For a request that changes what code does, Claude can start the atdd skill although you did not type the command, and it then also goes on to the step in `flow_until`. In a project where a person merges, set `flow_until` to `report`, `commit`, or `pr`.
+The skill waits for your approval in one place only: in the step `atdd`, after it wrote the ACs and the BCs. After the approval it goes on to the last step, and takes no step after it. In a project that should go on without the approval, write `spec_approval: none` in `.atdd-kit/config.yml`. For a request that changes what code does, Claude can start the atdd skill although you did not type the command, and it then also goes on to the step in `flow_until`. In a project where a person merges, set `flow_until` to `report`, `commit`, or `pr`.
 
 The skill reads the format of a commit message and the way to merge from the rules of the project, such as `CLAUDE.md`. In these cases it stops before the last step. It reports the step at which it stopped, the reason, and what you do before it can go on.
 
@@ -118,7 +118,7 @@ A request that holds two or more changes that do not depend on each other does n
 | `flow_until` | How far one run goes |
 |---|---|
 | `report`, `commit`, `pr` | Takes one task to that step and ends. The report names the tasks that are left. |
-| `merge` | Merges every task, one after the other. |
+| `merge` | Merges every task, one after the other. It waits for your approval of the ACs and the BCs of each task. |
 | `release` | Merges every task, one after the other, and releases one time at the end. |
 
 When a run ends with tasks left, or stops at a step, start the atdd skill again and it goes on from there. The report of such a run ends with the command to type.

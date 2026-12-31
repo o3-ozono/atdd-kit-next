@@ -171,7 +171,8 @@ The user starts it with `/atdd-kit:atdd` and the request, or the agent starts it
 - Hold the line of the first step with hooks of the skill. After the skill has read the flow, refuse each call of the tools Bash, Skill, Write, and Edit until a text of the reply shows that line. Let a call run after two rounds of refusals, and when the hook itself fails.
 - After the line of the first step, hold the line of the next step in the same way. Until a text of the reply shows the line of a later step, refuse a call that does the work of a later step: a `git switch` or `git checkout` that creates a branch, `git commit`, `git merge`, `git push`, a `gh` command that creates an issue, a pull request, or a release or that merges, a call of a skill that the flow names, and a call of `record.sh`, the script with which the step `atdd` starts its records. Refuse no other call. The line that says that an earlier run did a step counts as the line of a later step.
 - Hold the line of the step after `atdd` in the same way. From the line of `atdd` on, refuse a call that does the work of the next step, which is a `git commit` or the call of its skill, until a text of the reply shows the line of another step. Refuse no other call.
-- Go on to the last step of the flow in the run that the user started. Do not stop to ask for approval before a step of the flow.
+- Go on to the last step of the flow. Do not stop to ask for approval before a step of the flow.
+- Wait for one approval inside the step `atdd`: the one of the ACs and the BCs (behavior contracts), before the first test. A project turns it off with `spec_approval: none`. The answer of the user starts the next run, which goes on from there to the last step.
 - Take no step after the last step of the flow.
 - In the step `interview`, ask only about a point that the request and the files of the project do not decide, that only the user can decide, and that changes what the user gets. Ask nothing when there is no such point.
 - Take the step `atdd` for every request. A request that does not change the behavior of code gets its change and no acceptance criteria (ACs).
@@ -199,7 +200,7 @@ The hooks hold the line of the second step because of a run that took up the wor
 In the step `interview` they refuse only the calls that do the work of a later step, because the step reads the project and can write the task list of a split request.
 They refuse a new branch because a task that changes only documents runs no script of the step `atdd`. The branch is then the first call that shows that its work starts. A run that changes a document without a new branch is not held, and the text of the skill asks it for the line.
 The hooks do not hold the lines of the steps after those. The measured runs wrote them.
-A fault in a hook must not stop a request, so the hooks give way after two rounds. The skill holds the place of its page in the same way, see [Tell the user where the ACs are and continue](../methodology/rules.md#tell-the-user-where-the-acs-are-and-continue).
+A fault in a hook must not stop a request, so the hooks give way after two rounds. The skill holds the place of its page in the same way, see [Tell the user where the ACs are and wait for the approval](../methodology/rules.md#tell-the-user-where-the-acs-are-and-wait-for-the-approval).
 A flow that names a skill that the session does not offer is wrong as a whole, so the skill starts no work that it cannot finish.
 A rule that forbids a late step leaves the earlier steps useful, such as a pull request that a person then merges.
 The agent can start the skill on its own judgment, and it then goes as far as for a request of the user. The project named that last step for every request, and a run that stops earlier would leave a step undone that the project gave to the agent. A project that wants a person before a merge ends its flow with `pr`.
@@ -291,7 +292,7 @@ The atdd skill splits such a request into tasks in the step `interview` and take
 
 - Write the list of the tasks to `tasks.md` in the folder of the issue, as [Splitting a large request](requirements.md#splitting-a-large-request) says. When the request names no issue, give the folder a short name in place of the number.
 - Below the items of the list, write the request word for word, and the answers of the user when the step `interview` asked.
-- Go on to the first task without asking the user to approve the list.
+- Go on to the first task without asking the user to approve the list. Each task waits for the approval of its own ACs and BCs.
 - Take a task through every step after `interview`, other than `release`, before the next task starts. Each task gets its own ACs, its own branch, its own commit, and its own pull request, as far as the flow goes. It gets its own issue when the flow holds the step `issue`.
 - Before the first step of a task, write one line that names the task, such as `Task 1 of 2: Fix the typo in the README`.
 - Check the item of a task in the commit of that task. When the flow ends with the report, check it at the end of the task.
@@ -303,7 +304,7 @@ The atdd skill splits such a request into tasks in the step `interview` and take
 | `report` | Takes the first task whose item is not checked, up to its report, and ends. The report holds the line `Flow: task <n> of <total> complete` and names the tasks that are left. |
 | `commit` | Takes one task to its commit and ends, with the same report. That task is the first task that is not merged. |
 | `pr` | Takes one task to its pull request and ends, with the same report. |
-| `merge` | Takes every task to its merge, one after the other. |
+| `merge` | Takes every task to its merge, one after the other. It waits at each task for the approval of the ACs and the BCs. |
 | `release` | Takes every task to its merge, and then releases one time. |
 
 With `commit` and `pr`, a later run takes the next task when the tasks before it are merged, see [Taking up a request that an earlier run left](#taking-up-a-request-that-an-earlier-run-left).
