@@ -14,8 +14,10 @@ trap 'rm -rf "$work"' EXIT
 # A test passes when the file impl-<id> exists. all.sh runs both tests.
 new_project() {
   proj="$work/$1"
-  mkdir -p "$proj/specs/cart" "$proj/tests"
+  mkdir -p "$proj/specs/cart" "$proj/tests" "$proj/.atdd-kit"
   cd "$proj" || exit 1
+  # The project does not wait for the approval of the ACs.
+  printf 'spec_approval: none\n' > .atdd-kit/config.yml
   cat > specs/cart/spec.md <<'SPEC'
 # Cart
 

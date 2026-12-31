@@ -66,6 +66,7 @@ Run `flow.sh show` and `agents.sh show`.
 | Decided | Gives a new value for one or more of the eight keys, in any words | [Change the settings](#change-the-settings) |
 | Decided | Asks to change the flow and gives no new value | Show the steps as the script printed them and ask one question: what to change in this flow. See [How to ask about the flow](#how-to-ask-about-the-flow). Then [change the settings](#change-the-settings) with the answer. |
 | Decided | Asks to change who does the work and gives no new value | Show the four values as the script printed them and ask one question: which work goes to a subagent, and on which model. Then [change the settings](#change-the-settings) with the answer. |
+| Decided | Asks you to wait, or not to wait, for the approval of the ACs and the BCs | Add the line `spec_approval: none` to the settings file when you should not wait, or remove it when you should. Tell the user which of the two holds now, and end the turn. |
 | Decided | Asks only to see the flow | Show the steps as the script printed them, and the four values below them, and end the turn. Ask nothing and change no file. |
 | Decided, and `agents.sh show` names a key whose value is not valid | Is about something else | [A value that is not valid](#a-value-that-is-not-valid) |
 

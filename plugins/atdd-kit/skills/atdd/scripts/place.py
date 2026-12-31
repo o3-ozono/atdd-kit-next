@@ -1,19 +1,28 @@
 #!/usr/bin/env python3
-"""Keep the place of a page from going untold. place.sh runs this file.
+"""Keep the place of a page from going untold, and an approval from being
+recorded before the user has answered. place.sh runs this file.
 
-usage: place.py built|text|tool <state-folder>
+usage: place.py built|text|said|tool <state-folder>
        The event stands on standard input, as the JSON object that Claude Code
        passes to a hook.
 
 built  After a Bash call. When the command holds page.py and the output holds
        the line "Page: <path>" of a page, the page waits for its place in the
-       session from here on.
+       session from here on. The first such call of a session also stands for
+       the last word of the user, because the message that started the skill
+       came before the hooks.
 text   For a text of the reply. A page whose place the text holds waits no
        longer: the path of its HTML file, or the address in its .url file.
-tool   Before a call of Write, Edit, or Bash. While a page waits, a call that
-       does not work on pages is refused, with the place in the reason.
+said   For a prompt that starts a turn. It is the last word of the user from here
+       on, unless Claude Code started the turn on its own.
+tool   Before a call of Write, Edit, or Bash. A call of `record.sh approve` is
+       refused when the spec file or its page was written after the last word of
+       the user: nobody can have approved what they have not seen. While a page
+       waits, a call that does not work on pages is refused, with the place in
+       the reason.
 
-The state folder holds one file for each session in which a page waits.
+The state folder holds one file for each session in which a page waits, and one
+file for each session with the time of the last word of the user.
 Every way out but a refusal prints nothing and exits with 0, so that Claude
 Code runs the call when something is missing or unreadable.
 """
@@ -38,6 +47,11 @@ ROUND = 2.0
 ROUNDS = 2
 # Seconds after which the file of a session that never told the place is removed.
 OLD = 24 * 60 * 60
+
+# The start of a prompt that Claude Code writes when a background task ends.
+NOTICE = "<task-notification>"
+# A call of record.sh approve, also with the path of the script in a variable.
+APPROVE = re.compile(r"""(?:record\.sh|\$\{?\w+\}?)["']?\s+approve(?=\s|$)""")
 
 HASH = re.compile(r'<meta name="atdd-kit:spec-hash" content="([0-9a-f]+)">')
 
@@ -134,12 +148,49 @@ def remove_old(folder):
             pass
 
 
+def roots_of(data):
+    """Return the folders from which a path in a command can start."""
+    return [r for r in (data.get("cwd"), os.environ.get("CLAUDE_PROJECT_DIR")) if isinstance(r, str) and r]
+
+
+def word_file(folder, session):
+    """Return the path of the file with the time of the last word of the user."""
+    return os.path.join(folder, session + ".said")
+
+
+def write_word(folder, session):
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    path = word_file(folder, session)
+    tmp = f"{path}.{os.getpid()}"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(str(time.time_ns()))
+    os.replace(tmp, path)
+
+
+def last_word(folder, session):
+    """Return the time of the last word of the user in nanoseconds, or None."""
+    try:
+        with open(word_file(folder, session), encoding="utf-8") as f:
+            return int(f.read())
+    except (OSError, ValueError):
+        return None
+
+
+def said(data, folder, session):
+    prompt = data.get("prompt")
+    if isinstance(prompt, str) and not prompt.lstrip().startswith(NOTICE):
+        write_word(folder, session)
+
+
 def built(data, folder, session):
+    if last_word(folder, session) is None:
+        remove_old(folder)
+        write_word(folder, session)
     given = data.get("tool_input")
     command = given.get("command") if isinstance(given, dict) else None
     if data.get("tool_name") != "Bash" or not isinstance(command, str) or "page.py" not in command:
         return
-    roots = [r for r in (data.get("cwd"), os.environ.get("CLAUDE_PROJECT_DIR")) if isinstance(r, str) and r]
+    roots = roots_of(data)
     found = {}
     for printed in re.findall(r"^Page: (.+\.html)[ \t\r]*$", output_of(data.get("tool_response")), re.M):
         for root in roots:
@@ -209,7 +260,68 @@ def reason_for(pages):
     )
 
 
+def specs_to_approve(command, roots):
+    """Yield the root folder and the path of each spec file that a command approves."""
+    if "record.sh" not in command or not APPROVE.search(command):
+        return
+    folders = [a or b or c for a, b, c in re.findall(r"""\bcd\s+(?:"([^"]+)"|'([^']+)'|([^\s"';&|)]+))""", command)]
+    roots = roots + [os.path.join(root, folder) for root in roots for folder in folders]
+    quoted = [a or b for a, b in re.findall(r""""([^"]+\.md)"|'([^']+\.md)'""", command)]
+    for path in dict.fromkeys(quoted + re.findall(r"""[^\s"'=;&|<>()]+\.md""", command)):
+        for root in roots:
+            full = os.path.join(root, path)
+            if os.path.isfile(full):
+                yield os.path.realpath(root), os.path.realpath(full)
+                break
+
+
+def unseen(command, roots, word):
+    """Return the place of the ACs when a command approves a spec file that was
+    written, or whose page was built, after the last word of the user."""
+    for root, spec in specs_to_approve(command, roots):
+        name = os.path.relpath(spec, root)
+        page = os.path.join(".atdd-kit", "page", os.path.splitext(name)[0].replace(os.sep, "__") + ".html")
+        full = os.path.join(root, page)
+        times = [os.stat(path).st_mtime_ns for path in (spec, full) if os.path.isfile(path)]
+        if max(times) > word:
+            if page_hash(full) == file_hash(spec):
+                return address_of(full) or page
+            return name
+    return None
+
+
+def refuse(reason):
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    }))
+
+
+def approves_too_early(data, folder, session):
+    """Refuse an approval that no answer of the user can stand for, each time."""
+    given = data.get("tool_input")
+    command = given.get("command") if isinstance(given, dict) else None
+    word = last_word(folder, session)
+    if data.get("tool_name") != "Bash" or not isinstance(command, str) or word is None:
+        return False
+    place = unseen(command, roots_of(data), word)
+    if place is None:
+        return False
+    refuse(
+        "The user has not written since the spec file or its page was last changed, so there is no approval to record. "
+        "End the turn now. Close your reply with the place of the ACs and one question: "
+        f"whether the ACs and the BCs are right. The place is {place} . "
+        "Write no test and no code before the answer. Record the approval in the turn that starts with it."
+    )
+    return True
+
+
 def tool(data, folder, session, started):
+    if approves_too_early(data, folder, session):
+        return
     state = State(folder, session)
     name = data.get("tool_name")
     given = data.get("tool_input")
@@ -242,18 +354,12 @@ def tool(data, folder, session, started):
             state.data["round_at"] = started
             state.save()
         reason = reason_for(pages)
-    print(json.dumps({
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "deny",
-            "permissionDecisionReason": reason,
-        }
-    }))
+    refuse(reason)
 
 
 def main():
     started = time.time()
-    if len(sys.argv) != 3 or sys.argv[1] not in ("built", "text", "tool"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("built", "text", "said", "tool"):
         return
     try:
         data = json.load(sys.stdin)
@@ -268,6 +374,8 @@ def main():
         built(data, folder, session)
     elif sys.argv[1] == "text":
         text(data, folder, session)
+    elif sys.argv[1] == "said":
+        said(data, folder, session)
     else:
         tool(data, folder, session, started)
 

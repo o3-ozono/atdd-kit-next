@@ -8,6 +8,8 @@
 #   - the AC stood with the same text before this task, and the command for all
 #     tests passes
 #   - the spec file gives a reason and steps under the AC (Not verified: / Steps:)
+# Unless the settings hold spec_approval: none, the user must also have approved
+# the text of each AC and each BC that the task added or changed, and each removal.
 # Each AC must also hold a sentence with SHALL, and each ID must appear once.
 # Each guard of the spec file must pass now with unchanged test files, in the same sense.
 # The row of a guard says when its tests failed against broken code before the
@@ -376,6 +378,17 @@ else
       esac
     fi
   done 3< "$tmp/ids"
+  if project_waits; then
+    unapproved_ids "$spec" > "$tmp/unapproved"
+    while read -r id <&3; do
+      if grep -q "^$id$TAB" "$tmp/spec"; then
+        row "$id" "FAIL" "not approved: the user has not approved this text. Ask for the approval, then run 'record.sh approve'."
+      else
+        row "$id" "FAIL" "not approved: the spec file no longer holds it, and the user has not approved that. Ask for the approval, then run 'record.sh approve'."
+      fi
+      problems=$((problems + 1))
+    done 3< "$tmp/unapproved"
+  fi
   guard_rows
 fi
 

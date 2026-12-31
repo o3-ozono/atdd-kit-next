@@ -3,7 +3,7 @@
 agents="$root/plugins/atdd-kit/skills/atdd/scripts/agents.sh"
 examples="$root/plugins/atdd-kit/skills/atdd/scripts/examples.sh"
 agent_keys="agent_research agent_ac_reading agent_implementation agent_skills"
-all_keys="$agent_keys flow_before flow_after flow_issue flow_until spec_language spec_dir e2e_skill gui_test test_runner pbt_library spec_page writing_check"
+all_keys="$agent_keys flow_before flow_after flow_issue flow_until spec_language spec_dir e2e_skill gui_test test_runner pbt_library spec_page spec_approval writing_check"
 
 # run_agents <argument>... / run_examples: run the script in the project. Keep
 # the standard output in out, the standard error in err, and the exit code in code.

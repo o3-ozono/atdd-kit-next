@@ -28,7 +28,7 @@ rule_issue='Issue: an issue is a file `issues/<number>.md`, with the next free n
 flow_sample() {
   new_sample
   # The flow is not decided until the test saves one.
-  printf 'spec_language: en\nspec_page: none\npbt_library: none\n' > "$settings_file"
+  printf 'spec_language: en\nspec_page: none\npbt_library: none\nspec_approval: none\n' > "$settings_file"
   printf '# Receipts\n\nThis tool prints the reciept of an order.\n' > README.md
   printf 'def total(items):\n    return sum(price for _, price in items)\n' > receipt.py
   local name

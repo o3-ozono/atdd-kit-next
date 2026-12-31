@@ -93,6 +93,11 @@ comments() {
 #   Default: the skill asks once
 #   Example: spec_page: local
 
+# spec_approval: whether the skill waits until the user has approved the acceptance criteria, before it writes a test.
+#   Values: none, when the project does not wait
+#   Default: the skill waits for the approval of each request that changes the behavior of code
+#   Example: spec_approval: none
+
 # writing_check: the check for the text of the page of the acceptance criteria.
 #   Values: the name of a skill or a command
 #   Default: no check

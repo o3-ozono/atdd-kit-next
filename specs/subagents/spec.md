@@ -19,7 +19,7 @@
 - The value of a scene `research`, `ac-reading`, or `implementation` is the effective value of its key. The value of a scene `skill <name>` is the model value in the entry of `<name>` in the effective value of `agent_skills`, and `none` when there is no such entry.
 - A scene launch is a call of the tool `Agent` whose parameter `description` is `atdd-kit <scene>`, such as `atdd-kit research` or `atdd-kit skill my-plugin:review`.
 - A scene launch agrees with the settings when both of these hold: its parameter `subagent_type` is `general-purpose` or missing; and the value of its scene is a model name and its parameter `model` is that name, or the value of its scene is `session` and it has no parameter `model`.
-- The sixteen keys are the four agent keys, `flow_before`, `flow_after`, `flow_issue`, `flow_until`, `spec_language`, `spec_dir`, `e2e_skill`, `gui_test`, `test_runner`, `pbt_library`, `spec_page`, and `writing_check`.
+- The seventeen keys are the four agent keys, `flow_before`, `flow_after`, `flow_issue`, `flow_until`, `spec_language`, `spec_dir`, `e2e_skill`, `gui_test`, `test_runner`, `pbt_library`, `spec_page`, `spec_approval`, and `writing_check`.
 - The comment of a key is a group of lines of the settings file, one directly below the other, that all start with `#`. The first line starts with `# <key>: ` and gives the meaning of the key. The last line is `#   Example: <key>: <value>`, where `<value>` is a value that the key can have.
 - `agents.sh`, `examples.sh`, `flow.sh`, `steps.sh`, `record.sh`, and `check.sh` are scripts of the atdd skill, in `plugins/atdd-kit/skills/atdd/scripts/`. They run in the root folder of the project.
 - The flow, the steps of the flow, a step line, the first step line, the next step line, a proposal, a question tool, the report, and a run of the atdd skill have the meaning that `specs/flow/spec.md` gives them.
@@ -48,7 +48,7 @@ IF `agents.sh set` runs with a key that is not one of the four agent keys, or wi
 Layer: E2E Test (command)
 
 ### AC-105-5
-WHEN `examples.sh` runs, `examples.sh` SHALL add the comment of each of the sixteen keys for which the settings file holds no line that starts with `# <key>: `, directly above the first line of that key when the file holds one and at the end of the file otherwise, create the settings file when it does not exist, and exit with the code 0.
+WHEN `examples.sh` runs, `examples.sh` SHALL add the comment of each of the seventeen keys for which the settings file holds no line that starts with `# <key>: `, directly above the first line of that key when the file holds one and at the end of the file otherwise, create the settings file when it does not exist, and exit with the code 0.
 
 Layer: E2E Test (command)
 
@@ -143,7 +143,7 @@ WHEN the atdd skill shows the user a proposal, the atdd skill SHALL show the use
 Layer: E2E Test (claude -p)
 
 ### AC-105-24
-WHEN the user accepts a proposal, the atdd skill SHALL save the effective value of each of the four agent keys with `agents.sh set` and SHALL run `examples.sh`, so that the settings file holds the comment of each of the sixteen keys.
+WHEN the user accepts a proposal, the atdd skill SHALL save the effective value of each of the four agent keys with `agents.sh set` and SHALL run `examples.sh`, so that the settings file holds the comment of each of the seventeen keys.
 
 Layer: E2E Test (claude -p)
 
@@ -171,7 +171,7 @@ ACs out of range: AC-105-4
 
 ### BC-105-2 add the comments with examples.sh
 - Precondition: the settings file can be written, or it does not exist and its folder can be created.
-- Postcondition: the settings file holds, for each of the sixteen keys, exactly one line that starts with `# <key>: `, when it held no more than one such line before the call.
+- Postcondition: the settings file holds, for each of the seventeen keys, exactly one line that starts with `# <key>: `, when it held no more than one such line before the call.
 - Postcondition: the lines of the settings file that the call did not add are the same as before the call, in the same order, and each line that the call added is empty or starts with `#`.
 - Postcondition: a second call leaves the settings file as it is.
 - Invariant: the call changes neither what `flow.sh show` prints nor what `agents.sh show` prints.

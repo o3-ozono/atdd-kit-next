@@ -10,6 +10,10 @@ hooks:
           command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/place.sh" built'
         - type: command
           command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/lines.sh" read'
+  UserPromptSubmit:
+    - hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/atdd/scripts/place.sh" said'
   MessageDisplay:
     - hooks:
         - type: command
@@ -70,11 +74,11 @@ An agent that writes tests after it has seen the implementation tends to write t
 The order of the work and the records of it are what make the result trustworthy, so keep these rules.
 
 1. Write the acceptance test of an AC before the implementation, and see it fail before implementing. A test that has never failed has not shown that it can detect anything.
-2. After a test is recorded as red, do not edit that test, its AC, or its BC. If one must change, stop, tell the user the reason, and ask. Criteria that are edited during implementation get fitted to the code.
+2. After a test is recorded as red, do not edit that test, its AC, or its BC. If one must change, stop, tell the user the reason, and ask. A changed AC or BC also needs the approval of the user again, see [Wait for the approval](#wait-for-the-approval). Criteria that are edited during implementation get fitted to the code.
 3. Do not present an unverified AC as verified. A test that replaces the target itself with a mock, a test whose expected value is copied from the implementation's output, and a test that always passes are not acceptance tests.
 4. Decide completion with `check.sh`, not by reading the code and judging.
-5. Tell the user where to read the ACs before you write the first test: the place of the page, or the path of the spec file when the project builds no page. The user compares the ACs with the request there while you work, so a place that only comes with the report comes too late.
-6. Do not wait for approval. Ask the user only what the user alone can decide, and continue with everything else.
+5. Tell the user where to read the ACs before you write the first test: the place of the page, or the path of the spec file when the project builds no page. The user compares the ACs with the request there, so a place that only comes with the report comes too late.
+6. Write no test and no code before the user has approved the ACs and the BCs, unless the settings say `spec_approval: none`. A wrong AC costs least while nothing is built on it. Wait for no other approval: ask the user only what the user alone can decide, and continue with everything else.
 7. Install nothing without asking.
 8. Give every AC an automated test. Only the user can decide to leave an AC without one, so ask before you write a `Not verified:` line. An agent that decides this alone leaves out the tests that are hard to write.
 
@@ -96,6 +100,7 @@ When the file holds a comment that explains a key, write the line of that key di
 | `test_runner: none` | The project declined to add a test runner. |
 | `pbt_library: none` | The project declined to add a PBT library. |
 | `spec_page` | Where the page of the ACs goes: `artifact` for a private web page, `local` for a file only, `none` for no page. |
+| `spec_approval: none` | The project does not wait for the approval of the ACs and the BCs. Without this line, you wait. |
 | `writing_check` | The name of a skill or a command that checks the text of the page. |
 
 A one-time question is a question whose answer you save in this file, so that the next task does not ask it again.
@@ -104,7 +109,7 @@ A one-time question is a question whose answer you save in this file, so that th
 ## How to ask
 
 A question inside a long reply is easy to miss, and the user cannot tell which sentence waits for an answer.
-This section holds for every question of this skill.
+This section holds for every question of this skill but one: the question of [Wait for the approval](#wait-for-the-approval) always stands in the text of the reply.
 Before you ask, look through the tools of the session for one that asks the user.
 
 | The session | How to ask |
@@ -157,14 +162,37 @@ Do the parts in this order.
 
    The script also writes down which ACs and BCs stood before the task. `check.sh` then does not ask for red for an AC that an earlier task implemented, and the page holds the full text of only what the task adds or changes.
    Do not do this when you resume a task that is under way: an AC whose implementation already exists cannot be recorded as red again.
-7. Unless the settings say `spec_page: none`, write the sheet of the task and build the page of the spec file. First read `${CLAUDE_SKILL_DIR}/references/page.md`. The sheet sums up the task in four sections: why it is done, how it is built, what must hold, and how it is tested. The user decides from them whether the task goes the right way. Build the page in a command that writes no test. When the page is built, your next output is one line of text to the user that gives the place of the page. Do not call a tool before that line: the hooks of the skill refuse each call of Write, Edit, or Bash that does not work on the page until a text of your reply holds the place. While the settings ask for a page, `record.sh` refuses to record an AC or a BC until the page was built from the spec file as it stands. When you change the spec file later, update the sheet and build the page again.
-8. When the settings say `spec_page: none`, write the spec file and run `record.sh reset` in commands that write no test. When both are done, your next output is one line of text to the user that gives the path of the spec file. Do not call a tool before that line.
+7. Unless the settings say `spec_page: none`, write the sheet of the task and build the page of the spec file. First read `${CLAUDE_SKILL_DIR}/references/page.md`. The sheet sums up the task in four sections: why it is done, how it is built, what must hold, and how it is tested. The user decides from them whether the task goes the right way. Build the page in a command that writes no test. When the page is built and is where the settings want it, your next output is text to the user that gives the place of the page. Do not call another tool before that text: the hooks of the skill refuse each call of Write, Edit, or Bash that does not work on the page until a text of your reply holds the place. While the settings ask for a page, `record.sh` refuses to record an AC or a BC until the page was built from the spec file as it stands. When you change the spec file later, update the sheet and build the page again.
+8. When the settings say `spec_page: none`, write the spec file and run `record.sh reset` in commands that write no test. When both are done, your next output is text to the user that gives the path of the spec file. Do not call a tool before that text.
 
-Then continue in the same turn, without waiting for a reply.
+When the settings say `spec_approval: none`, go on with the tests in the same turn, without waiting for a reply. Otherwise end the turn with that text, as the next section says.
+
+## Wait for the approval
+
+The user decides whether the ACs and the BCs match the request. This section holds unless the settings say `spec_approval: none`.
+
+1. End the turn with a reply that gives the place of the page, or the path of the spec file when you built no page. Its last sentence is one question: whether the ACs and the BCs are right. Write no other question mark in the reply. Write the question in the text of the reply, also when the session offers a tool for asking the user. The window of such a tool can cover the text, and the user cannot open the page before the answer.
+2. Write no test and no code, and commit nothing. This turn has no report of the flow, because the flow goes on with the answer.
+
+The answer starts the next turn.
+
+| The user | Do this |
+|---|---|
+| Says that the ACs and the BCs are right, such as "OK" | Record the approval with the command below. Then go on with the tests, and with the steps of the flow up to the last one, in the same turn. |
+| Asks a question | Answer it from the spec file, the documents of the task, and the code. Then ask for the approval again, as above. |
+| Asks for a change, also together with an "OK" | Change the spec file, update the sheet, and build the page again. Then ask for the approval again, as above. |
+| Has not written, and a notice of a background task started the turn | The notice is no answer. Ask for the approval again, as above. |
+
+```bash
+bash "${CLAUDE_SKILL_DIR}/scripts/record.sh" approve <spec-file>
+```
+
+The script writes down the text of each AC and BC. `record.sh` records no test, and `check.sh` prints no `Result: complete`, while an AC or a BC differs from the approved text. The hooks refuse the command while the user has not written since the spec file or its page changed. Do not look for a way around a refusal: end the turn and ask.
+When an AC or a BC is added, changed, or removed after the approval, ask for the approval again in the same way, and say in the reply what changed and why. This also holds after red.
 
 ## Write the tests first, then implement
 
-Start this only after the line with the place of the page, or with the path of the spec file, is in your reply.
+Start this only after the user has approved the ACs and the BCs, or, with `spec_approval: none`, after the text with the place of the page or with the path of the spec file.
 When `agent_implementation` has another value than `none`, a subagent implements. Follow the section "implementation" of `${CLAUDE_SKILL_DIR}/references/subagents.md` then: record red for every AC and every BC first, and start the subagent after the last record.
 Otherwise follow the double loop for each AC.
 
@@ -191,7 +219,7 @@ These rules hold for the loop.
 - For each BC whose `Check:` line says `PBT`, first read `${CLAUDE_SKILL_DIR}/references/pbt.md`, and follow it from the first test of the BC to the search before `check.sh`.
 - For a BC whose `Check:` line says `examples`, write its example-based tests before the implementation and record them as red in the same way, with the BC ID. Derive them from the BC, not from the implementation.
 - Make every existing test pass.
-- When a test, an AC, or a BC must change after red, stop and ask the user, with the reason. After the user agrees, update the spec file and the test, build the page again when the task has one, then record the test again. Use `record.sh red` when the changed test fails. Use `record.sh change` with the same arguments when it already passes because the implementation exists. `check.sh` shows both cases, and the report repeats them. The same holds for a guarding test: ask first, then use `record.sh change <spec-file> guard-<n>`.
+- When a test, an AC, or a BC must change after red, stop and ask the user, with the reason. For an AC or a BC, the question is the one of [Wait for the approval](#wait-for-the-approval): write the new text into the spec file, build the page again when the task has one, and ask for the approval of the change. After the user agrees, update the test, then record it again. Use `record.sh red` when the changed test fails. Use `record.sh change` with the same arguments when it already passes because the implementation exists. `check.sh` shows both cases, and the report repeats them. The same holds for a guarding test: ask first, then use `record.sh change <spec-file> guard-<n>`.
 
 ## Check the completion conditions
 
