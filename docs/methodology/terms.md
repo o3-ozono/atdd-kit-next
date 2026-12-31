@@ -16,9 +16,9 @@ This file belongs to the [methodology](README.md).
 | Property | One statement about the result or the state that must hold for every input that satisfies the precondition. |
 | Seed | The number that fixes the random choices of a PBT run. The same seed gives the same inputs. |
 | Spec file | The file that holds the ACs and BCs of one feature. |
-| Page | The HTML page that a script builds from a spec file and a sheet. It shows the points that the user checks before the implementation. |
-| Point to check | One thing that the user checks on the page to decide whether the ACs and the BCs match the request. A page shows at most 5. |
-| Sheet | The file in which the agent writes the points to check of one task. |
+| Page | The HTML page that a script builds from a spec file and a sheet. It sums up a task for the user before the implementation: why, how it is built, what must hold, and how it is tested. |
+| Section | One of the four parts of the page, with a number, a summary of 1 to 3 sentences, and folded details. |
+| Sheet | The file in which the agent writes the sections of the page for one task. |
 | Acceptance test | The test of one AC. It is the outer test of the double loop, and it can belong to any test layer. |
 | Test layer | How much of the application a test runs. The layers are Unit Test, Integration Test, and E2E (end-to-end) Test, from low to high. |
 | Unit Test | A test that calls one function or module directly. The inner test of the double loop is a Unit Test. |

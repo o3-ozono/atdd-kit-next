@@ -10,7 +10,7 @@ An AC is one condition that the finished task must satisfy, written in a sentenc
 A BC gives the preconditions and postconditions of an operation, and the invariants of the object that the operation works on. Property-based testing (PBT) checks it with many generated inputs.
 Red is the state in which a test fails before the implementation exists.
 A guard is a regression test that is recorded before a change and must still pass after it.
-The page is an HTML page that a script builds from the spec file and a sheet, which is the file in which the agent writes the points for the user to check.
+The page is an HTML page that a script builds from the spec file and a sheet, which is the file in which the agent sums up the task for the user.
 [Terms](terms.md) gives the meaning of the other terms.
 
 ## The spec file
@@ -122,7 +122,7 @@ The check has these limits.
 | An added line can switch off a recorded test in the same file. | The check names the file that got more lines. It does not read the lines. |
 | For an AC in the state earlier, the script does not know which test verifies it, or whether that test was edited in this task. | The command for all tests must pass, and the diff shows an edited test. |
 | An AC that was committed without red before the task started counts as earlier. | The check of the task that wrote the AC. |
-| The script cannot tell whether the points of the sheet are the ones that the user needs to check. It only refuses a sheet with more than 5 points or in another form. | The agent chooses the points by the rules for the page, and the page holds the full text of each AC and BC of the task below the points. |
+| The script cannot tell whether the sections of the sheet sum up the task correctly. It only refuses a sheet in another form or above the limits, and reports a page with too much open text. | The agent writes the sections by the rules for the page, and the page holds the full text of each AC and BC of the task in a folded part. |
 | The script cannot tell whether the user saw the page, or whether the agent said where it is. It only finds a page that was built from the spec file as it stands. | The agent tells the user the place of the page before the first test, and a test with `claude -p` checks that order. |
 | The records are plain files that the agent can write. | The check finds a test that drifted after red. It does not stop an agent that rewrites the records. |
 

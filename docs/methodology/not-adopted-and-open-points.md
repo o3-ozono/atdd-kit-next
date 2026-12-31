@@ -23,7 +23,7 @@ Source: Original.
 |---|---|
 | One read of the request and the spec file by a small model, to list behavior in the request that no AC covers | Not adopted for now. |
 | How the report is presented | Plain text for now. |
-| A page for a PRD (product requirements document), a Design Doc, a state table, and a screen map | Decided with the skills that write them. The script that builds [the page](rules.md#build-a-page-of-the-points-to-check) takes a spec file only. |
+| A page of its own for a PRD (product requirements document), a Design Doc, a state table, and a screen map | [The page](rules.md#build-a-page-of-the-flow-of-the-task) sums up the PRD and the Design Doc of a task. A page of its own for each of them is decided with the skills that write them. |
 | Whether finding gaps while writing finds as many as a separate review | Not checked. |
 | Whether naming a skill in the settings works inside the atdd skill itself | Tried with a test plugin only. See [Project settings](reference.md#project-settings). No skill for E2E (end-to-end) Tests exists yet. |
 | The parts of the rules for property-based testing (PBT) that no test checks | `tests/skill-pbt.sh` checks the empty implementation, an explicit example, the fixed seed, the search, and its line in the report. It does not check the number of properties, which values the explicit examples hold, the break on purpose for a property that passes against the empty implementation, or the table for failures. These rules are in [the section on PBT](rules.md#check-each-bc-with-pbt). |

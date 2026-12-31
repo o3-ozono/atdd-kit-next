@@ -25,7 +25,7 @@ The atdd skill takes one task through four steps. The text and the figures use t
 | Acceptance test | The test that checks one AC. |
 | Red | The state in which a test fails because the implementation does not exist yet. |
 | Spec file | The file that holds the ACs and the BCs. |
-| Page | The HTML page with the points for the user to check before the implementation. |
+| Page | The HTML page that sums up the task from the request to the tests, for the user to check before the implementation. |
 
 The figure shows the four steps, what each step leaves behind, and when the skill waits for an answer from the user.
 
@@ -45,7 +45,7 @@ An acceptance test checks an AC with one example. As a rule, property-based test
 
 ![The range of a BC with the situations of AC-1 and AC-2 inside it and AC-3 outside it](docs/methodology/figures/ac-bc.svg)
 
-The skill saves the ACs and the BCs in a spec file and builds a page with at most 5 points to check, so that the user can compare the ACs and the BCs with the request before the implementation.
+The skill saves the ACs and the BCs in a spec file and builds a page that sums up why the task is done, how it is built, what must hold, and how it is tested. The user checks the whole flow before the implementation, and opens the details and asks only where something looks wrong.
 
 ### 3. Write the tests first, then implement
 
