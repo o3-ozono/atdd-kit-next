@@ -17,10 +17,10 @@ Whether the change can be verified depends on the tests that guard the code.
 
 4. Make the change. Do not rewrite the guarding tests. If the behavior must change, choose another task type and go back to the section "Classify the task" of `SKILL.md`.
 5. Look in the spec files for a BC whose heading names a function or a method that you changed. If its `Check:` line says `PBT`, run the search of that BC: its property tests once, without the fixed seed and with 1,000 inputs. The tests that stay run with a fixed seed, so only the search checks the changed code with new inputs. The section "A BC that stood before the task" of `pbt.md` says how, and what to do when the search fails.
-6. Run the check, and fix the implementation until it answers `Result: complete`.
+6. Read `test-commands.md` and do what it says before the check. Then run the check, and fix the implementation until it answers `Result: complete`.
 
    ```bash
-   bash "${CLAUDE_SKILL_DIR}/scripts/check.sh" --guard <name> --all '<command that runs every test of the project>'
+   bash "${CLAUDE_SKILL_DIR}/scripts/check.sh" --guard <name>
    ```
 
 7. Report the results of the guarding tests, the added tests, and the existing tests, and the search when you ran it. List the code that no test guards. The form is in `report.md`.

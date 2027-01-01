@@ -1,6 +1,6 @@
 ---
 name: atdd
-description: Takes one request from the first questions about its open points to the last step that the project gave to the agent, which is a report, a commit, a pull request, a merge, or a release. Changes code with acceptance test-driven development (ATDD). Writes acceptance criteria in EARS and behavior contracts, writes the acceptance tests first and confirms that they fail, implements, and checks completion with a script. Use this skill for any request that changes what code does, such as adding a feature, changing a behavior, fixing a bug, or refactoring, even when the user does not mention tests or ATDD. Use it also when the user wants to set up atdd-kit, to see or change the flow of the project, to change how far the agent goes without the user, or to choose which work goes to a subagent and on which model. Do not start it on your own for typos, comments, or documentation-only changes.
+description: Takes one request from the first questions about its open points to the last step that the project gave to the agent, which is a report, a commit, a pull request, a merge, or a release. Changes code with acceptance test-driven development (ATDD). Writes acceptance criteria in EARS and behavior contracts, writes the acceptance tests first and confirms that they fail, implements, and checks completion with a script. Use this skill for any request that changes what code does, such as adding a feature, changing a behavior, fixing a bug, or refactoring, even when the user does not mention tests or ATDD. Use it also when the user wants to set up atdd-kit, to see or change the flow of the project, to change how far the agent goes without the user, to choose which work goes to a subagent and on which model, or to set the commands that run the tests of the project. Do not start it on your own for typos, comments, or documentation-only changes.
 argument-hint: "[request]"
 hooks:
   PostToolUse:
@@ -58,7 +58,7 @@ Red is the state in which a test fails before the implementation exists, for the
 
 Do this first in every run, whether the user started the skill or you did. Run the scripts from the root folder of the project.
 
-1. When the request is about the settings of the flow, read `${CLAUDE_SKILL_DIR}/references/setup.md`, follow it, and end the turn. Such a request asks to set up the flow, to see it, to change how far you go, or to choose which work goes to a subagent and on which model. The rest of this file does not apply.
+1. When the request is about the settings of the flow, read `${CLAUDE_SKILL_DIR}/references/setup.md`, follow it, and end the turn. Such a request asks to set up the flow, to see it, to change how far you go, to choose which work goes to a subagent and on which model, or to set the command that runs every test or the selected tests. The rest of this file does not apply.
 2. For every other request, read which work goes to a subagent, and the flow.
 
    ```bash
@@ -98,6 +98,7 @@ When the file holds a comment that explains a key, write the line of that key di
 | `e2e_skill` | The name of the skill that writes E2E Tests through the GUI. |
 | `gui_test: none` | The project declined to set up a way to test through the GUI. |
 | `test_runner: none` | The project declined to add a test runner. |
+| `test_command`, `test_select_command` | The command that runs every test of the project, and the command that runs the tests that the project selects for a change. Read and write these two keys only with `tests.sh`, see `${CLAUDE_SKILL_DIR}/references/test-commands.md`. |
 | `pbt_library: none` | The project declined to add a PBT library. |
 | `spec_page` | Where the page of the ACs goes: `artifact` for a private web page, `local` for a file only, `none` for no page. |
 | `spec_approval: none` | The project does not wait for the approval of the ACs and the BCs. Without this line, you wait. |
@@ -228,19 +229,19 @@ Run the search of a BC first in each of these cases. `${CLAUDE_SKILL_DIR}/refere
 - The BC belongs to the task and was checked with PBT.
 - The task changed the code of the operation of a BC that stood in the spec file before the task and whose `Check:` line says `PBT`, also when the task leaves the BC as it is. The tests that stay run with a fixed seed, so only the search checks the changed code with new inputs.
 
-Then run the check.
+Then read `${CLAUDE_SKILL_DIR}/references/test-commands.md` and do what it says before the check: the settings give the command that runs the tests of the project, and you save that command when it is missing. Then run the check.
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/check.sh" <spec-file> --all '<command that runs every test of the project>'
+bash "${CLAUDE_SKILL_DIR}/scripts/check.sh" <spec-file>
 ```
 
-The check passes when the command for all tests passes, every guard passes with its recorded lines unchanged, and every AC has one of these:
+The check passes when the command of the settings passes, every guard passes with its recorded lines unchanged, and every AC has one of these:
 
 - a red record, or a held record, whose test passes now and whose recorded lines are unchanged
 - the state `earlier`: the AC stood with the same text before this task
 - a reason and steps in the spec file
 
-Use `--no-all` in place of `--all` only when the project has no test command at all.
+Give `--no-all` to `check.sh` only when the project has no test command at all.
 
 - On `Result: complete`, the step `atdd` is done. Go on with the next step of the flow. After the last step, write the report.
 - On `Result: not complete`, fix what the output lists and run the check again. Fix the implementation, not the tests.

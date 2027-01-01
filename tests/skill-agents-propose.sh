@@ -2,7 +2,7 @@
 # AC-105-23 and AC-105-24 of specs/subagents/spec.md: the reply that proposes a
 # flow also shows the value of each agent key, and asks one question about both.
 # When the user accepts, the skill saves the four agent keys, and the settings
-# file holds the comment of each of the seventeen keys.
+# file holds the comment of each of the nineteen keys.
 #
 # usage: skill-agents-propose.sh [AC-ID]
 set -u
