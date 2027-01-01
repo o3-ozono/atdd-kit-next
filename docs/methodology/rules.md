@@ -598,33 +598,38 @@ Source: Original, except the rows covered by the sections above.
 ## When the tests run
 
 A test can run at three stages: on the machine of the developer before a push, on a pull request, and on the main branch after a merge.
-The four steps of the atdd skill end before these stages. The rules are for the project that uses the skill. When the flow of the project goes on to a push or a merge, the skill does it as the project says in its own rules.
+The four steps of the atdd skill end before these stages. Its completion check is a run on the machine of the developer before a push: it runs the command that the project saved for every test, or for the selected tests after a split. The rules are for the project that uses the skill. When the flow of the project goes on to a push or a merge, the skill does it as the project says in its own rules.
 
 | Stage | Tests by default | Tests after a split | When a test fails |
 |---|---|---|---|
-| Before a push, on the machine of the developer | Every test | The fast tests, and the acceptance tests of the ACs of the task | Do not push. |
-| On a pull request | Every test | The fast tests | Do not merge the pull request. |
+| Before a push, on the machine of the developer | Every test | The selected tests, and the acceptance tests of the ACs of the task | Do not push. |
+| On a pull request | Every test | The selected tests | Do not merge the pull request. |
 | On the main branch, after a merge | Every test | Every test | Fix the failure or revert the commit before other work. |
 
 Rules:
 
 - Run every test at every stage by default. The layer of a test does not decide its stage.
-- Split the tests only when the run of every test takes more than 3 minutes. Split them by how long they take, not by layer. Keep the fast tests at every stage, and run the slow tests on the main branch after a merge.
+- Split the tests only when the run of every test takes more than 3 minutes. After a split, the project selects the tests of the first two stages, and runs every test on the main branch after a merge.
+- Select the tests that the change touches. A project that cannot tell which tests a change touches selects the tests that take little time. The layer of a test does not decide the selection.
+- Give the selection as one command of the project. The atdd skill runs that command at the completion check and selects no test itself.
 - After a split, still run the acceptance tests of the ACs of the task before the pull request is merged.
 - Run a test that CI cannot run on the machine of the developer, and write the result in the pull request.
 - Leave this default only for the two kinds of run that [After the pull request that added a test](#after-the-pull-request-that-added-a-test) names.
 
 Why: One command for every stage leaves no question about which test ran at which stage, and a failure shows before the merge.
 A long run makes people wait or skip the run, so the limit says when a split is worth its cost.
-The split follows speed because a slow Unit Test delays a pull request as much as a slow E2E Test.
+The selection follows the change because a test of the code that changed is the one most likely to fail, whether it is fast or slow. A selection by time alone leaves out a slow test of that code, and its failure shows only after the merge.
+Time stays as the second way because not every project can tell which tests a change touches, and a slow Unit Test delays a pull request as much as a slow E2E Test.
+The selection is a command of the project because the way from a changed file to its tests depends on the language and the tools, and a selection can miss a test. The run of every test on the main branch finds what it missed.
 A failure on the main branch reaches everyone who starts work from that branch, so the fix comes before other work.
 
 Source: External parts.
-The default of every test at every stage and the limit of 3 minutes are original to this project.
+The default of every test at every stage, the limit of 3 minutes, and the selection by time as the second way are original to this project.
 [Fowler 2024][ci] runs the build with its tests on the machine of the developer before a push, and calls a build of ten minutes "perfectly within reason".
 He writes that a failed build of the mainline "needs to be fixed right away", and that the best way is usually to revert the latest commit.
 He also describes a second build with slower tests that runs after the first build.
 [Vocke 2018][vocke] writes that the stages of a pipeline are "not driven by the types of tests but rather by their speed and scope".
+[Hammant 2017][tia] calls the selection by the change test impact analysis, a way to work out "which tests should be run after a change to production code". Of one implementation he reports that "it would miss identifying impacted tests in some cases".
 
 ### After the pull request that added a test
 
@@ -633,9 +638,9 @@ From then on they run at the stages of every other test, with two exceptions: a 
 
 | Test | On a later pull request | On the main branch, after a merge |
 |---|---|---|
-| An acceptance test | Run it. After a split, run it only when it is fast. | Run it. |
+| An acceptance test | Run it. After a split, run it only when the selection holds it. | Run it. |
 | A one-time check | Do not run it. | Do not run it. |
-| The properties of a BC, with the fixed seed | Run them. After a split, run them only when they are fast. | Run them. |
+| The properties of a BC, with the fixed seed | Run them. After a split, run them only when the selection holds them. | Run them. |
 | The search with the properties of a BC | Run it once when the pull request changes the code of the operation of the BC. | Do not run it. |
 
 A one-time check is the acceptance test of an AC that states a change that happens once, such as a data migration, and not a behavior that the code keeps.
@@ -709,4 +714,5 @@ No source that was read takes an acceptance test out of every later stage when t
 [bestpractices]: https://code.claude.com/docs/en/best-practices "Claude Code documentation, best practices"
 [harness]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents "Justin Young, Effective harnesses for long-running agents, Anthropic, 2025-11-26"
 [ci]: https://martinfowler.com/articles/continuousIntegration.html "Martin Fowler, Continuous Integration, 2024-01-18"
+[tia]: https://martinfowler.com/articles/rise-test-impact-analysis.html "Paul Hammant, The Rise of Test Impact Analysis, 2017-08-22"
 [nondeterminism]: https://martinfowler.com/articles/nonDeterminism.html "Martin Fowler, Eradicating Non-Determinism in Tests, 2011-04-14"
