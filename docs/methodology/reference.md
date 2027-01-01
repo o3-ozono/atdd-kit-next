@@ -85,7 +85,8 @@ They keep their records in `.atdd-kit/run/`, which is not committed.
 | `record.sh broken` | Runs the command that runs the test of one AC against code that the agent broke on purpose. Records the run only when the command fails. A command that could not run, with exit code 126 or 127, is not recorded. With the word `guard` in place of the ID of an AC, it records the run for the guards of the spec file. |
 | `record.sh held` | Runs the command that runs the test of one AC whose text changed in the task. Records the test only when the command passes, the AC stood before the task with another text, `record.sh broken` recorded a run with the same command and the same test files, and the implementation is not in place: a test that was red in the task still fails, or none was recorded. |
 | `record.sh guard` | Runs the guarding tests before the change and records them only when they pass. Takes a spec file for a bug fix, and a name for a behavior-preserving change. For a spec file it refuses when every test that was red passes already, because the fix is then in place. For a spec file it also refuses a test file that is new or changed since the last commit, unless `record.sh broken` recorded a run for the guards with the same command and the same test files. |
-| `check.sh` | Reads the spec file and the records, runs the recorded commands and the command for all tests, and prints one state for each ID and one result: complete or not complete. While an AC or a BC is not approved, it names the ID and the result is not complete. |
+| `tests.sh` | Shows and saves the two test commands of the settings, `test_command` and `test_select_command`, character for character. `tests.sh show` also prints the command that `check.sh` takes from the settings. |
+| `check.sh` | Reads the spec file and the records, runs the recorded commands and the command for all tests, and prints one state for each ID and one result: complete or not complete. Without `--all` and `--no-all` it takes the command from the settings: the command of `test_select_command` when the project saved one, and the command of `test_command` otherwise. After a selection command it says that all tests were not run. While an AC or a BC is not approved, it names the ID and the result is not complete. |
 
 `check.sh` gives each AC one of these states.
 
@@ -94,7 +95,7 @@ They keep their records in `.atdd-kit/run/`, which is not committed.
 | State | Condition |
 |---|---|
 | verified | A red record exists, the recorded command passes now, and each test file has the hash that was recorded. A file that only got more lines also counts, when its state now was recorded with another ID. |
-| earlier | No red record exists in this task, the AC stood with the same text before this task, and the command for all tests passes. |
+| earlier | No red record exists in this task, the AC stood with the same text before this task, and the command for all tests passes. When `check.sh` ran a selection command of the settings, that command counts in its place. |
 | held | No red record exists in this task, a held record exists, the recorded command passes now, and each test file has the hash that was recorded. |
 | not-verified | The AC carries a `Not verified:` line and a `Steps:` line. |
 | FAIL | Anything else: no record, a failing test, a test file that changed after it was recorded, an AC without a sentence that holds SHALL, or an ID that is used twice. |
@@ -152,6 +153,8 @@ The settings are shared by the team, so the project commits the file.
 | `e2e_skill` | The name of the skill that the atdd skill calls to write E2E (end-to-end) Tests through the GUI. |
 | `gui_test: none` | Saved when the project declines to set up a way to test through the GUI. |
 | `test_runner: none` | Saved when the project declines to add a test runner. |
+| `test_command` | The command that runs every test of the project. The skill reads it from the CI definition, the build files, or the documents of the project, and saves it before the first completion check. |
+| `test_select_command` | The command that runs the tests that the project selects for a change, or `none`. Only the project sets it. While it holds a command, the completion check runs that command in place of `test_command`, see [When the tests run](rules.md#when-the-tests-run). |
 | `pbt_library: none` | Saved when the project declines to add a PBT library. |
 | `spec_page` | Where the page goes: `artifact` for a private web page, `local` for a file only, `none` for no page. |
 | `spec_approval: none` | Written by a project that does not wait for the approval of the ACs and the BCs. Without this line the skill waits. The skill does not ask for this setting. |

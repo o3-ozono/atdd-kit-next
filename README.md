@@ -57,6 +57,8 @@ The skill writes the acceptance test of each AC first, and records that the test
 
 The script `check.sh` decides completion from the records of step 3 and the current test results. After the completion check, the skill reports the result for each AC.
 
+The skill reads the command that the completion check runs from the project, for example from its CI definition, and saves it as `test_command` in `.atdd-kit/config.yml`. A project whose run of every test takes more than 3 minutes can save a command that runs the tests that it selects for a change as `test_select_command`. The completion check then runs that command, and the skill says in the report that it did not run every test.
+
 ## Install
 
 `atdd-kit` needs Claude Code. The page of the ACs and the BCs also needs Python 3. Add this repository as a marketplace and install the plugin:
