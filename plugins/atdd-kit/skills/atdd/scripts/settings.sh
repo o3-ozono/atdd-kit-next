@@ -64,7 +64,10 @@ save_key() {
   local tmp
   tmp="$(mktemp)" || die "cannot create a temporary file"
   if [ -f "$settings" ]; then
-    if ! awk -v key="$1" -v line="$1: $2" -v below="${3:-}" '
+    # The line goes to awk through the environment: awk reads a backslash in the
+    # value of -v as the start of an escape sequence, and a command can hold one.
+    if ! LINE="$1: $2" awk -v key="$1" -v below="${3:-}" '
+      BEGIN { line = ENVIRON["LINE"] }
       NR == FNR { if (index($0, key ":") == 1) held = 1; next }
       index($0, key ":") == 1 { if (!done) { print line; done = 1 }; next }
       { print }

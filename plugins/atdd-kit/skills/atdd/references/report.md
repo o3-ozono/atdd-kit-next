@@ -19,18 +19,25 @@ Add no part for assumptions or for points that you decided yourself. A point tha
    - each AC that is `not-verified`, with the steps for a person to verify it
    - each AC whose GUI layer was not verified, with the note that the wiring from the UI components and any logic in the UI layer are outside the check
    - each BC that is `no-record` or `not-verified`
-   - the IDs that are `earlier`, in one line, with the note that this task did not see them red and that they count because all tests pass
+   - the IDs that are `earlier`, in one line, with the note that this task did not see them red and that they count because the command of the completion check passes: every test, or the tests that the project selects
    - each ID that is `held`, with the note that its test passed before the implementation and that `record.sh broken` recorded its failing run against code that you broke on purpose
    - each BC that was checked with examples and not with PBT
    - that nobody read the ACs without context, or that the text of the page was not checked, when a step of the procedure could not run
 6. Tests that changed after they were recorded. Each ID that `check.sh` marks with "red recorded N times", "changed after red", or "changed after it was recorded", the reason, and what the user answered.
+7. The test commands. Copy each line of the table whose condition holds into the report, with the values of the run in the places of `<...>`. Keep the words of the line, in the language of the conversation, and do not put the line into other words.
+
+   | Condition | Line of the report |
+   |---|---|
+   | You saved `test_command` in this task. | `Saved test_command: <command>` |
+   | `check.sh` printed a line that starts with `All tests: not run (test_command:`. | `The completion check did not run every test. <command of test_command> is left to a later stage of the project: the pull request, or the main branch after the merge.` |
+   | `check.sh` printed a line that starts with `Slow run:`. | `The run of every test took <seconds> seconds, longer than the limit of <limit> seconds. The project can set test_select_command to a command that selects the tests of the completion check, or to none to keep every test in it.` |
 
 For a task that is not complete, say what is missing and what would complete it.
 
 ## Behavior-preserving change
 
 1. Result. The purpose of the change and the last line of `check.sh --guard`.
-2. Tests. The guarding tests, the tests that were added before the change, and the result of the command for all tests.
+2. Tests. The guarding tests, the tests that were added before the change, and the result of the command that `check.sh` ran: every test, or the tests that the project selects. Add the lines of part 7 of the form above.
 3. The search, when the change edited the operation of a BC that is checked with PBT. One line: that the properties ran once with 1,000 inputs and without the fixed seed, and whether the run found a failure.
 4. Code that no test guards. List the changed code that no test covers.
 

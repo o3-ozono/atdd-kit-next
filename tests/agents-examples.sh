@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AC-105-5 and AC-105-6 of specs/subagents/spec.md: `examples.sh` adds the comment
-# of each of the seventeen keys whose comment is missing, directly above the line
+# of each of the nineteen keys whose comment is missing, directly above the line
 # of the key or at the end of the file. The comments of the agent keys name the
 # valid values and the default.
 set -u
@@ -41,7 +41,7 @@ for pair in 'spec_language: en' 'flow_before: none' 'flow_after: none' 'flow_iss
 done
 # The comments of the keys without a line stand after the last line of a key.
 last_line="$(grep -n '^[^#]' "$settings_file" | tail -n 1 | cut -d : -f 1)"
-for key in agent_ac_reading agent_implementation spec_dir e2e_skill gui_test test_runner pbt_library spec_page spec_approval writing_check; do
+for key in agent_ac_reading agent_implementation spec_dir e2e_skill gui_test test_runner test_command test_select_command pbt_library spec_page spec_approval writing_check; do
   at="$(grep -n "^# $key: " "$settings_file" | cut -d : -f 1)"
   [ -n "$at" ] && [ "$at" -gt "$last_line" ] && pass || fail "AC-105-5: the comment of $key does not stand at the end of the file (line ${at:-none})"
 done

@@ -1,6 +1,6 @@
 # Decide, show, or change the settings of the flow
 
-Read this file only in these two cases: the command that reads the settings exited with the code 1, or the request is about the flow or about the work that goes to a subagent.
+Read this file only in these two cases: the command that reads the settings exited with the code 1, or the request is about the flow, about the work that goes to a subagent, or about the commands that run the tests of the project.
 
 The flow is four keys in `.atdd-kit/config.yml`.
 No key has a default. The flow is decided only when all four keys hold a valid value.
@@ -62,7 +62,8 @@ Run `flow.sh show` and `agents.sh show`.
 
 | The flow | The request | Do this |
 |---|---|---|
-| Not decided | Any | [Propose a flow](#propose-a-flow) |
+| Any | Asks to set or to change the command that runs every test, or the command that runs the selected tests | Read `test-commands.md` and follow its section "When the user asks to set a command". Propose no flow, and ask nothing about the flow. |
+| Not decided | Anything else | [Propose a flow](#propose-a-flow) |
 | Decided | Gives a new value for one or more of the eight keys, in any words | [Change the settings](#change-the-settings) |
 | Decided | Asks to change the flow and gives no new value | Show the steps as the script printed them and ask one question: what to change in this flow. See [How to ask about the flow](#how-to-ask-about-the-flow). Then [change the settings](#change-the-settings) with the answer. |
 | Decided | Asks to change who does the work and gives no new value | Show the four values as the script printed them and ask one question: which work goes to a subagent, and on which model. Then [change the settings](#change-the-settings) with the answer. |

@@ -14,7 +14,9 @@
 # Each guard of the spec file must pass now with unchanged test files, in the same sense.
 # The row of a guard says when its tests failed against broken code before the
 # guard was recorded: record.sh broken recorded that run.
-# The command for all tests must pass as well.
+# The command for all tests must pass as well. Without --all and --no-all, the
+# settings give that command: test_command runs every test, and a command in
+# test_select_command runs the tests that the project selects in its place.
 # With --guard, the conditions of a behavior-preserving change are checked instead:
 # the guarding tests were recorded as passing, pass now, and have not changed.
 # Exit 0 when complete, 1 when not complete, 2 on a usage error or when the
@@ -29,11 +31,16 @@ usage() {
   [ $# -eq 0 ] || echo "check.sh: $*" >&2
   cat >&2 <<'USAGE'
 Usage:
+  check.sh <spec-file>
   check.sh <spec-file> --all '<command>'
   check.sh <spec-file> --no-all
+  check.sh --guard <name>
   check.sh --guard <name> --all '<command>'
   check.sh --guard <name> --no-all
 
+Without --all and --no-all, the command comes from .atdd-kit/config.yml: the
+command of test_select_command when the project saved one, and the command of
+test_command otherwise. 'tests.sh show' prints it, and 'tests.sh all' saves it.
 --all gives the command that runs every test of the project, as one quoted argument.
 --no-all skips that run. Use it only when the project has no test command.
 USAGE
@@ -69,7 +76,6 @@ while [ $# -gt 0 ]; do
       ;;
   esac
 done
-[ -n "$all_mode" ] || usage "give --all '<command>' or --no-all"
 if [ -n "$guard" ]; then
   [ -z "$spec" ] || usage "give a spec file or --guard, not both"
   case "$guard" in
@@ -81,6 +87,44 @@ else
   [ -f "$spec" ] || usage "no spec file at '$spec'"
   key="$spec"
 fi
+
+# Without --all and --no-all, the settings give the command. every_cmd is the
+# command of test_command, and select_mode is 1 when the command that runs is
+# the selection command of the project.
+chosen=0
+select_mode=0
+every_cmd=""
+selection=""
+if [ -z "$all_mode" ]; then
+  every_cmd="$(command_setting test_command)"
+  if [ -z "$every_cmd" ]; then
+    echo "check.sh: test_command is not set in .atdd-kit/config.yml, so there is no command to run. No command was run." >&2
+    echo "Save the command that runs every test of the project with 'tests.sh all', a script in the folder of check.sh. Or give --all '<command>', or --no-all when the project has no test command." >&2
+    exit 2
+  fi
+  selection="$(command_setting test_select_command)"
+  chosen=1
+  all_mode="run"
+  all_cmd="$(selection_command)"
+  if [ -n "$all_cmd" ]; then
+    select_mode=1
+  else
+    all_cmd="$every_cmd"
+  fi
+fi
+all_words="all tests pass"
+all_name="all tests"
+if [ "$select_mode" -eq 1 ]; then
+  all_words="the selected tests pass"
+  all_name="the selected tests"
+fi
+
+# The limit for a slow run, in seconds.
+slow_limit=180
+case "${ATDD_KIT_SLOW_SECONDS:-}" in
+  '' | *[!0-9]*) ;;
+  *) slow_limit=$((10#$ATDD_KIT_SLOW_SECONDS)) ;;
+esac
 
 # Without the folder for temporary files, no command runs and no answer is given.
 if ! tmp="$(mktemp -d)"; then
@@ -256,9 +300,12 @@ fi
 
 # Run all tests first, because the state of an AC of an earlier task depends on them.
 all_rc=""
+all_seconds=0
 if [ "$all_mode" = "run" ]; then
+  all_start="$(date +%s)"
   run_cached "$all_cmd"
   all_rc="$RC"
+  all_seconds=$(($(date +%s) - all_start))
 fi
 
 awk -F '\t' '$1 == "G" { print $2 }' "$tmp/rec" > "$tmp/guards"
@@ -360,13 +407,13 @@ else
       earlier=0
       if grep -Fxq -e "$text" "$base"; then earlier=1; fi
       if [ "$earlier" -eq 1 ] && [ "$all_rc" = "0" ]; then
-        row "$id" "earlier" "stood with the same text before this task, and all tests pass. This task did not see it red."
+        row "$id" "earlier" "stood with the same text before this task, and $all_words. This task did not see it red."
         continue
       fi
       case "$id" in
         AC-* | *-AC-*)
           if [ "$earlier" -eq 1 ]; then
-            row "$id" "FAIL" "stood before this task, but no passing run of all tests shows that it still holds."
+            row "$id" "FAIL" "stood before this task, but no passing run of $all_name shows that it still holds."
           elif cut -f 1 "$base" | grep -qx -e "$id"; then
             row "$id" "FAIL" "the text changed in this task, and there is no red record. Record red before implementing, or 'record.sh held' when the test passes before the implementation."
           else
@@ -392,12 +439,24 @@ else
   guard_rows
 fi
 
-if [ "$all_mode" = "run" ]; then
+if [ "$select_mode" -eq 1 ]; then
+  if [ "$all_rc" -eq 0 ]; then
+    echo "Selected tests: pass ($all_cmd)"
+  else
+    echo "Selected tests: FAIL (exit $all_rc) ($all_cmd)"
+    problems=$((problems + 1))
+  fi
+  echo "All tests: not run (test_command: $every_cmd). The project selects the tests of the completion check with test_select_command, so every test is left to a later stage of the project."
+elif [ "$all_mode" = "run" ]; then
   if [ "$all_rc" -eq 0 ]; then
     echo "All tests: pass ($all_cmd)"
   else
     echo "All tests: FAIL (exit $all_rc) ($all_cmd)"
     problems=$((problems + 1))
+  fi
+  # Only a project that has not said what to do about a slow run gets the line.
+  if [ "$chosen" -eq 1 ] && [ -z "$selection" ] && [ "$all_seconds" -gt "$slow_limit" ]; then
+    echo "Slow run: every test took $all_seconds seconds, more than the limit of $slow_limit seconds. The project can select the tests of the completion check: save a command with 'tests.sh select', or save the word none with it to keep every test."
   fi
 else
   echo "All tests: not run (--no-all)"

@@ -83,6 +83,16 @@ comments() {
 #   Default: the skill asks once, when the project has no test runner
 #   Example: test_runner: none
 
+# test_command: the command that runs every test of the project. The completion check runs it.
+#   Values: a command of one line, as the project runs it. Save it with tests.sh all.
+#   Default: no default. The skill reads the command from the project and saves it before the first completion check.
+#   Example: test_command: sh ci/test.sh
+
+# test_select_command: the command that runs the tests that the project selects for a change. The completion check runs it in place of test_command.
+#   Values: a command of one line, or none (the completion check runs every test). Save it with tests.sh select.
+#   Default: no line. The completion check runs every test, and says so when that run takes more than 3 minutes.
+#   Example: test_select_command: sh ci/changed-tests.sh
+
 # pbt_library: whether the skill asks to add a library for property-based testing.
 #   Values: none, when the project declined
 #   Default: the skill asks once, when the project has no such library

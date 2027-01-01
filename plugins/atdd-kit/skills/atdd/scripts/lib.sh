@@ -109,6 +109,47 @@ setting_of() {
 
 page_setting() { setting_of spec_page; }
 
+# command_setting <key>: the value of a key that holds a command: the text after
+# the key and its colon in the first line of the key, without the white space
+# around it. A text in one pair of quotes gives the text between the quotes.
+# Nothing is cut off at a #, because a command can hold one.
+command_setting() {
+  [ -f .atdd-kit/config.yml ] || return 0
+  awk -v key="$1:" '
+    index($0, key) == 1 {
+      v = substr($0, length(key) + 1)
+      gsub(/^[ \t\r]+|[ \t\r]+$/, "", v)
+      n = length(v)
+      q = substr(v, 1, 1)
+      if (n >= 2 && (q == "\"" || q == "\047") && substr(v, n, 1) == q && index(substr(v, 2, n - 2), q) == 0) {
+        v = substr(v, 2, n - 2)
+      }
+      print v
+      exit
+    }
+  ' .atdd-kit/config.yml
+}
+
+# selection_command: the selection command of the project: the value of
+# test_select_command, unless that value is empty or the word none.
+selection_command() {
+  local v
+  v="$(command_setting test_select_command)"
+  [ -z "$v" ] || [ "$v" = none ] || printf '%s\n' "$v"
+}
+
+# chosen_command: the command that check.sh runs when it gets neither --all nor
+# --no-all: the selection command when the project has one, and the command of
+# test_command otherwise. Without test_command it is nothing, also when the
+# project has a selection command.
+chosen_command() {
+  local every selection
+  every="$(command_setting test_command)"
+  [ -n "$every" ] || return 0
+  selection="$(selection_command)"
+  printf '%s\n' "${selection:-$every}"
+}
+
 # Succeed while the project waits for the approval of the ACs and the BCs. Only
 # the value none turns the wait off, so that a misspelled value still waits.
 project_waits() { [ "$(setting_of spec_approval)" != "none" ]; }
