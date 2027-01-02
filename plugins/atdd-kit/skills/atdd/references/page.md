@@ -151,6 +151,7 @@ The script exits with an error and leaves the page as it is when the sheet has a
 Run the script again until it prints no such line.
 
 The script writes the hash of the spec file into the page. While `spec_page` is `artifact` or `local`, `record.sh` reads that hash and refuses to record an AC or a BC when the page is missing or older than the spec file. Run the script again after each change to the spec file, also after a change to a `Layer:` line.
+The script also reads the outdated records of the spec file, which `record.sh outdated` wrote: the existing tests that the task rewrites or removes, see `outdated.md`. The page shows them in the section on the tests without an entry in the sheet: one open line with their numbers, and a folded list with each file and its note. `record.sh` refuses in the same way while the page is older than those records, so run the script again after each call of `record.sh outdated`.
 Where `python3` is missing, `record.sh` does not look for the page. Set `ATDD_KIT_PYTHON` when Python 3 has another command name.
 
 ## Translate the sentences
@@ -194,6 +195,6 @@ The page tells the user to ask about a section by its number, such as "Why this 
 
 ## Build the page again
 
-Build the page again each time the spec file changes during the task, so that the page never shows an older AC.
+Build the page again each time the spec file or an outdated record changes during the task, so that the page never shows an older AC or an older list of the tests that change.
 Update the sheet first when the change touches what a section says.
 Translate, check the text, and show the page at the same address, as above.

@@ -6,6 +6,10 @@ The file holds a JSON list of texts. The next message is sent when the turn of
 the one before has ended, so the hooks that a skill registered stay in place, as
 in an interactive session. After turn <n>, the folder holds turn-<n>.jsonl, the
 transcript of that turn, and turn-<n>/, a copy of the project as the turn left it.
+When the environment holds TURNS_BETWEEN, its value runs with `sh -c` in the
+project after each turn but the last, after the copy is made and before the next
+message is sent. TURN holds the number of the turn that ended. A test uses it to
+change the project between two turns, as another person would.
 Exits with 1 when a turn did not end before the time limit.
 """
 import json
@@ -49,6 +53,9 @@ def main():
         shutil.copytree(project, os.path.join(results, f"turn-{turn}"), symlinks=True)
         if turn == len(messages):
             break
+        between = os.environ.get("TURNS_BETWEEN")
+        if between:
+            subprocess.run(["sh", "-c", between], cwd=project, env={**os.environ, "TURN": str(turn)}, check=False)
         turn += 1
         out = open(os.path.join(results, f"turn-{turn}.jsonl"), "w", encoding="utf-8")
         send(messages[turn - 1])

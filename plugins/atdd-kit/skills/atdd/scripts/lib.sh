@@ -81,6 +81,22 @@ approved_file_for() {
   printf '%s/%s.approved' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
 }
 
+# Print the file with the outdated records of a spec file. An outdated test is
+# a test file of the last commit that expects a behavior that the task changes.
+# The file holds one line for each record: the path of the test file, the word
+# rewrite or remove, and the note, with a tab between them. The number of a
+# record is the number of its line, so the records stand in the order in which
+# their files were first recorded.
+outdated_file_for() {
+  printf '%s/%s.outdated' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
+}
+
+# Print the file with the outdated records that the user approved: the path and
+# the word of each.
+outdated_approved_file_for() {
+  printf '%s/%s.outdated-approved' "$RUN_DIR" "$(norm_path "$1" | sed 's#/#__#g')"
+}
+
 # Print the path of the kept copy of a recorded test file with this hash.
 copy_of() {
   printf '%s/files/%s' "$RUN_DIR" "$1"
@@ -167,6 +183,56 @@ page_file_for() {
 # Print the hash of the spec file that page.py wrote into a page.
 page_hash() {
   sed -n 's/.*<meta name="atdd-kit:spec-hash" content="\([0-9a-f]*\)">.*/\1/p' "$1" | head -n 1
+}
+
+# Print the hash of the outdated records that page.py read when it wrote a
+# page. A page without that line was built from no outdated record.
+page_outdated_hash() {
+  local found
+  found="$(sed -n 's/.*<meta name="atdd-kit:outdated-hash" content="\([0-9a-f]*\)">.*/\1/p' "$1" | head -n 1)"
+  [ -n "$found" ] || found="$(hash_file /dev/null)"
+  printf '%s' "$found"
+}
+
+# Print the hash of the outdated records of a spec file as they stand.
+outdated_hash() {
+  local file
+  file="$(outdated_file_for "$1")"
+  [ -s "$file" ] || file=/dev/null
+  hash_file "$file"
+}
+
+# Print the number of each outdated record of a spec file that the user has not
+# approved, one in each line. A record is approved while it stands with the file
+# and the word that it had when record.sh approve ran. Its note can change.
+unapproved_outdated() {
+  local records known
+  records="$(outdated_file_for "$1")"
+  [ -s "$records" ] || return 0
+  known="$(outdated_approved_file_for "$1")"
+  [ -f "$known" ] || known=/dev/null
+  awk -F '\t' -v known="$known" '
+    BEGIN { while ((getline line < known) > 0) held[line] }
+    !(($1 "\t" $2) in held) { print NR }
+  ' "$records"
+}
+
+# Write down the outdated records of a spec file as approved.
+write_outdated_approved() {
+  local records file
+  records="$(outdated_file_for "$1")"
+  file="$(outdated_approved_file_for "$1")"
+  ensure_run_dir || return 1
+  if [ -s "$records" ]; then
+    cut -f 1,2 "$records" > "$file.new" && mv "$file.new" "$file"
+  else
+    rm -f "$file"
+  fi
+}
+
+# Succeed when the last commit holds a path as a file.
+file_of_last_commit() {
+  [ "$(git cat-file -t "HEAD:./$(norm_path "$1")" 2>/dev/null)" = "blob" ]
 }
 
 # Succeed when the last commit holds a file with the same content as the file

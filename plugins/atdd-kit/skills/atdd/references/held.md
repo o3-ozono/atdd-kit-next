@@ -6,6 +6,7 @@ Write the folder of this skill in the place of `${CLAUDE_SKILL_DIR}`, and run th
 A change can narrow an AC that stood before the task.
 When free shipping starts at 3000 yen in place of 5000 yen, "an order below the threshold pays for shipping" has a new text, and the code satisfies it before and after the change.
 The test of such an AC passes from the start, so it cannot be recorded as red, and `check.sh` fails an AC with a changed text and no record.
+Use the test as the last commit holds it. When its file has to change, record the file with `record.sh outdated` and get the approval of the user first, as `outdated.md` says: `check.sh` fails a test of an earlier task that lost a line without such a record.
 
 1. Break the code of that behavior on purpose, and record that the test fails against it.
 

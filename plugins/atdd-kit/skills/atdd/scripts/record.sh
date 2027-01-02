@@ -15,8 +15,14 @@
 #           commit, and in a copy of the default branch of origin when the
 #           repository knows it: the test failed before the task, and no
 #           commit that origin lacks brought the failure. It needs a reason
+# One kind runs no command:
+#   outdated  a test file of the last commit that expects a behavior that the
+#             task changes, with what the task does with it, rewrite or remove,
+#             and a note. The user approves these records with the ACs and the
+#             BCs, so this kind records before the approval
 # While the project waits for the approval of the ACs and the BCs, no test is
-# recorded for a spec file before `record.sh approve` wrote down their text.
+# recorded for a spec file before `record.sh approve` wrote down their text and
+# its outdated records.
 # check.sh reads the records. Run this script from the project root.
 set -u
 
@@ -27,6 +33,7 @@ usage() {
   cat >&2 <<'USAGE'
 Usage:
   record.sh approve <spec-file>
+  record.sh outdated <spec-file> <rewrite|remove> <test-file> '<note>'
   record.sh red    <spec-file> <ID> <test-file>... -- '<command>'
   record.sh held   <spec-file> <ID> <test-file>... -- '<command>'
   record.sh broken <spec-file> <ID> <test-file>... -- '<command>'
@@ -40,11 +47,17 @@ Usage:
   record.sh reset  <spec-file>
   record.sh reset  --guard <name>
 
-approve writes down the text of every AC and BC of the spec file, after the user
-has approved them. Unless the settings hold spec_approval: none, the other kinds
-record nothing for a spec file with an AC or a BC that is not approved.
-reset starts a new task: it removes the records of the earlier task and its
-approval. For a spec file it also writes down which ACs stood before the task.
+approve writes down the text of every AC and BC of the spec file, and its
+outdated records, after the user has approved them. Unless the settings hold
+spec_approval: none, the kinds that run a command record nothing for a spec file
+with an AC, a BC, or an outdated record that is not approved.
+outdated records an existing test that expects a behavior that the task changes.
+<test-file> is a file of the last commit, and <note> says in one line what the
+test expects and what becomes of it. The call runs nothing and changes no file of
+the project. A second call for the same file takes the place of the first.
+reset starts a new task: it removes the records of the earlier task, its
+outdated records among them, and its approval. For a spec file it also writes
+down which ACs stood before the task.
 
 <ID> is an AC or BC of the spec file, such as AC-1, or AC-12-1 with the number
 of an issue.
@@ -88,6 +101,15 @@ check_name() {
   esac
 }
 
+# one_line <text>: the text is one line and holds a character that is no space.
+one_line() {
+  case "$1" in
+    *"
+"*) return 1 ;;
+  esac
+  [ -n "${1//[[:space:]]/}" ]
+}
+
 if [ "$kind" = "reset" ]; then
   [ $# -ge 1 ] || usage
   if [ "$1" = "--guard" ]; then
@@ -99,15 +121,31 @@ if [ "$kind" = "reset" ]; then
     key="$1"
     write_base "$key" || die "cannot write to $RUN_DIR"
   fi
-  rm -f "$(record_file_for "$key")" "$(approved_file_for "$key")"
+  rm -f "$(record_file_for "$key")" "$(approved_file_for "$key")" "$(outdated_file_for "$key")" "$(outdated_approved_file_for "$key")"
   echo "Removed the records of $(norm_path "$key")."
   exit 0
 fi
 
+# Succeed when the project builds a page, the spec file has a page, and the
+# outdated records differ from the ones that page.py read for that page.
+page_behind_outdated() {
+  local python setting page
+  python="${ATDD_KIT_PYTHON:-python3}"
+  setting="$(page_setting)"
+  [ "$setting" = "local" ] || [ "$setting" = "artifact" ] || return 1
+  command -v "$python" >/dev/null 2>&1 || return 1
+  page="$(page_file_for "$spec")"
+  [ -f "$page" ] || return 1
+  [ "$(page_outdated_hash "$page")" != "$(outdated_hash "$spec")" ]
+}
+
 # The page of the spec file lets the user compare the ACs with the request
 # before the first test. While the settings ask for a page, stop when no page was
-# built from the spec file as it stands. $1 says what to do after the build, and
-# $2 what did not happen. Without Python 3 no page can be built, so go on.
+# built from the spec file and from its outdated records as they stand. $1 says
+# what to do after the build, and $2 what did not happen. With the word records
+# as $3, only the outdated records are compared: a guard needs no page, and an
+# older list of the tests that change still misleads the user.
+# Without Python 3 no page can be built, so go on.
 need_page() {
   local python setting page problem=""
   python="${ATDD_KIT_PYTHON:-python3}"
@@ -115,10 +153,14 @@ need_page() {
   [ "$setting" = "local" ] || [ "$setting" = "artifact" ] || return 0
   command -v "$python" >/dev/null 2>&1 || return 0
   page="$(page_file_for "$spec")"
-  if [ ! -f "$page" ]; then
+  if [ "${3:-}" = "records" ]; then
+    ! page_behind_outdated || problem="the page of $(norm_path "$spec") is older than the outdated records"
+  elif [ ! -f "$page" ]; then
     problem="there is no page of $(norm_path "$spec")"
   elif [ "$(page_hash "$page")" != "$(hash_file "$spec")" ]; then
     problem="the page of $(norm_path "$spec") is older than the spec file"
+  elif page_behind_outdated; then
+    problem="the page of $(norm_path "$spec") is older than the outdated records"
   fi
   [ -n "$problem" ] || return 0
   {
@@ -135,8 +177,8 @@ if [ "$kind" = "approve" ]; then
   [ -f "$spec" ] || die "no spec file at '$spec'"
   [ -n "$(spec_table "$spec")" ] || die "the spec file has no AC and no BC. There is nothing to approve."
   need_page "tell the user where it is, and ask for the approval again" "No approval was recorded."
-  ids="$(unapproved_ids "$spec" | paste -sd ' ' -)"
-  write_approved "$spec" || die "cannot write to $RUN_DIR"
+  ids="$({ unapproved_ids "$spec"; unapproved_outdated "$spec" | sed 's/^/outdated-/'; } | paste -sd ' ' -)"
+  write_approved "$spec" && write_outdated_approved "$spec" || die "cannot write to $RUN_DIR"
   if [ -n "$ids" ]; then
     echo "Recorded the approval of the user for: $ids"
   else
@@ -148,18 +190,87 @@ fi
 # The user decides whether the ACs and the BCs match the request, and a wrong AC
 # costs least before the first test exists. Stop while the spec file holds an AC
 # or a BC that the user has not approved.
+# The same holds for an outdated record: the user decides whether the task may
+# rewrite or remove a test that stood before it.
 stop_when_open() {
-  local ids
+  local ids names
   [ -n "$spec" ] && project_waits || return 0
   ids="$(unapproved_ids "$spec" | paste -sd ' ' -)"
-  [ -n "$ids" ] || return 0
+  names="$(unapproved_outdated "$spec" | sed 's/^/outdated-/' | paste -sd ' ' -)"
+  [ -n "$ids$names" ] || return 0
   {
-    echo "record.sh: the user has not approved these ACs and BCs of $(norm_path "$spec") as they stand: $ids. An AC or a BC that is not approved gets no test. Nothing was recorded."
+    if [ -n "$ids" ]; then
+      echo "record.sh: the user has not approved these ACs and BCs of $(norm_path "$spec") as they stand: $ids. An AC or a BC that is not approved gets no test. Nothing was recorded."
+    fi
+    if [ -n "$names" ]; then
+      echo "record.sh: the user has not approved these outdated records of $(norm_path "$spec"): $names. They are not approved, so their test files stay as in the last commit. Nothing was recorded."
+      if page_behind_outdated; then
+        echo "The page of $(norm_path "$spec") is older than the outdated records. Build it again before you ask: $(shell_quote "${ATDD_KIT_PYTHON:-python3}") $(shell_quote "$here/page.py") $(shell_quote "$spec")"
+      fi
+      echo "Name the file of each of those records in the question, and say whether the task rewrites or removes it."
+    fi
     echo "End the turn with the place of the page, or with the path of the spec file, and with one question: whether the ACs and the BCs are right. After the user has said so, run this command and record again:"
     echo "  bash $(shell_quote "$here/record.sh") approve $(shell_quote "$spec")"
   } >&2
   exit 1
 }
+
+# An outdated test stood before the task and expects a behavior that the task
+# changes. A test that is rewritten without notice can be fitted to the code, so
+# the user sees each such file with the ACs, before the task changes it. The
+# record runs nothing and changes no file of the project.
+if [ "$kind" = "outdated" ]; then
+  form="Give a spec file, the word rewrite or remove, a file of the last commit, and a note: record.sh outdated <spec-file> <rewrite|remove> <test-file> '<note>'. Nothing was recorded."
+  [ $# -eq 4 ] || die "the call is not in the form of record.sh outdated. $form"
+  spec="$1"
+  action="$2"
+  note="$4"
+  [ -f "$spec" ] || die "no spec file at '$spec'. $form"
+  case "$action" in
+    rewrite | remove) ;;
+    *) die "the word after the spec file must be rewrite or remove, and it is '$action'. $form" ;;
+  esac
+  case "$3" in
+    "" | *"$TAB"* | *"
+"*) die "the path of the file must be one line without a tab. $form" ;;
+  esac
+  one_line "$note" || die "the note must be one line that says what the test expects and what becomes of it. $form"
+  if ! git rev-parse -q --verify 'HEAD^{commit}' > /dev/null 2>&1; then
+    echo "record.sh: the project is not inside a Git repository with a commit, so no test stood before the task. Nothing was recorded." >&2
+    exit 2
+  fi
+  path="$(norm_path "$3")"
+  if ! file_of_last_commit "$path"; then
+    echo "record.sh: '$path' is not a file of the last commit. An outdated test stood before the task. A file that the task added needs no such record. Nothing was recorded." >&2
+    exit 2
+  fi
+  ensure_run_dir || die "cannot create $RUN_DIR"
+  of="$(outdated_file_for "$spec")"
+  [ -f "$of" ] || : > "$of" || die "cannot write to $RUN_DIR"
+  # A record for the same file takes the place of the earlier one, in its line.
+  FILE="$path" ACTION="$action" NOTE="$note" awk -F '\t' '
+    $1 == ENVIRON["FILE"] { found = 1; printf "%s\t%s\t%s\n", $1, ENVIRON["ACTION"], ENVIRON["NOTE"]; next }
+    { print }
+    END { if (!found) printf "%s\t%s\t%s\n", ENVIRON["FILE"], ENVIRON["ACTION"], ENVIRON["NOTE"] }
+  ' "$of" > "$of.new" && mv "$of.new" "$of" || die "cannot write to $RUN_DIR"
+  number="$(FILE="$path" awk -F '\t' '$1 == ENVIRON["FILE"] { print NR; exit }' "$of")"
+  echo "Recorded outdated-$number: the task is to $action $path."
+  if ! project_waits; then
+    echo "check.sh shows the row outdated-$number. Name the file in the report."
+  elif unapproved_outdated "$spec" | grep -qx -e "$number"; then
+    echo "The user has not approved this record. Leave the file as in the last commit until then."
+    # The place of the ACs, as the reply that asks for the approval gives it.
+    place="the path of the spec file, $(norm_path "$spec")"
+    setting="$(page_setting)"
+    if { [ "$setting" = "local" ] || [ "$setting" = "artifact" ]; } && command -v "${ATDD_KIT_PYTHON:-python3}" > /dev/null 2>&1; then
+      place="the place of the page, which you build again first"
+    fi
+    echo "Ask for the approval in a reply that gives $place, names $path, says that the task is to $action it, and ends with one question: whether the ACs and the BCs are right."
+  else
+    echo "The user approved that the task is to $action this file. Only the note changed: build the page again when the project builds one."
+  fi
+  exit 0
+fi
 
 # A test that fails before the task is none of the tests of the task. A way to
 # set a failing test aside becomes the usual way when it is easy, so the record
@@ -167,14 +278,6 @@ stop_when_open() {
 # a commit that the default branch of origin lacks can have brought.
 if [ "$kind" = "before" ]; then
   form="Give a key, a reason, the word --, and the command: record.sh before <spec-file> '<reason>' -- '<command>'. Nothing was recorded."
-  # one_line <text>: the text is one line and holds a character that is no space.
-  one_line() {
-    case "$1" in
-      *"
-"*) return 1 ;;
-    esac
-    [ -n "${1//[[:space:]]/}" ]
-  }
   { [ $# -eq 4 ] && [ "$3" = "--" ]; } || die "the call is not in the form of record.sh before. $form"
   one_line "$2" || die "the reason must be one line that says why the task cannot make the test pass. $form"
   one_line "$4" || die "the command must be one line. $form"
@@ -375,6 +478,8 @@ fi
 
 if [ "$in_spec" -eq 1 ]; then
   need_page "tell the user where it is, and record again" "Nothing was recorded."
+elif [ -n "$spec" ] && [ "$kind" != "guard" ]; then
+  need_page "tell the user where it is, and record again" "Nothing was recorded." records
 fi
 
 rf="$(record_file_for "$key")"
