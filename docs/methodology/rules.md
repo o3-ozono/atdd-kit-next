@@ -566,6 +566,29 @@ Source: Author's material for treating the passing acceptance test as the end of
 External for giving the agent a check to run: [Claude Code best practices][bestpractices] recommend giving Claude something that returns pass or fail, such as a test.
 The separate list of unverified ACs and BCs and the line about the search are original.
 
+### When a test failed before the task
+
+The command for all tests can fail for a test that the task did not touch, because that test already failed in the last commit.
+The task is then not complete, and the agent cannot complete it by its own work.
+
+Rules:
+
+- Do not count the task as complete while such a test fails. The passing run of the command for all tests is what shows that the ACs of earlier tasks still hold.
+- First try what removes the failure without a change to the code or the tests: take in the default branch of the remote when it holds a repair, and set up what the documents of the project ask for.
+- Do not repair the test in the task, and do not change it, skip it, or take it out of a command. A repair is a change of its own, and the user has not asked for it.
+- Record the test with `record.sh before` only when its command fails in the working tree, against the last commit, and against the default branch of the remote when the repository knows it. Give the reason why the task cannot make the test pass.
+- When such tests are all that is left, ask the user whether to stop and repair them first, or to go on. Recommend to stop. Ask in every task.
+- After the answer to go on, take the steps up to the pull request. Do not merge and do not release while such a test fails, also when the checks of the pull request pass.
+- In the report, list each such test with its command and its reason, and say what the user answered.
+
+Why: A way to go on while a test fails becomes the usual way when it is easy, and then a failing test is ignored like a test that does not exist.
+These limits keep that way to the failures that the task cannot avoid.
+The runs against the last commit and against the default branch of the remote show that neither the task nor a commit of its branch brought the failure.
+The reason and the question put the decision before the user each time.
+The merge stays with a person, because the checks of a project do not always run the test that fails.
+
+Source: Original to this project.
+
 ## What each task type requires
 
 "Yes" means always. "No" means never. Any other entry is the condition or the form.
