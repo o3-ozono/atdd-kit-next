@@ -62,6 +62,8 @@ This file gives the rules for writing and updating the Japanese files.
 | completion check, completion conditions | 完了の検査、完了の条件 |
 | the check, writing check, limit of the check | 検査、文章の検査、限界 |
 | an AC that stood before the task | タスクの前からある AC |
+| outdated test, outdated record | 古くなるテスト、古くなるテストの記録 |
+| rewrite a test, remove a test, note of an outdated record | 書き換える、削除する、メモ |
 | property, seed, generator, shrinking | プロパティ、シード、ジェネレーター、縮小 |
 | explicit example, example-based test, empty implementation | 明示的な例、例示ベースのテスト、空の実装 |
 | search, one-time check, run on a schedule | 探索、1 回だけの確認、定期実行 |

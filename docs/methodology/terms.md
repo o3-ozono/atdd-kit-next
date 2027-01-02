@@ -25,6 +25,7 @@ This file belongs to the [methodology](README.md).
 | Integration Test | A test that runs several parts of the application together, such as a request handler and its database, without starting the whole application. |
 | E2E Test | A test that starts the whole application and uses it as its user or caller does: through the GUI, an HTTP request, or a command. |
 | Red | The state in which a test fails before the implementation exists, for the reason the test was written to detect. |
+| Outdated test | A test file of the last commit that expects a behavior that the task changes. The task rewrites or removes it after the user has approved that. Commands and rows of the completion check say `outdated`. |
 | Guard | A regression test that is recorded before a change. It passes before the change and must still pass after it. |
 | Report | The message that ends the atdd skill. It gives the result for each AC. |
 | PRD | Product requirements document. It gives the problem that a request solves, the goal, the non-goals, and what must not happen. |
