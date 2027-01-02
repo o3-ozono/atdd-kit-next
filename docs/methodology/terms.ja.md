@@ -9,7 +9,7 @@
 | ATDD | 受け入れテスト駆動開発（acceptance test-driven development）の略。完了を判定するテストを実装より先に書き、そのテストが成功するまで実装する。 |
 | タスク | atdd スキルが依頼を受けてから報告するまでの、1 つの作業の単位。 |
 | ユーザー | タスクを依頼した人。 |
-| AC | 受け入れ基準（acceptance criterion）の略。完成したタスクが満たさなければならない条件の 1 つで、1 文で書く。 |
+| AC | 受け入れ基準（acceptance criteria）の略。1 件の AC は、完成したタスクが満たさなければならない条件の 1 つで、1 文で書く。 |
 | EARS | Easy Approach to Requirements Syntax の略。要求を書くための文型の集まり。 |
 | BC | Behavior Contract の略。操作の事前条件と事後条件、および操作の対象となるオブジェクトの不変条件。 |
 | PBT | プロパティベーステスト（property-based testing）の略。条件を満たす入力をテストが多数生成し、すべての入力でプロパティが成り立つことを検査する。 |

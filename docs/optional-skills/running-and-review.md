@@ -16,7 +16,7 @@ Rules:
 
 - The atdd skill, which implements a task and reports the test results, calls none of these skills on its own. After the report, the user runs `/verify` and `/code-review`.
 - To run a review before the commit, a project names a skill that Claude can call in the setting `flow_after`, see [Flow settings](flow.md#flow-settings).
-- Use `/verify` for what tests verify poorly: whether the result is what was asked for, and defects that appear only in the real environment. An acceptance criterion (AC) with an E2E (end-to-end) Test is already checked against the running app.
+- Use `/verify` for what tests verify poorly: whether the result is what was asked for, and defects that appear only in the real environment. An AC (one of the acceptance criteria) with an E2E (end-to-end) Test is already checked against the running app.
 - When running the app exposes a hole in the ACs, add the AC in a new task.
 - Record the launch steps once for each project with `/run-skill-generator`.
 - Put the review rules of a project in its root `REVIEW.md`. This project ships none.

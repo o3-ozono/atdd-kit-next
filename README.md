@@ -20,7 +20,7 @@ The atdd skill takes one task through four steps. The text and the figures use t
 
 | Term | Meaning |
 |---|---|
-| AC | Acceptance criterion. One condition that the finished task must satisfy. It says in one sentence what happens in one situation. |
+| AC | Short for acceptance criteria. One AC is one condition that the finished task must satisfy. It says in one sentence what happens in one situation. |
 | BC | Behavior contract. The preconditions, postconditions, and invariants of an operation, such as adding an item to a cart. The postconditions and the invariants hold in every situation that meets the preconditions. |
 | Acceptance test | The test that checks one AC. |
 | Red | The state in which a test fails because the implementation does not exist yet. |

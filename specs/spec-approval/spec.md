@@ -4,7 +4,7 @@ The atdd skill shows the user the ACs and the BCs of a task and goes on to the t
 
 ## Definitions
 
-- An AC is an acceptance criterion, and a BC is a behavior contract. The spec file of a task is the Markdown file in which the atdd skill writes them.
+- An AC is one of the acceptance criteria of a task, and a BC is a behavior contract. The spec file of a task is the Markdown file in which the atdd skill writes them.
 - The settings are the file `.atdd-kit/config.yml` in the root folder of the project. The project waits while the settings do not hold the line `spec_approval: none`. A project without this key, with another value, or without the file waits.
 - The terms of a spec file are the ID and the text of each of its ACs and BCs. The lines that start with `Layer:`, `Check:`, `Steps:`, `ACs in range:`, and `ACs out of range:` are not part of the terms.
 - The earlier terms of a spec file are the terms that `record.sh reset` wrote down at the start of the task. A spec file for which it wrote nothing down has no earlier terms.

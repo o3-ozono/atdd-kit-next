@@ -29,7 +29,7 @@ This file gives the rules for writing and updating the Japanese files.
 - Translate sentence by sentence. Add no explanation, example, or judgment that the English file does not have.
 - Use one Japanese term for one English term. The table below fixes the terms.
 - Write BC as BC, and its full name as "behavior contract". Do not translate "contract".
-- At the first use of an abbreviation, give its full name in English in parentheses, after the Japanese term when the table below has one: 受け入れ基準（acceptance criterion、AC）, PRD（product requirements document）.
+- At the first use of an abbreviation, give its full name in English in parentheses, after the Japanese term when the table below has one: 受け入れ基準（acceptance criteria、AC）, PRD（product requirements document）.
 
 ## Terms
 
@@ -42,7 +42,7 @@ This file gives the rules for writing and updating the Japanese files.
 | step 1 | 手順 1 |
 | behavior | 動作 |
 | spec file, page | 仕様ファイル、ページ |
-| acceptance criterion, acceptance test | 受け入れ基準、受け入れテスト |
+| acceptance criteria, acceptance test | 受け入れ基準、受け入れテスト |
 | precondition, postcondition, invariant | 事前条件、事後条件、不変条件 |
 | term of a BC | 項目 |
 | situation of an AC, range of a BC | 場面、範囲 |
