@@ -244,7 +244,7 @@ The check passes when the command of the settings passes, every guard passes wit
 Give `--no-all` to `check.sh` only when the project has no test command at all.
 
 - On `Result: complete`, the step `atdd` is done. Go on with the next step of the flow. After the last step, write the report.
-- On `Result: not complete`, fix what the output lists and run the check again. Fix the implementation, not the tests.
-- If the check cannot become complete, stop at the step `atdd` and say in the report what is missing. Do not report the task as complete. An AC that was implemented before its test was red is such a case.
+- On `Result: not complete`, fix what the output lists and run the check again. Fix the implementation, not the tests. When a test fails that the change of the task does not explain, read `${CLAUDE_SKILL_DIR}/references/before.md` and follow it: it says when `record.sh before` records such a test, and when you ask the user whether to stop or to go on.
+- If the check cannot become complete, stop at the step `atdd` and say in the report what is missing, unless the user chose to go on as `before.md` says. Do not report the task as complete. An AC that was implemented before its test was red is such a case.
 
 Completion is decided by the test result of each AC, not by running the app and not by a review.

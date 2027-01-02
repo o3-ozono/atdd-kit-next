@@ -17,6 +17,10 @@
 # The command for all tests must pass as well. Without --all and --no-all, the
 # settings give that command: test_command runs every test, and a command in
 # test_select_command runs the tests that the project selects in its place.
+# A test that record.sh before recorded failed before the task. Its row shows
+# whether it still fails, and never counts as something to fix: the command for
+# all tests decides. When that command fails and such a test still fails, two
+# lines say which rows those are, and whether that command is all that is left.
 # With --guard, the conditions of a behavior-preserving change are checked instead:
 # the guarding tests were recorded as passing, pass now, and have not changed.
 # Exit 0 when complete, 1 when not complete, 2 on a usage error or when the
@@ -136,6 +140,10 @@ trap 'rm -rf "$tmp"' EXIT
 : > "$tmp/failed"
 problems=0
 ncmd=0
+# The rows that fail only because the command for all tests did not pass, and
+# the names of the rows whose test fails now as it failed before the task.
+depends=0
+failed_before=""
 
 # Run a command once and remember the result. Sets RC to its exit code.
 run_cached() {
@@ -237,6 +245,27 @@ guard_rows() {
   done 3< "$tmp/guards"
 }
 
+# Print two lines for each before record in $tmp/befores: the row, and the
+# reason that record.sh before got. Such a row is nothing to fix.
+before_rows() {
+  local b cmd commit why
+  while read -r b <&3; do
+    commit="$(awk -F '\t' -v k="$b" '$1 == "P" && $2 == k { print substr($3, 1, 7); exit }' "$tmp/rec")"
+    cmd="$(awk -v k="$b" '
+      index($0, "P\t" k "\t") == 1 { rest = substr($0, length(k) + 4); print substr(rest, index(rest, "\t") + 1); exit }
+    ' "$tmp/rec")"
+    why="$(recorded_cmd Q "$b")"
+    run_cached "$cmd"
+    if [ "$RC" -ne 0 ]; then
+      row "before-$b" "failed-before" "failed against the commit $commit before the task, and fails now (exit $RC): $cmd"
+      failed_before="$failed_before before-$b"
+    else
+      row "before-$b" "passes-now" "failed against the commit $commit before the task, and passes now: $cmd"
+    fi
+    row "" "" "reason: $why"
+  done 3< "$tmp/befores"
+}
+
 # Read the records into lines that are easy to filter:
 #   I <ID> <red count> <change count> <held count> <time of the last red or held>
 #   C <ID> <command of the latest record>
@@ -246,15 +275,26 @@ guard_rows() {
 #   B <n> <time>               the run against broken code that the guard was
 #                              recorded after, when record.sh guard found one
 #   H <n> <hash> <path>        files of the latest record of that guard
+#   P <n> <commit> <command>   one before record
+#   Q <n> <reason>             the reason of that before record
 rf="$(record_file_for "$key")"
 if [ -f "$rf" ]; then
   awk -F '\t' '
-    $1 == "record" { kind = $2; id = $3; time = $4; cmd = ""; files = ""; ran = ""; open = 1; next }
+    $1 == "record" { kind = $2; id = $3; time = $4; cmd = ""; files = ""; ran = ""; why = ""; at = ""; open = 1; next }
     open && $1 == "cmd" { cmd = substr($0, 5); next }
+    open && $1 == "reason" { why = substr($0, 8); next }
+    open && $1 == "commit" { at = $2; next }
     open && $1 == "broken" { ran = $2; next }
     open && $1 == "file" { files = files $2 "\t" $3 "\n"; next }
     open && $1 == "end" {
       open = 0
+      if (kind == "before") {
+        b++
+        bcmd[b] = cmd
+        bwhy[b] = why
+        bat[b] = at
+        next
+      }
       if (kind == "guard") {
         g++
         gcmd[g] = cmd
@@ -292,6 +332,10 @@ if [ -f "$rf" ]; then
         n = split(gfiles[j], lines, "\n")
         for (i = 1; i < n; i++) printf "H\t%d\t%s\n", j, lines[i]
       }
+      for (j = 1; j <= b; j++) {
+        printf "P\t%d\t%s\t%s\n", j, bat[j], bcmd[j]
+        printf "Q\t%d\t%s\n", j, bwhy[j]
+      }
     }
   ' "$rf" > "$tmp/rec"
 else
@@ -309,6 +353,9 @@ if [ "$all_mode" = "run" ]; then
 fi
 
 awk -F '\t' '$1 == "G" { print $2 }' "$tmp/rec" > "$tmp/guards"
+awk -F '\t' '$1 == "P" { print $2 }' "$tmp/rec" > "$tmp/befores"
+# The first column is as wide as the longest name of a row, such as before-12.
+id_width="$(awk -v w="$id_width" '{ n = length("before-" $0); if (n > w) w = n } END { print w }' "$tmp/befores")"
 if [ -n "$guard" ]; then
   echo "Guarding tests of '$guard'"
   row "Guard" "State" "Detail"
@@ -317,6 +364,7 @@ if [ -n "$guard" ]; then
     problems=$((problems + 1))
   fi
   guard_rows
+  before_rows
 else
   spec_table "$spec" > "$tmp/spec"
   # The ID column is as wide as the longest ID, such as AC-123-10.
@@ -414,6 +462,7 @@ else
         AC-* | *-AC-*)
           if [ "$earlier" -eq 1 ]; then
             row "$id" "FAIL" "stood before this task, but no passing run of $all_name shows that it still holds."
+            depends=$((depends + 1))
           elif cut -f 1 "$base" | grep -qx -e "$id"; then
             row "$id" "FAIL" "the text changed in this task, and there is no red record. Record red before implementing, or 'record.sh held' when the test passes before the implementation."
           else
@@ -437,7 +486,12 @@ else
     done 3< "$tmp/unapproved"
   fi
   guard_rows
+  before_rows
 fi
+
+# What is left to fix apart from the command for all tests and the rows that
+# fail only because of it.
+others=$((problems - depends))
 
 if [ "$select_mode" -eq 1 ]; then
   if [ "$all_rc" -eq 0 ]; then
@@ -460,6 +514,15 @@ elif [ "$all_mode" = "run" ]; then
   fi
 else
   echo "All tests: not run (--no-all)"
+fi
+
+if [ "$all_mode" = "run" ] && [ "$all_rc" -ne 0 ] && [ -n "$failed_before" ]; then
+  echo "Failed before the task:$failed_before"
+  echo "  The recorded tests of these rows still fail. The command above runs more tests than these, and check.sh does not see which of its tests fail: read its output."
+  if [ "$others" -eq 0 ]; then
+    echo "Only the command fails: no other row is left to fix."
+    echo "  When every test that fails in the output of that command has a row above, follow references/before.md of the skill: ask the user whether to stop or to go on. The task is not complete."
+  fi
 fi
 
 while read -r n <&3; do

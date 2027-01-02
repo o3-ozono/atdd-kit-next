@@ -90,6 +90,7 @@ Unless the settings say `spec_approval: none`, a request that changes the behavi
 The step is done when the change is in the files and, for a request that changes the behavior of code, `check.sh` printed `Result: complete`.
 Then write the line of the next step to the user, before any other tool call, and go on with that step in the same turn. The hooks refuse the call that does the work of that step until the line is written, because a run that comes out of this long step tends to leave the line out.
 When `check.sh` cannot print `Result: complete`, stop at the step `atdd`.
+There is one exception. When the only tests that still fail are tests that failed before the task, `before.md` in the folder of this file says how to record them and how to ask the user. After the answer to go on, write the line of the next step and go on with the steps that stand before the first step `merge` or `release`.
 When an earlier run left the task under way, with a spec file or tests of the request that no commit holds, go on with that task and do not start over. Do not run `record.sh reset` then.
 
 ### commit
@@ -124,7 +125,8 @@ To stop at a step is to end the turn with the report, without the work of the st
 |---|---|---|
 | The session offers no skill of a name in the flow | That step `skill <name>` | Do the work of no step and change no file. |
 | The rules of the project leave a step of the flow to a person, or tell an agent not to take it | That step | Do the work of the steps before it. Name the rule in the report, and say that `/atdd-kit:atdd change the flow` changes the flow. |
-| `check.sh` cannot print `Result: complete`, or the request needs a spike first | `atdd` | Commit nothing. |
+| `check.sh` cannot print `Result: complete`, or the request needs a spike first | `atdd` | Commit nothing. The one exception is the answer of the user to go on while tests that failed before the task still fail, see `before.md`. |
+| The user chose to go on while a test that failed before the task still fails, and the next step is `merge` or `release` | That step | Do the work of the steps before it. Do not merge and do not release, also when the checks of the pull request pass. |
 | Claude Code refuses the command that merges | `merge` | Do the work of the steps before it. |
 | The rules of the project do not describe how to release | `release` | Do the work of the steps before it. |
 | A command of a step fails for a cause outside the project, such as a remote that refuses a push | That step | Do not do the work of the step in another way. Say what failed. |
