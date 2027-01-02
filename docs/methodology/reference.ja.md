@@ -5,7 +5,7 @@
 このファイルは[方法論](README.ja.md)の一部である。
 受け入れテスト駆動開発（acceptance test-driven development、ATDD）を行う atdd スキルの仕様ファイル、完了の検査、プロジェクトの設定を説明する。
 
-仕様ファイルは受け入れ基準（acceptance criterion、AC）と BC（behavior contract）を保存する。
+仕様ファイルは受け入れ基準（acceptance criteria、AC）と BC（behavior contract）を保存する。
 AC は完成したタスクが満たさなければならない条件の 1 つで、EARS（Easy Approach to Requirements Syntax）の文型で書く。
 BC は操作の事前条件と事後条件、および操作の対象となるオブジェクトの不変条件を示す。プロパティベーステスト（property-based testing、PBT）が、生成した多数の入力で BC を検査する。
 red は実装がまだ無いときにテストが失敗している状態である。

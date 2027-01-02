@@ -9,7 +9,7 @@ This file belongs to the [methodology](README.md).
 | ATDD | Acceptance test-driven development. The tests that decide completion are written before the implementation, and the implementation goes on until they pass. |
 | Task | One unit of work that the atdd skill takes from a request to a report. |
 | User | The person who asked for the task. |
-| AC | Acceptance criterion. One condition that the finished task must satisfy, written as one sentence. |
+| AC | Short for acceptance criteria. One AC is one condition that the finished task must satisfy, written as one sentence. |
 | EARS | Easy Approach to Requirements Syntax. A set of sentence patterns for requirements. |
 | BC | Behavior Contract. The preconditions and postconditions of an operation, and the invariants of the object that the operation works on. |
 | PBT | Property-based testing. A test generates many inputs that satisfy a condition and checks that a property holds for every input. |

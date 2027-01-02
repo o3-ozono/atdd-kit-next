@@ -36,7 +36,7 @@ ATDD は人間のチームには負担が大きかった。
 atdd スキルは 1 つのタスクを 4 つの手順で進める。
 
 1. タスクを分類する。
-2. 受け入れ基準（acceptance criterion、AC）と BC（behavior contract）を書く。
+2. 受け入れ基準（acceptance criteria、AC）と BC（behavior contract）を書く。
 3. テストを先に書いてから実装する。
 4. 完了の条件を検査して報告する。
 
