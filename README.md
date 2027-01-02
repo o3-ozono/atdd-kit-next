@@ -47,6 +47,8 @@ An acceptance test checks an AC with one example. As a rule, property-based test
 
 The skill saves the ACs and the BCs in a spec file and builds a page that sums up why the task is done, how it is built, what must hold, and how it is tested. The user checks the whole flow before the implementation, and opens the details and asks only where something looks wrong. The skill writes no test and no code before the user has approved the ACs and the BCs.
 
+In a behavior change, the skill looks for the existing tests that expect the old behavior when it writes the ACs, and records the files that it will rewrite or remove with `record.sh outdated`. The page lists them, and in a project that builds no page the skill names the files in the reply that asks for the approval. The skill changes no recorded file before the user has approved. A test that turns up after the approval is left as it is and recorded, and the skill asks for the approval again.
+
 ### 3. Write the tests first, then implement
 
 The skill writes the acceptance test of each AC first, and records that the test fails (red) before implementing. It implements in parts, such as a function or a module. For each part, it writes a Unit Test, which calls one function or module directly, sees it fail, and implements. It repeats this loop until the acceptance test passes.

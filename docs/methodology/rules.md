@@ -363,6 +363,27 @@ The hooks use what Claude Code gives a plugin: a hook that runs before a tool ca
 [Atlassian][atlassian] lists a required sign-off from all teams before work starts among the anti-patterns of requirements documents. This rule asks one person for one approval.
 The author's [Talk][talk] (slide 18) puts human involvement in the upstream stages and leaves the downstream stages to the agent.
 
+### Show the existing tests that the task outdates
+
+An outdated test is a test file of the last commit that expects a behavior that the task changes.
+
+- In a behavior change, look for the outdated tests when the ACs are written, before the user is asked for the approval.
+- Record each of them with `record.sh outdated`: the file, whether the task rewrites or removes it, and a note that says what the test expects and what becomes of it.
+- Show the records where the user reads the ACs: on the page, or in the reply that asks for the approval when the project builds no page. The approval of the ACs and the BCs covers them.
+- Leave each recorded file as in the last commit until the user has approved.
+- When an outdated test turns up after the approval, in any task type, leave its file as it is, record it, and ask for the approval again. Do the work of no later step before the answer.
+- Hold this with scripts, not with a sentence of the skill alone. While a record is not approved, `record.sh` records no test and `check.sh` does not say that the task is complete.
+- Let `check.sh` fail a test of an earlier task from which the task took a line without a record. It knows such a test by the ID of an AC or a BC of the spec file that the file held in the last commit.
+
+Why: A test that is rewritten during the implementation can be fitted to the code, as an AC can.
+The rule against rewriting after red covers the tests of the task. A test that stood before the task could change without notice, and the user read about it only in the report.
+The user approves the ACs before the first test. Which existing tests change is part of what the user judges then: a test that the user expected to stay shows that the request was understood in another way.
+A search can miss a test, so the rule also covers a test that turns up later. The command for all tests fails for such a test.
+The script cannot tell a test from another file by its path, so it uses the ID that the skill writes into each test. A test without such an ID is left to the search of the agent.
+
+Source: Original.
+External for not editing tests: an agent prompt quoted in [Anthropic 2025][harness] calls removing or editing tests unacceptable. A record that the user approves before an existing test changes is original.
+
 ### Use the question tool of the session for questions
 
 - When the session offers a tool for asking the user a question, ask with that tool, and write no question in the text of the reply.
@@ -604,6 +625,7 @@ Source: Original to this project.
 | Assign test layers | Lowest layer, E2E Test through the GUI for main flows only | Lowest layer, E2E Test through the GUI for main flows only | Lowest layer that reproduces the bug | Confirm that guarding tests exist, add them first if not |
 | Ask once when a way to verify is missing | If missing | If missing | If missing | If missing |
 | Tell the user where the ACs are, and wait for the approval | Yes | Yes | Yes | No |
+| Record the existing tests that the task outdates, and show them before the approval | Only a test that turns up later | Yes | Only a test that turns up later | No |
 | Write the acceptance test first and confirm red | Yes | Yes | Red with the reported symptom | Guarding tests pass before the change |
 | Write properties for the BC first | Yes | Only the terms that change | Only when a BC was written | No |
 | Search once with random inputs | Yes | Only the terms that change, and when the code of the operation of a BC changes | Only when a BC was written or the code of the operation of a BC changes | Only when the code of the operation of a BC changes |
