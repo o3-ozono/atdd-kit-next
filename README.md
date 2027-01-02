@@ -11,4 +11,4 @@ This branch holds working files only. Do not merge it.
 - `ja_compare.py` compares the files that `tool.py build` makes with the files in the repository, without the link targets. Make the record of all six documents first, because a document can take a heading from another one.
 - `methodology/<name>/*.tr` hold the Japanese sentences of `docs/methodology/<name>.md`.
 
-State: issue 39 is merged. The `.tr` files follow the English files as changed for issues 42, 63, 64, 67, 72, 74, 81, 83, 97, 99, 103, 105, 111, 114, 117, and 118. Issue 44 removed the page of sources, so the work folder `methodology/sources` is gone. `cold-reader-findings.md` lists the findings that were left because the English files are written in the same way.
+State: issue 39 is merged. The `.tr` files follow the English files as changed for issues 42, 63, 64, 67, 72, 74, 81, 83, 97, 99, 103, 105, 111, 114, 117, 118, and 119. Issue 44 removed the page of sources, so the work folder `methodology/sources` is gone. `cold-reader-findings.md` lists the findings that were left because the English files are written in the same way.
