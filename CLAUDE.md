@@ -22,6 +22,7 @@
 - Keep the documents in `docs/methodology/` in English (`.md`) and Japanese (`.ja.md`). Edit the English file first, then update the Japanese file to match. Follow `docs/japanese-versions.md`.
 - Keep files that people read first (`README.md`, `DEVELOPMENT.md`) in English (`.md`) and Japanese (`.ja.md`). Edit the Japanese file first, then update the English file to match.
 - In a document, give the full name and the meaning of an abbreviation where the document first uses it, and explain the terms of a figure before the figure. `tests/doc-abbreviations.sh` checks this for the abbreviations of this project, such as AC (acceptance criteria) and PRD (product requirements document). Leave out abbreviations that developers use every day, such as API and CI.
+- Write each term, and the full name of each abbreviation, as the list of terms in `docs/methodology/terms.md` gives it. When a document introduces a new term of this project, add the term to that list in the same pull request.
 - Write commit messages, code comments, and script output in English.
 - Write issues and pull requests in Japanese, in the plain style (da/dearu, not desu/masu).
 - Start an issue or a pull request from its template in `.github/`. Format the title as `<type>: <description>`, with the types of commit messages.
