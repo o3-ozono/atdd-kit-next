@@ -59,6 +59,8 @@ The script `check.sh` decides completion from the records of step 3 and the curr
 
 The skill reads the command that the completion check runs from the project, for example from its CI definition, and saves it as `test_command` in `.atdd-kit/config.yml`. A project whose run of every test takes more than 3 minutes can save a command that runs the tests that it selects for a change as `test_select_command`. The completion check then runs that command, and the skill says in the report that it did not run every test.
 
+While a test fails that already failed before the task, the completion check does not become complete. The skill does not repair or change that test. It first tries whether the failure goes away when it takes in the default branch of the remote and sets up what the documents of the project ask for. A test that still fails is recorded with `record.sh before`, together with the reason why the task cannot make it pass. The script records the test only when it also fails against the last commit and against the default branch of the remote. When such tests are all that is left, the skill asks you whether to stop and repair them first, or to go on.
+
 ## Install
 
 `atdd-kit` needs Claude Code. The page of the ACs and the BCs also needs Python 3. Add this repository as a marketplace and install the plugin:
@@ -113,6 +115,7 @@ The skill reads the format of a commit message and the way to merge from the rul
 - Claude Code refused the command that merges.
 - The rules of the project do not describe how to release.
 - The completion check still says that the task is not complete, and the skill cannot repair it.
+- A test that failed before the task still fails. Also when you chose to go on, the skill stops before the steps that merge and release.
 - A command of a step failed, and the skill cannot repair it.
 
 A request that holds two or more changes that do not depend on each other does not fit in one task, so the skill splits it into tasks and takes them one at a time, in order. It writes the tasks as a list to `docs/issues/<number of the issue>/tasks.md`, with a short name in place of the number for a request without an issue, and checks the item of a task each time it finishes that task. Each task gets its own ACs and tests, its own commit, and its own pull request. The setting `flow_until` decides how far one run goes.
