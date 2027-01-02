@@ -66,12 +66,12 @@ Then read the lines that you need for the ACs yourself. A summary can be wrong, 
 
 It applies to a new feature, a behavior change, and a bug fix. You do a behavior-preserving change yourself.
 
-1. Write the acceptance test of every AC and the tests of every BC, and record red for each, as `SKILL.md` says. For a bug fix, write and record the guards too.
+1. Write the acceptance test of every AC and the tests of every BC, and record red for each, as `SKILL.md` says. For a bug fix, write and record the guards too. Rewrite or remove the outdated tests that the user approved yourself, before you start the subagent.
 2. Start the subagent right after the last record. Change no file between that record and the result of the subagent.
 3. Read `test-commands.md` and save the test command of the project when it is missing. Give the subagent the request, the path of the spec file, the IDs, the test file and the command of each ID, and the command of the line `completion check:` that `tests.sh show` prints: with it the subagent sees that the other tests of the project still pass. While the settings hold a selection command, that line holds it, and you do not give the subagent the command of `test_command`. Write these rules into the prompt:
    - The ACs and the BCs decide what gets built, and the subagent decides how. Name no formula and no code in the prompt: the subagent otherwise asks about your idea in place of the request.
    - Make the tests of the IDs pass, and keep the command for the other tests passing. For each part, write a Unit Test first, see it fail, and then implement it.
-   - Do not change a line of the acceptance tests, the spec file, or `.atdd-kit/`. When a test seems wrong, stop and say why.
+   - Do not change a line of the acceptance tests, the spec file, or `.atdd-kit/`, and change no test that stood before the task. When a test seems wrong, or an existing test fails because it expects the old behavior, stop and say why.
    - Do not run `record.sh` or `check.sh`, and do not commit.
    - End with the files that you changed, the result of the tests, and what is not done.
 4. When it returns, run the tests of the IDs yourself. When one fails, go on with the implementation yourself with the double loop of `SKILL.md`, and start no other subagent for it. The recorded tests stay as they are.

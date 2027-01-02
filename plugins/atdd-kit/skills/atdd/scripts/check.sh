@@ -21,6 +21,12 @@
 # whether it still fails, and never counts as something to fix: the command for
 # all tests decides. When that command fails and such a test still fails, two
 # lines say which rows those are, and whether that command is all that is left.
+# An outdated record names a test file of the last commit that the task rewrites
+# or removes. Its row shows whether the task has done so, and fails only while
+# the user has not approved the record. A row also fails for a test of an
+# earlier task from which the task took a line without such a record: a file of
+# the last commit that holds the ID of an AC or a BC that stood in the spec file
+# before the task.
 # With --guard, the conditions of a behavior-preserving change are checked instead:
 # the guarding tests were recorded as passing, pass now, and have not changed.
 # Exit 0 when complete, 1 when not complete, 2 on a usage error or when the
@@ -266,6 +272,73 @@ before_rows() {
   done 3< "$tmp/befores"
 }
 
+# Print two lines for each outdated record in $tmp/outdated: the row, and the
+# note that record.sh outdated got. The row fails while its number stands in
+# $tmp/open, the records that the user has not approved. In every other state
+# it is nothing to fix: a test that was named and needed no change passes as it
+# is, and the report says so.
+outdated_rows() {
+  local n=0 path action note
+  while IFS="$TAB" read -r path action note <&3; do
+    n=$((n + 1))
+    if grep -qx -e "$n" "$tmp/open"; then
+      row "outdated-$n" "FAIL" "$path: not approved. The user has not approved that the task is to $action this file. Leave it as in the last commit, ask for the approval, then run 'record.sh approve'."
+      problems=$((problems + 1))
+    elif [ "$action" = "rewrite" ]; then
+      if in_last_commit "$path"; then
+        row "outdated-$n" "not-rewritten" "$path: recorded to rewrite, and it is as in the last commit. Say so in the report."
+      else
+        row "outdated-$n" "rewritten" "$path: recorded to rewrite, and it differs from the last commit"
+      fi
+    elif [ -e "$path" ] || [ -L "$path" ]; then
+      row "outdated-$n" "not-removed" "$path: recorded to remove, and the working tree still holds it. Say so in the report."
+    else
+      row "outdated-$n" "removed" "$path: recorded to remove, and the working tree no longer holds it"
+    fi
+    row "" "" "note: $note"
+  done 3< "$tmp/outdated"
+}
+
+# Print a failing row for each test of an earlier task from which the task took
+# a line, and that no outdated record names. The skill writes the ID of an AC
+# into its test, so a file of the last commit that holds an earlier ID of the
+# spec file is such a test. Markdown files and the files under the spec folder
+# and under .atdd-kit name IDs without being tests. Added lines do not count,
+# because the tests of the task can go into an existing file.
+unrecorded_rows() {
+  local folder added removed path id
+  git rev-parse -q --verify 'HEAD^{commit}' > /dev/null 2>&1 || return 0
+  if [ -f "$(base_file_for "$spec")" ]; then
+    cut -f 1 "$(base_file_for "$spec")" | sort -u > "$tmp/earlier"
+  elif git show "HEAD:./$(norm_path "$spec")" > "$tmp/committed" 2> /dev/null; then
+    spec_texts "$tmp/committed" | cut -f 1 | sort -u > "$tmp/earlier"
+  else
+    return 0
+  fi
+  [ -s "$tmp/earlier" ] || return 0
+  folder="$(norm_path "$(setting_of spec_dir)")"
+  folder="${folder%/}"
+  [ -n "$folder" ] || folder=specs
+  git -c core.quotepath=false diff --numstat --no-renames --relative HEAD -- . 2> /dev/null > "$tmp/numstat"
+  while IFS="$TAB" read -r added removed path <&3; do
+    case "$removed" in
+      '' | - | 0) continue ;;
+    esac
+    case "$path" in
+      *.md | "$folder"/* | .atdd-kit/*) continue ;;
+    esac
+    ! cut -f 1 "$tmp/outdated" | grep -Fqx -e "$path" || continue
+    git show "HEAD:./$path" > "$tmp/before" 2> /dev/null || continue
+    while read -r id <&4; do
+      if holds_id "$id" "$tmp/before"; then
+        row "-" "FAIL" "$path: the task removed or changed a line of this file of the last commit, which holds $id of an earlier task, and no outdated record names it. Take the file back from the last commit, run 'record.sh outdated' for it, and ask the user for the approval before you change it."
+        problems=$((problems + 1))
+        break
+      fi
+    done 4< "$tmp/earlier"
+  done 3< "$tmp/numstat"
+}
+
 # Read the records into lines that are easy to filter:
 #   I <ID> <red count> <change count> <held count> <time of the last red or held>
 #   C <ID> <command of the latest record>
@@ -356,6 +429,15 @@ awk -F '\t' '$1 == "G" { print $2 }' "$tmp/rec" > "$tmp/guards"
 awk -F '\t' '$1 == "P" { print $2 }' "$tmp/rec" > "$tmp/befores"
 # The first column is as wide as the longest name of a row, such as before-12.
 id_width="$(awk -v w="$id_width" '{ n = length("before-" $0); if (n > w) w = n } END { print w }' "$tmp/befores")"
+# The outdated records of the spec file, and the numbers of the ones that the
+# user has not approved. A project that does not wait counts each as approved.
+: > "$tmp/outdated"
+: > "$tmp/open"
+if [ -n "$spec" ]; then
+  [ ! -s "$(outdated_file_for "$spec")" ] || cp "$(outdated_file_for "$spec")" "$tmp/outdated"
+  ! project_waits || unapproved_outdated "$spec" > "$tmp/open"
+  id_width="$(awk -v w="$id_width" 'END { n = length("outdated-" NR); if (NR > 0 && n > w) w = n; print w }' "$tmp/outdated")"
+fi
 if [ -n "$guard" ]; then
   echo "Guarding tests of '$guard'"
   row "Guard" "State" "Detail"
@@ -485,6 +567,8 @@ else
       problems=$((problems + 1))
     done 3< "$tmp/unapproved"
   fi
+  outdated_rows
+  unrecorded_rows
   guard_rows
   before_rows
 fi

@@ -8,6 +8,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 
 new_reworded change
 held 1 tests/one.test.sh
+# The test file stood before the task, so the task records it as outdated before
+# it changes a line of it: see AC-119-14 of specs/outdated-tests/spec.md.
+bash "$record" outdated "$spec" rewrite tests/one.test.sh 'expects 1, and will expect 1 with tax' > /dev/null 2>&1
 printf '# AC-1 shows 1 with tax\n[ -f impl-1 ] || exit 1\n' > tests/one.test.sh
 change_out="$(bash "$record" change "$spec" AC-1 tests/one.test.sh -- 'sh tests/one.test.sh' 2>&1)"
 assert_eq "change: exit code of record.sh change" 0 "$?"

@@ -26,6 +26,12 @@ the same text at the start of the task. It also counts the added, the changed,
 the removed, and the unchanged ones. The IDs of the ACs and the BCs stand in
 that part only. Without a sheet, the page holds that part alone.
 
+The page also shows the outdated records of the spec file, which record.sh
+outdated wrote: the existing tests that the task rewrites or removes. One open
+line gives their numbers, or says that no existing test changes, and a folded
+part lists each file with what happens to it and its note. They stand in the
+section test, and right below the heading of a page without a sheet.
+
 --lang is the language of the page, such as ja. The default is spec_language of
 .atdd-kit/config.yml. Write the sheet in the language of the page. A sentence
 of the spec file is translated when the translations hold its exact text, so a
@@ -83,6 +89,8 @@ KEYS = {
     "step": {"text", "change", "note"},
 }
 CHANGES = ("added", "changed")
+# What a task does with an existing test that expects a behavior that it changes.
+ACTIONS = ("rewrite", "remove")
 
 
 def is_ac(found):
@@ -167,6 +175,21 @@ def shell(function, path):
     command = '. "$1/lib.sh"; "$2" "$3"'
     done = subprocess.run(["bash", "-c", command, "page", HERE, function, path], stdout=subprocess.PIPE, check=True)
     return done.stdout.decode("utf-8")
+
+
+def outdated_records(path):
+    """Return the outdated records of the spec file, and the hash that record.sh compares with them."""
+    file = shell("outdated_file_for", path)
+    data = b""
+    if os.path.isfile(file):
+        with open(file, "rb") as f:
+            data = f.read()
+    records = []
+    for line in data.decode("utf-8", errors="replace").splitlines():
+        parts = line.split("\t", 2)
+        if len(parts) == 3 and parts[1] in ACTIONS:
+            records.append({"file": parts[0], "action": parts[1], "note": parts[2]})
+    return records, hashlib.sha256(data).hexdigest()
 
 
 def before_task(path):
@@ -383,9 +406,11 @@ def printed(text):
 
 
 class Builder:
-    def __init__(self, spec, spec_path, words, lang, sheet, task, counts, removed):
+    def __init__(self, spec, spec_path, words, lang, sheet, task, counts, removed, outdated):
         self.spec, self.path, self.words, self.lang = spec, spec_path, words, lang
         self.sheet, self.task, self.counts, self.removed = sheet, task, counts, removed
+        # record.sh compares the second value with the outdated records to tell an older page.
+        self.outdated, self.outdated_hash = outdated
         # record.sh compares this hash with the spec file to tell an older page.
         with open(spec_path, "rb") as f:
             self.spec_hash = hashlib.sha256(f.read()).hexdigest()
@@ -480,11 +505,31 @@ class Builder:
         if section["all"]:
             body += f'<ul class="all" id="{name}-all">{"".join(f"<li>{rich(c)}</li>" for c in section["all"])}</ul>'
         if name == "test":
-            body += self.untested(section["untested"])
+            body += self.existing() + self.untested(section["untested"])
         body += "".join(self.part(p, f"{name}-part-{n}") for n, p in enumerate(section["details"], 1))
         if name == "what":
             body += self.full()
         return f'<section class="step" id="{name}"><div class="n" id="{name}-number">{number}</div><div class="body">{head}{body}</div></section>'
+
+    def existing(self):
+        """The existing tests that the task rewrites or removes: one open line with their numbers, and a folded list."""
+        if not self.outdated:
+            return f'<p class="not" id="outdated-line">{self.label("outdated_none")}</p>'
+        rewrite = sum(r["action"] == "rewrite" for r in self.outdated)
+        line = self.label("outdated", rewrite=rewrite, remove=len(self.outdated) - rewrite)
+        head = "".join(f"<th>{self.label(key)}</th>" for key in ("outdated_file", "outdated_action", "outdated_note"))
+        rows = "".join(
+            f'<tr id="outdated-row-{n}"><th><code>{html.escape(r["file"])}</code></th>'
+            f'<td>{self.label(r["action"])}</td><td>{rich(r["note"])}</td></tr>'
+            for n, r in enumerate(self.outdated, 1)
+        )
+        cols = "".join(f'<col style="width:{share}%">' for share in (36, 18, 46))
+        table = f"<table><colgroup>{cols}</colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
+        return (
+            f'<p class="not" id="outdated-line">{line}</p>'
+            f'<details class="part" id="outdated-list"><summary>{self.label("outdated_list", n=len(self.outdated))}</summary>'
+            f'<div class="in">{table}</div></details>'
+        )
 
     def untested(self, entries):
         """What no test checks. An empty list is a statement too, so the page always shows the label."""
@@ -534,7 +579,7 @@ class Builder:
     def flow(self):
         """The four sections with their numbers, and how to ask about one. Without a sheet, the full text alone."""
         if not self.sheet.sections:
-            return self.full()
+            return self.existing() + self.full()
         sections = "".join(self.section(name, n) for n, name in enumerate(SECTIONS, 1))
         ask = f'<footer id="ask"><p>{self.label("ask")}</p><p class="example">{self.label("ask_example")}</p></footer>'
         return f'<div id="sections">{sections}</div>{ask}'
@@ -570,6 +615,7 @@ class Builder:
 <meta name="claude:search" content="{html.escape(about)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="atdd-kit:spec-hash" content="{self.spec_hash}">
+<meta name="atdd-kit:outdated-hash" content="{self.outdated_hash}">
 <style>
 {read(os.path.join(HERE, "page.css"))}</style></head><body>
 <main>{self.top(feature)}{self.flow()}</main>
@@ -662,7 +708,7 @@ def main():
     counts = (("added", added), ("changed", len(task) - added), ("removed", len(removed)), ("unchanged", len(items) - len(task)))
 
     sheet = Sheet(f"{stem}.sheet.json")
-    builder = Builder(spec, path, words, lang, sheet, task, counts, removed)
+    builder = Builder(spec, path, words, lang, sheet, task, counts, removed, outdated_records(args.spec))
     page = builder.page()
 
     os.makedirs(PAGE_DIR, exist_ok=True)
