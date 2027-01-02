@@ -11,6 +11,10 @@
 #           change. Before a bug fix, a test file that is new or changed since
 #           the last commit also needs a run that broken recorded
 #   change  any result, after the user approved a change to a recorded test
+#   before  the command must fail in the working tree, in a copy of the last
+#           commit, and in a copy of the default branch of origin when the
+#           repository knows it: the test failed before the task, and no
+#           commit that origin lacks brought the failure. It needs a reason
 # While the project waits for the approval of the ACs and the BCs, no test is
 # recorded for a spec file before `record.sh approve` wrote down their text.
 # check.sh reads the records. Run this script from the project root.
@@ -31,6 +35,8 @@ Usage:
   record.sh change <spec-file> guard-<n> <test-file>... -- '<command>'
   record.sh guard  <spec-file> <test-file>... -- '<command>'
   record.sh guard  <name> <test-file>... -- '<command>'
+  record.sh before <spec-file> '<reason>' -- '<command>'
+  record.sh before <name> '<reason>' -- '<command>'
   record.sh reset  <spec-file>
   record.sh reset  --guard <name>
 
@@ -58,6 +64,11 @@ A test file that is new or changed since the last commit holds a test that was
 added in the task. guard records it only after a run that broken recorded for
 the guards with the same test files and the same command.
 <name> is a short name for a behavior-preserving change: letters, digits, ., _ and -.
+before records a test that fails before the task, and that the task cannot make
+pass. <command> runs that test alone, and <reason> says in one line why the task
+cannot make it pass. The command must fail in the working tree, in a copy of the
+last commit, and, when the repository holds refs/remotes/origin/HEAD with another
+commit, in a copy of that commit too. Such a record never makes a task complete.
 USAGE
   exit 2
 }
@@ -134,6 +145,156 @@ if [ "$kind" = "approve" ]; then
   exit 0
 fi
 
+# The user decides whether the ACs and the BCs match the request, and a wrong AC
+# costs least before the first test exists. Stop while the spec file holds an AC
+# or a BC that the user has not approved.
+stop_when_open() {
+  local ids
+  [ -n "$spec" ] && project_waits || return 0
+  ids="$(unapproved_ids "$spec" | paste -sd ' ' -)"
+  [ -n "$ids" ] || return 0
+  {
+    echo "record.sh: the user has not approved these ACs and BCs of $(norm_path "$spec") as they stand: $ids. An AC or a BC that is not approved gets no test. Nothing was recorded."
+    echo "End the turn with the place of the page, or with the path of the spec file, and with one question: whether the ACs and the BCs are right. After the user has said so, run this command and record again:"
+    echo "  bash $(shell_quote "$here/record.sh") approve $(shell_quote "$spec")"
+  } >&2
+  exit 1
+}
+
+# A test that fails before the task is none of the tests of the task. A way to
+# set a failing test aside becomes the usual way when it is easy, so the record
+# asks for a reason, and for a failure that neither the change of the task nor
+# a commit that the default branch of origin lacks can have brought.
+if [ "$kind" = "before" ]; then
+  form="Give a key, a reason, the word --, and the command: record.sh before <spec-file> '<reason>' -- '<command>'. Nothing was recorded."
+  # one_line <text>: the text is one line and holds a character that is no space.
+  one_line() {
+    case "$1" in
+      *"
+"*) return 1 ;;
+    esac
+    [ -n "${1//[[:space:]]/}" ]
+  }
+  { [ $# -eq 4 ] && [ "$3" = "--" ]; } || die "the call is not in the form of record.sh before. $form"
+  one_line "$2" || die "the reason must be one line that says why the task cannot make the test pass. $form"
+  one_line "$4" || die "the command must be one line. $form"
+  spec=""
+  case "$1" in
+    */*)
+      spec="$1"
+      [ -f "$spec" ] || die "no spec file at '$spec'"
+      key="$spec"
+      ;;
+    *)
+      check_name "$1"
+      key="guard/$1"
+      ;;
+  esac
+  reason="$2"
+  cmd="$4"
+  stop_when_open
+
+  last="$(git rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null)" || last=""
+  if [ -z "$last" ]; then
+    echo "record.sh: the project is not inside a Git repository with a commit, so there is no code before the task to run the command against. Nothing was recorded." >&2
+    exit 2
+  fi
+  if [ -z "$(git status --porcelain 2>/dev/null)" ]; then
+    echo "record.sh: the working tree holds no change since the last commit, so the last commit is not the code before the task. Nothing was recorded." >&2
+    exit 2
+  fi
+  prefix="$(git rev-parse --show-prefix 2>/dev/null)"
+  # The ref is read as it stands. Fetch before the call to see the remote as it is now.
+  remote="$(git rev-parse -q --verify 'refs/remotes/origin/HEAD^{commit}' 2>/dev/null)" || remote=""
+  [ "$remote" != "$last" ] || remote=""
+
+  tmp="$(mktemp -d)" || die "cannot create a folder for temporary files. Nothing was recorded."
+  copies=()
+  # Remove the copies of the commits, so that the list of worktrees is as before.
+  drop_copies() {
+    local c
+    for c in ${copies[@]+"${copies[@]}"}; do
+      git worktree remove --force "$c" > /dev/null 2>&1
+    done
+    rm -rf "$tmp"
+  }
+  trap drop_copies EXIT
+
+  # run_at <label> <folder> <name of the output file>: run the command in the
+  # folder and print its exit code and the last lines of its output. Set RC.
+  # In a copy that has no such folder, the command could not run.
+  run_at() {
+    if [ -d "$2" ]; then
+      (cd "$2" && sh -c "$cmd") > "$tmp/$3" 2>&1 < /dev/null
+      RC=$?
+    else
+      echo "the copy has no folder '$prefix'" > "$tmp/$3"
+      RC=127
+    fi
+    echo "$1: exit $RC"
+    tail -n 20 "$tmp/$3" | sed 's/^/  | /'
+  }
+  # copy_commit <commit> <name>: make the copy of a commit in the folder $tmp/<name>.
+  copy_commit() {
+    git worktree add --detach -q "$tmp/$2" "$1" > /dev/null 2>&1 \
+      || die "cannot make a copy of the commit $1 with 'git worktree add'. Nothing was recorded."
+    copies+=("$tmp/$2")
+  }
+  # stop_unless_ran <where>: stop when the command could not run there.
+  stop_unless_ran() {
+    if [ "$RC" -eq 126 ] || [ "$RC" -eq 127 ]; then
+      echo "record.sh: the command could not run $1 (exit $RC). Give a command that runs the test there too. Nothing was recorded." >&2
+      exit 2
+    fi
+  }
+
+  echo "Command: $cmd"
+  echo "Reason: $reason"
+  run_at "Run in the working tree" . tree
+  rc_tree="$RC"
+  stop_unless_ran "in the working tree"
+  if [ "$rc_tree" -eq 0 ]; then
+    echo "record.sh: the command passes in the working tree, so there is no failure to record. Nothing was recorded." >&2
+    exit 1
+  fi
+  copy_commit "$last" last
+  run_at "Run in a copy of the last commit (${last:0:7})" "$tmp/last/$prefix" last.out
+  rc_last="$RC"
+  stop_unless_ran "in the copy of the last commit"
+  if [ "$rc_last" -eq 0 ]; then
+    echo "record.sh: the command passes against the last commit, so the change of the task causes the failure. Fix the implementation. Nothing was recorded." >&2
+    exit 1
+  fi
+  rc_remote="-"
+  if [ -n "$remote" ]; then
+    copy_commit "$remote" remote
+    run_at "Run in a copy of the default branch of origin (${remote:0:7})" "$tmp/remote/$prefix" remote.out
+    rc_remote="$RC"
+    stop_unless_ran "in the copy of the default branch of origin"
+    if [ "$rc_remote" -eq 0 ]; then
+      echo "record.sh: the command passes against the default branch of origin (${remote:0:7}), so that branch does not have this failure: it holds a repair, or a commit that it does not hold brought the failure. Take that branch in, or repair those commits. Nothing was recorded." >&2
+      exit 1
+    fi
+  fi
+
+  ensure_run_dir || die "cannot create $RUN_DIR"
+  rf="$(record_file_for "$key")"
+  count=0
+  [ ! -f "$rf" ] || count="$(grep -c "^record${TAB}before${TAB}" "$rf")"
+  {
+    printf 'record\tbefore\t-\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rc_tree"
+    printf 'cmd\t%s\n' "$cmd"
+    printf 'reason\t%s\n' "$reason"
+    printf 'commit\t%s\n' "$last"
+    printf 'codes\t%s\t%s\t%s\n' "$rc_tree" "$rc_last" "$rc_remote"
+    printf 'end\n'
+  } >> "$rf" || die "cannot write to $RUN_DIR"
+  echo "Recorded before-$((count + 1)): the command fails in the working tree and against the code before the task."
+  echo "Compare the last lines of the runs above. The record holds only when each run fails for the same cause: a copy holds no file that Git ignores, so a run there can fail for a missing file."
+  echo "check.sh shows the row before-$((count + 1)). The row never makes the task complete, and the test stays as it is: do not change it, skip it, or repair it."
+  exit 0
+fi
+
 # id is "-" for a guard, and the word guard for a run that broken records for
 # the guards. in_spec is 1 when id is an AC or BC of the spec file.
 spec=""
@@ -179,19 +340,7 @@ case "$kind" in
   *) usage ;;
 esac
 
-# The user decides whether the ACs and the BCs match the request, and a wrong AC
-# costs least before the first test exists.
-if [ -n "$spec" ] && project_waits; then
-  ids="$(unapproved_ids "$spec" | paste -sd ' ' -)"
-  if [ -n "$ids" ]; then
-    {
-      echo "record.sh: the user has not approved these ACs and BCs of $(norm_path "$spec") as they stand: $ids. An AC or a BC that is not approved gets no test. Nothing was recorded."
-      echo "End the turn with the place of the page, or with the path of the spec file, and with one question: whether the ACs and the BCs are right. After the user has said so, run this command and record again:"
-      echo "  bash $(shell_quote "$here/record.sh") approve $(shell_quote "$spec")"
-    } >&2
-    exit 1
-  fi
-fi
+stop_when_open
 
 files=()
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do

@@ -32,12 +32,18 @@ Add no part for assumptions or for points that you decided yourself. A point tha
    | `check.sh` printed a line that starts with `All tests: not run (test_command:`. | `The completion check did not run every test. <command of test_command> is left to a later stage of the project: the pull request, or the main branch after the merge.` |
    | `check.sh` printed a line that starts with `Slow run:`. | `The run of every test took <seconds> seconds, longer than the limit of <limit> seconds. The project can set test_select_command to a command that selects the tests of the completion check, or to none to keep every test in it.` |
 
+8. Tests that fail before the task, when `check.sh` printed a row `before-<n>`. Copy these from the output of `check.sh` as they stand, and do not put them into other words.
+   - the line that starts with `Failed before the task:`, when `check.sh` printed one
+   - each row `before-<n>`, and the line with its reason after it
+
+   Then write one line with the answer of the user, when you asked the question of `before.md`: `The user chose to stop and to repair these tests first.` or `The user chose to go on while these tests fail.` Keep the words of the line, in the language of the conversation.
+
 For a task that is not complete, say what is missing and what would complete it.
 
 ## Behavior-preserving change
 
 1. Result. The purpose of the change and the last line of `check.sh --guard`.
-2. Tests. The guarding tests, the tests that were added before the change, and the result of the command that `check.sh` ran: every test, or the tests that the project selects. Add the lines of part 7 of the form above.
+2. Tests. The guarding tests, the tests that were added before the change, and the result of the command that `check.sh` ran: every test, or the tests that the project selects. Add the lines of part 7 and of part 8 of the form above.
 3. The search, when the change edited the operation of a BC that is checked with PBT. One line: that the properties ran once with 1,000 inputs and without the fixed seed, and whether the run found a failure.
 4. Code that no test guards. List the changed code that no test covers.
 
